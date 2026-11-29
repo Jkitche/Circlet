@@ -178,7 +178,7 @@ local fallRing = CreateLiveRing({
         if falling then
             fallStart = fallStart or now
             local secs = now - fallStart
-            if secs >= 0.6 then return FallState(secs) end -- (not every little hop)
+            if secs >= 1 then return FallState(secs) end -- (only a real fall: a second or more)
             return nil
         end
         if fallStart then

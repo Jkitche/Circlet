@@ -59,7 +59,9 @@ SWIM = false; Advance(5); P("ashore: " .. C("murloc"))
 
 -- Fall-damage anxiety.
 FALL = true; Advance(0.4); P("a hop: " .. C("fall"))
-Advance(1.6); P("falling 2s: " .. C("fall"))
+Advance(0.4); P("falling 0.8s: " .. C("fall"))
+Advance(0.5); P("falling 1.3s: " .. C("fall"))
+Advance(0.7); P("falling 2s: " .. C("fall"))
 Advance(1.5); P("falling 3.5s: " .. C("fall"))
 FALL = false; Advance(0.1); P("landed: " .. C("fall") .. ", courage " .. tostring(CircletDB.nonsenseStats.courage))
 Advance(4)

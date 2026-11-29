@@ -8,6 +8,8 @@ swimming 20s: ???
 swimming 46s: ??? / Mrgllglglgl! (fins)
 ashore: ??? / Mrgllglglgl!
 a hop: (hidden)
+falling 0.8s: (hidden)
+falling 1.3s: Falling / 1.3s / This is fine
 falling 2s: Falling / 2.0s / This is fine
 falling 3.5s: Falling / 3.5s / Brace!
 landed: Landed / 3.5s / +1 courage, courage 1
