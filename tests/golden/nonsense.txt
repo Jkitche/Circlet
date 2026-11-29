@@ -5,8 +5,8 @@ tenth: Jumps / 10 / Rank up!; sounds 888
 swimming up and mid-air don't count: 10
 later: (hidden)
 swimming 20s: ???
-swimming 46s: ??? / Mrrrggk! (fins)
-ashore: ??? / Mrrrggk!
+swimming 46s: ??? / Mrgllglglgl! (fins)
+ashore: ??? / Mrgllglglgl!
 a hop: (hidden)
 falling 2s: Falling / 2.0s / This is fine
 falling 3.5s: Falling / 3.5s / Brace!

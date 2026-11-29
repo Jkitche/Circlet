@@ -4,6 +4,7 @@ lua = LuaRuntime(unpack_returned_tuples=True)
 lua.execute(open('mock.lua').read())
 lua.execute('''
 local cf = CreateFrame; CreateFrame = function(k, n, p, t) local f = cf(k, n, p, t); f._parent = p; if n then _G[n] = f end return f end
+math.random = function(n) return n and 1 or 0.5 end -- (the murloc's word: always the first, for the golden)
 SWIM, FLY, FALL, DEAD = false, false, false, false
 IsSwimming = function() return SWIM end
 IsFlying = function() return FLY end
