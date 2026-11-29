@@ -1,0 +1,24 @@
+off by default: jump false, murloc false, fall false, regret false, dance false, repair false
+a jump, ring off: (hidden), counted nil
+nine jumps: Jumps / 9 / Grounded
+tenth: Jumps / 10 / Rank up!; sounds 888
+swimming up and mid-air don't count: 10
+later: (hidden)
+swimming 20s: ???
+swimming 46s: ??? / Mrrrggk! (fins)
+ashore: ??? / Mrrrggk!
+a hop: (hidden)
+falling 2s: Falling / 2.0s / This is fine
+falling 3.5s: Falling / 3.5s / Brace!
+landed: Landed / 3.5s / +1 courage, courage 1
+landed dead: Landed / 4.4s / Splat.
+hearthed: Regret / 59:59 / Regret loading...
+hearthed with a quest done: Regret / 59:59 / wah wah wahhh; sounds 847
+dancing 35s: Dancing / 34s / Toe-Tapping
+someone joins: Dancing / 35s / Dance partner!
+walked off: (hidden), lifetime 35
+repaired: Repairs / 1g 23s / Your wallet weeps
+bought something (not a repair): total 12345
+later: (hidden)
+preview: Jumps / 482 / Bunny
+ERRORS: {}

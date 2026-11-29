@@ -70,6 +70,12 @@ edit all:
    Resting / 53s / By the fire @x=0
    Friday / 6:50 / PM · Nov 13 @x=0
    Tea / 4:33 / remaining @x=0
+   Jumps / 482 / Bunny @x=0
+   ??? @x=0
+   Falling / 1.0s / Falling... @x=0
+   Regret / 39:30 / Regret loading... @x=0
+   Dancing / 1m 41s / Toe-Tapping @x=0
+   Repairs / 123g 55s / Your wallet weeps @x=0
    Mana regen / 4.0s / No regen @x=0
    Lesser Healing Potion / 0 / 4 / 4 to go @x=0
    Skinning / 33% / Skinning @x=0

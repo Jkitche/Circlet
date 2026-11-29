@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Nonsense** (new folder; every ring off until you turn it on). Rings nobody asked for:
+  - *Jump*: every jump you make, counted for the whole account, ranking you up from Hopper to
+    Has Left the Planet, with a fanfare.
+  - *Murloc*: fills while you swim. Then it grows fins and says something.
+  - *Fall-damage anxiety*: fills the longer you fall, "This is fine" to a red "Brace!"; +1
+    courage when you land.
+  - *Hearthstone regret*: counts down your hearth's cooldown, and plays a sad trombone if you
+    hearth out with a finished quest in your log.
+  - *Dance*: there while you /dance, ranking your lifetime dance time; notices a dance partner.
+  - *Gold on repairs*: everything you've ever paid for repairs. It never fills.
 - **The edit mode bar** ("Circlet: editing ... ring") can be dragged anywhere and remembers where;
   it says "editing all rings" (or how many) rather than listing them all;
   right-click it to put it back.

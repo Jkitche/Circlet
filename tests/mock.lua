@@ -433,3 +433,14 @@ GetGameTime = function()
     local t = os.date("*t", CLOCK_EPOCH + math.floor(NOW or 0))
     return t.hour, t.min
 end
+
+-- hooksecurefunc: runs the hook after the original (on a global function, or a table's).
+function hooksecurefunc(t, name, fn)
+    if type(t) == "string" then t, name, fn = _G, t, name end
+    local orig = t[name]
+    t[name] = function(...)
+        local r = { orig(...) }
+        fn(...)
+        return (table.unpack or unpack)(r)
+    end
+end

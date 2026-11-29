@@ -36,6 +36,7 @@ local GROUPS = {
     { name = "Travel and survival", keys = { "flight", "hearth", "timed", "corpse", "breath" } },
     { name = "Professions", keys = { "craft", "gather", "fish" } },
     { name = "Comfort", keys = { "food", "camp", "clock", "timer" } },
+    { name = "Nonsense", keys = { "jump", "murloc", "fall", "regret", "dance", "repair" } },
 }
 
 -- Everything else in a release that isn't a ring of its own: with a setting, an on/off box

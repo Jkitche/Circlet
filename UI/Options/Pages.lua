@@ -62,6 +62,12 @@ local FOLDERS = {
         name = "Rest & utility",
         text = "Rings for downtime: eating and drinking, resting at a campfire, the clock and timers.",
     },
+    nonsense = {
+        order = 9,
+        name = "Nonsense",
+        text = "Rings nobody asked for: your lifetime jumps, a murloc, fall-damage anxiety, hearthstone regret, "
+            .. "dancing, and every copper you've spent on repairs. All off until you turn them on.",
+    },
 }
 
 local function Hidden(def)

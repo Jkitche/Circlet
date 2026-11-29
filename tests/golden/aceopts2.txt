@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=105 execute=191 range=481 select=147 toggle=374
+counts: color=105 execute=221 range=553 select=165 toggle=406
 general (General)
 progress (Progress)
   xp (XP)
@@ -44,6 +44,13 @@ comfort (Rest & utility)
   camp (Campfire)
   clock (Clock)
   timer (Timer)
+nonsense (Nonsense)
+  jump (Jump)
+  murloc (Murloc)
+  fall (Fall-damage anxiety)
+  regret (Hearthstone regret)
+  dance (Dance)
+  repair (Gold on repairs)
 profiles (Profiles)
 xp boxes: size=Appearance position=Position _position leftover=nil
 rotation min/max 0/359 get(-90)=270

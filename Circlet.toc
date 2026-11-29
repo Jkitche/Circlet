@@ -57,6 +57,7 @@ Rings\Comfort\Food.lua
 Rings\Comfort\Campfire.lua
 Rings\Comfort\Clock.lua
 Rings\Comfort\Timer.lua
+Rings\Nonsense\Nonsense.lua
 Rings\Combat\ManaRegen.lua
 Rings\Professions\CraftFx.lua
 Rings\Professions\CraftFxProfessions.lua

@@ -34,6 +34,7 @@ local LEARNED = {
     imbueLearned = true,
     imbueTipLearned = true,
     skinKnown = true,
+    nonsenseStats = true, -- the Nonsense rings' counts: jumps, dance time, repairs...
 } -- the setup wizard and New in page (Features/Setup/Setup.lua)
 
 local current -- this character's profile name

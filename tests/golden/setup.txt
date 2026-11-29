@@ -26,9 +26,9 @@
   [x] Ammo ring  <Show>
   == Class
   [x] Pet ring  <Show>
-        | == Group
-        | [x] Loot roll ring  <Show>
-        | [x] Ready check ring  <Show>
+  == Group
+  [x] Loot roll ring  <Show>
+  [x] Ready check ring  <Show>
         | == Travel and survival
         | [x] Flight ring  <Show>
         | [x] Hearthstone ring  <Show>
@@ -44,6 +44,13 @@
         | [x] Campfire ring  <Show>
         | [ ] Clock ring  <Show>
         | [x] Timer ring  <Show>
+        | == Nonsense
+        | [ ] Jump ring  <Show>
+        | [ ] Murloc ring  <Show>
+        | [ ] Fall-damage anxiety ring  <Show>
+        | [ ] Hearthstone regret ring  <Show>
+        | [ ] Dance ring  <Show>
+        | [ ] Gold on repairs ring  <Show>
   footer: [Skip setup] {Back} [Next]
 clicked clock on, pet off, Show loot -> editing: loot clock=true pet=false
 --- step 1 after clicks
@@ -71,9 +78,9 @@ clicked clock on, pet off, Show loot -> editing: loot clock=true pet=false
   [x] Ammo ring  <Show>
   == Class
   [ ] Pet ring  <Show>
-        | == Group
-        | [x] Loot roll ring  <Hide>
-        | [x] Ready check ring  <Show>
+  == Group
+  [x] Loot roll ring  <Hide>
+  [x] Ready check ring  <Show>
         | == Travel and survival
         | [x] Flight ring  <Show>
         | [x] Hearthstone ring  <Show>
@@ -89,6 +96,13 @@ clicked clock on, pet off, Show loot -> editing: loot clock=true pet=false
         | [x] Campfire ring  <Show>
         | [x] Clock ring  <Show>
         | [x] Timer ring  <Show>
+        | == Nonsense
+        | [ ] Jump ring  <Show>
+        | [ ] Murloc ring  <Show>
+        | [ ] Fall-damage anxiety ring  <Show>
+        | [ ] Hearthstone regret ring  <Show>
+        | [ ] Dance ring  <Show>
+        | [ ] Gold on repairs ring  <Show>
   footer: [Skip setup] {Back} [Next]
 next -> editing: ''
 --- step 2
@@ -147,9 +161,15 @@ after a reload, open: false
 /circ setup, open: true
 --- /circ new (all seen: the newest release anyway)
   New in Circlet 1.5.0
-  4 new things
+  10 new things
   (Added since you last played. Tick what you want; Show puts it on screen.)
+  [ ] Dance ring  <Show>
+  [ ] Fall-damage anxiety ring  <Show>
+  [ ] Gold on repairs ring  <Show>
   [x] Health ring  <Show>
+  [ ] Hearthstone regret ring  <Show>
+  [ ] Jump ring  <Show>
+  [ ] Murloc ring  <Show>
   [x] Pet health ring  <Show>
   [x] Target health ring  <Show>
   [x] Target of target ring  <Show>
@@ -160,9 +180,15 @@ ERRORS: {}
 existing player, 3s after login: open=true setupDone=true
 --- new in
   New in Circlet 1.5.0
-  29 new things
+  35 new things
   (Added since you last played. Tick what you want; Show puts it on screen.)
+  [ ] Dance ring  <Show>
+  [ ] Fall-damage anxiety ring  <Show>
+  [ ] Gold on repairs ring  <Show>
   [x] Health ring  <Show>
+  [ ] Hearthstone regret ring  <Show>
+  [ ] Jump ring  <Show>
+  [ ] Murloc ring  <Show>
   [x] Pet health ring  <Show>
   [x] Target health ring  <Show>
   [x] Target of target ring  <Show>
@@ -226,9 +252,9 @@ next login, open: false
   [x] Ammo ring  <Show>
   == Class
   [x] Pet ring  <Show>
-        | == Group
-        | [ ] Loot roll ring  <Show>
-        | [x] Ready check ring  <Show>
+  == Group
+  [ ] Loot roll ring  <Show>
+  [x] Ready check ring  <Show>
         | == Travel and survival
         | [x] Flight ring  <Show>
         | [x] Hearthstone ring  <Show>
@@ -244,6 +270,13 @@ next login, open: false
         | [x] Campfire ring  <Show>
         | [ ] Clock ring  <Show>
         | [x] Timer ring  <Show>
+        | == Nonsense
+        | [ ] Jump ring  <Show>
+        | [ ] Murloc ring  <Show>
+        | [ ] Fall-damage anxiety ring  <Show>
+        | [ ] Hearthstone regret ring  <Show>
+        | [ ] Dance ring  <Show>
+        | [ ] Gold on repairs ring  <Show>
         | == Other
         | [ ] Fake ring  <Show>
   footer: [Skip setup] {Back} [Next]

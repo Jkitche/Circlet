@@ -85,6 +85,12 @@ chat:   /circ ready     - preview the ready check ring
 chat:   /circ regen     - preview the mana regen ring
 chat:   /circ pins      - preview the quest rings
 chat:   /circ totems    - preview the totem rings
+chat:   /circ jump      - preview the jump ring
+chat:   /circ murloc    - preview the murloc ring
+chat:   /circ fall      - preview the fall-damage anxiety ring
+chat:   /circ regret    - preview the hearthstone regret ring
+chat:   /circ dance     - preview the dance ring
+chat:   /circ repairs   - preview the gold on repairs ring
 chat:   /circ showxp    - show your current XP on the ring for a few seconds
 chat:   /circ levelup   - preview the level-up effect
 chat:   /circ rested    - preview the rested XP gained ring
