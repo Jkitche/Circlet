@@ -21,4 +21,5 @@ repaired: Repairs / 1g 23s / Your wallet weeps
 bought something (not a repair): total 12345
 later: (hidden)
 preview: Jumps / 482 / Bunny
+icon as background: default was false, alpha default 40
 ERRORS: {}

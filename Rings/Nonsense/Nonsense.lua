@@ -417,6 +417,7 @@ local function Register(spec)
         slash = spec.slash,
         help = "preview the " .. spec.name:lower() .. " ring",
         toggle = { spec.name .. " ring", spec.toggle },
+        iconBg = true, -- the icon can be the ring's background (Core/Settings.lua, UI/Options/Kit.lua)
         defaults = defaults,
         page = {
             folder = "nonsense",

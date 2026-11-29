@@ -85,6 +85,11 @@ Fire("MERCHANT_CLOSED"); Advance(8); P("later: " .. C("repair"))
 
 -- Previews, and the Nonsense folder in the options.
 Slash("boing"); Advance(1); P("preview: " .. C("jump")); Advance(12)
+-- The icon as the ring's background, as on the other rings with an icon.
+CircletDB.jumpIconBg = true; Jump(); Advance(0.3)
+do local f = Ring("jump"); local b = f and f.iconBg or (f and f.bgIcon)
+  P("icon as background: default was " .. tostring(NS.DEFAULTS.jumpIconBg) .. ", alpha default " .. tostring(NS.DEFAULTS.jumpIconBgAlpha)) end
+CircletDB.jumpIconBg = false
 ''')
 print("\n".join(lua.eval("OUT").values()))
 print("ERRORS:", dict(lua.eval("ERRORS")))
