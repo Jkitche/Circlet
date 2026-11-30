@@ -279,15 +279,34 @@ local function DrawLevel(key, v, st, geom, d)
     -- Colored the way the game's target frame and nameplates color it: the creature difficulty
     -- colors (the quest ones call anything within a few levels yellow), by its effective level.
     -- Friendly units: plain yellow (difficulty only matters for what you can fight).
+    -- WoW Forever loads retail's GetCreatureDifficultyColor, with retail's thresholds (a mob a
+    -- few levels under you still yellow); its own nameplates use NameplateLevelFrameMixin's
+    -- (from the level difference), so that comes first, to match them.
     local Difficulty = GetCreatureDifficultyColor or GetQuestDifficultyColor
+    local Plate = NameplateLevelFrameMixin and NameplateLevelFrameMixin.GetDifficultyColor
     local friend = st.unit and Clean(SafeCall(UnitIsFriend, "player", st.unit))
     if friend then
         r, g, b = 1, 0.82, 0
-    elseif key ~= "playerHp" and st.unit and Difficulty then
+    elseif key ~= "playerHp" and st.unit and (Plate or Difficulty) then
         local eff = UnitEffectiveLevel and CleanNumber(SafeCall(UnitEffectiveLevel, st.unit)) or level
-        local ok, c = pcall(Difficulty, (eff and eff > 0) and eff or 999)
-        if ok and type(c) == "table" and c.r then
-            r, g, b = c.r, c.g, c.b
+        eff = (eff and eff > 0) and eff or 999
+        local ok, c
+        if Plate then
+            local mine = CleanNumber(SafeCall(UnitEffectiveLevel or UnitLevel, "player"))
+                or CleanNumber(SafeCall(UnitLevel, "player"))
+            if mine then
+                ok, c = pcall(Plate, NameplateLevelFrameMixin, eff - mine)
+            end
+        end
+        if not (ok and type(c) == "table") and Difficulty then
+            ok, c = pcall(Difficulty, eff)
+        end
+        if ok and type(c) == "table" then
+            if c.r then
+                r, g, b = c.r, c.g, c.b
+            elseif c.GetRGB then
+                r, g, b = c:GetRGB()
+            end
         end
     end
     v.lvl.text:SetTextColor(r, g, b)

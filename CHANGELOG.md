@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - **Nonsense** (new folder; every ring off until you turn it on). Rings nobody asked for:
   - *Jump*: every jump you make, counted for the whole account, ranking you up from Hopper to
@@ -12,6 +12,8 @@
     hearth out with a finished quest in your log.
   - *Dance*: there while you /dance, ranking your lifetime dance time; notices a dance partner.
   - *Gold on repairs*: everything you've ever paid for repairs. It never fills.
+  Jump, Murloc and Fall-damage anxiety stay hidden in combat (still counting) unless you turn
+  on "Show in combat"; the others can't happen in a fight, so they don't have the switch.
 - **The edit mode bar** ("Circlet: editing ... ring") can be dragged anywhere and remembers where;
   it says "editing all rings" (or how many) rather than listing them all;
   right-click it to put it back.
@@ -36,6 +38,8 @@
     frame (Set Focus, raid marks, whisper, inspect...). Left clicks still go through to the world.
   - **Click to target yourself** (your ring): left-click your ring to target yourself, as on
     your player frame. On by default; turn it off to let left clicks go through to the world.
+  - **Tooltip on mouse-over**: hover a ring for the game's tooltip for that unit, as on its frame
+    or nameplate. On by default for your ring and the target's; clicks still go through.
   - **Level badge**: the level on a gold-rimmed disc, at the bottom left of your ring and the
     bottom right of the target's (on by default for both). Enemies' levels are coloured the way
     the game's target frame and nameplates colour them; friendly units' are always yellow.

@@ -159,6 +159,7 @@ local function Register(spec)
         [key .. "Trail"] = true,
         [key .. "BigHit"] = spec.bigHit and true or false,
         [key .. "Menu"] = true, -- right-click menu
+        [key .. "Tooltip"] = (key == "playerHp" or key == "targetHp") and true or nil, -- the unit's tooltip on hover
         -- (and <key>Fx<Name> for each effect it has: added below)
         [key .. "ClickTarget"] = (key == "playerHp") and true or nil, -- your ring: left-click targets you
         [key .. "BigHitSize"] = 15,
@@ -262,6 +263,15 @@ local function Register(spec)
                                         .. ", as on its "
                                         .. "frame (Set Focus, raid marks, whisper, inspect...). Left clicks still go through to "
                                         .. "the world. In combat it stays where the ring was when the fight started."
+                                ),
+                                tooltip = Toggle(
+                                    8.6,
+                                    key .. "Tooltip",
+                                    "Tooltip on mouse-over",
+                                    "Hover the ring for the game's tooltip for "
+                                        .. spec.menuWho
+                                        .. ", as on its frame or nameplate. Clicks still go through. In combat it "
+                                        .. "stays where the ring was when the fight started."
                                 ),
                             }),
                             bands = Box(2.1, "Bands & text", {

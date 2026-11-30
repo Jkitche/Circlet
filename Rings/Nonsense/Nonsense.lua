@@ -406,6 +406,9 @@ local function Register(spec)
         [key .. "Style"] = "smooth",
         [key .. "Border"] = 2,
     }
+    -- In combat (the kit's "Show in combat", UI/Options/Kit.lua): the ones that go off mid-fight
+    -- (jumping, swimming, falling) keep counting but stay out of the way unless asked.
+    if spec.combat == false then defaults[key .. "Combat"] = false end
     if spec.sounds then defaults.nonsenseSounds = true end
     ns.RegisterRing({
         key = key,
@@ -413,6 +416,9 @@ local function Register(spec)
         order = 40 + spec.order,
         since = "1.5.0",
         ring = spec.ring,
+        -- What it shows can't happen in a fight (no hearthing, combat stops the dance, repairs are
+        -- at a merchant): no "Show in combat" switch to puzzle over.
+        alwaysInCombat = spec.combat == "never" or nil,
         preview = function() spec.ring.Preview(10) end,
         slash = spec.slash,
         help = "preview the " .. spec.name:lower() .. " ring",
@@ -449,41 +455,41 @@ local function Register(spec)
 end
 
 Register({
-    key = "jump", name = "Jump", order = 1, ring = jumpRing, x = 0, fromTop = 330, sounds = true,
+    key = "jump", name = "Jump", order = 1, ring = jumpRing, combat = false, x = 0, fromTop = 330, sounds = true,
     slash = { "jump", "boing" },
     toggle = "Counts every jump you make, forever, and ranks you up.",
     intro = "Every jump you make, counted for the whole account, forever. Pops up when you jump and ranks you up "
         .. "(Hopper, Bunny, Kangaroo Apprentice... Has Left the Planet), with a fanfare. It is completely useless.",
 })
 Register({
-    key = "murloc", name = "Murloc", order = 2, ring = murlocRing, x = -130, fromTop = 330,
+    key = "murloc", name = "Murloc", order = 2, ring = murlocRing, combat = false, x = -130, fromTop = 330,
     slash = { "murloc", "mrgl" },
     toggle = "Fills while you swim. Then something happens.",
     intro = "Quietly fills while you swim. When it's full, it grows fins and says something. It never explains itself.",
 })
 Register({
-    key = "fall", name = "Fall-damage anxiety", order = 3, ring = fallRing, x = 130, fromTop = 330,
+    key = "fall", name = "Fall-damage anxiety", order = 3, ring = fallRing, combat = false, x = 130, fromTop = 330,
     slash = { "fall", "splat" },
     toggle = "Fills while you fall, going red as it gets lethal.",
     intro = "Fills the longer you fall, from green through \"This is fine\" to a red \"Brace!\". Land and it awards "
         .. "you +1 courage. Don't, and it has advice.",
 })
 Register({
-    key = "regret", name = "Hearthstone regret", order = 4, ring = regretRing, x = 0, fromTop = 450, sounds = true,
+    key = "regret", name = "Hearthstone regret", order = 4, ring = regretRing, combat = "never", x = 0, fromTop = 450, sounds = true,
     slash = { "regret", "wahwah" },
     toggle = "Shows up when you hearth; sad trombone if you left a finished quest behind.",
     intro = "Shows up when you hearth, counting down to when the stone's ready again. Hearth out with a finished "
         .. "quest still in your log and it plays a sad trombone.",
 })
 Register({
-    key = "dance", name = "Dance", order = 5, ring = danceRing, x = -130, fromTop = 450,
+    key = "dance", name = "Dance", order = 5, ring = danceRing, combat = "never", x = -130, fromTop = 450,
     slash = { "dance", "boogie" },
     toggle = "There while you /dance, ranking up your lifetime dance time.",
     intro = "Appears while you /dance and ranks up your lifetime dance time, from Shuffling to Main Character. Dance "
         .. "near someone else dancing and it notices.",
 })
 Register({
-    key = "repair", name = "Gold on repairs", order = 6, ring = repairRing, x = 130, fromTop = 450,
+    key = "repair", name = "Gold on repairs", order = 6, ring = repairRing, combat = "never", x = 130, fromTop = 450,
     slash = { "repairs", "wallet" },
     toggle = "Everything you've ever spent on repairs. It never fills.",
     intro = "Everything you've ever paid to have your armor fixed, shown after each repair. The ring creeps toward "

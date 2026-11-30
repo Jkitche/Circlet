@@ -39,13 +39,35 @@ local function MenuButton(m)
     b:SetFrameStrata(ns.RING_STRATA)
     b:SetFrameLevel(50)
     b:EnableMouse(true)
+    -- The unit's tooltip on hover (<key>Tooltip), as its frame or nameplate gives, kept up to
+    -- date while the mouse stays (health, target changing under it...).
+    local function Show(self)
+        if not db[m.key .. "Tooltip"] or not UnitExists(m.unit) then return end
+        if GameTooltip_SetDefaultAnchor then
+            GameTooltip_SetDefaultAnchor(GameTooltip, self)
+        else
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        end
+        GameTooltip:SetUnit(m.unit)
+        GameTooltip:Show()
+    end
+    b:HookScript("OnEnter", function(self)
+        self.UpdateTooltip = db[m.key .. "Tooltip"] and Show or nil
+        Show(self)
+    end)
+    b:HookScript("OnLeave", function(self)
+        self.UpdateTooltip = nil
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end)
     b:Hide()
     m.button = b
     return b
 end
 
 local function Wants(m)
-    return db[m.key .. "Enabled"] and (db[m.key .. "Menu"] or db[m.key .. "ClickTarget"]) and not m.ring.IsEditing()
+    return db[m.key .. "Enabled"]
+        and (db[m.key .. "Menu"] or db[m.key .. "ClickTarget"] or db[m.key .. "Tooltip"])
+        and not m.ring.IsEditing()
 end
 
 -- What its clicks do (out of combat only): right = the menu, left = target the unit; a click
@@ -67,8 +89,10 @@ local function SetClicks(m, b)
             pcall(b.SetPassThroughButtons, b)
         elseif click then
             pcall(b.SetPassThroughButtons, b, "RightButton")
-        else
+        elseif menu then
             pcall(b.SetPassThroughButtons, b, "LeftButton")
+        else
+            pcall(b.SetPassThroughButtons, b, "LeftButton", "RightButton") -- just the tooltip
         end
     end
 end
