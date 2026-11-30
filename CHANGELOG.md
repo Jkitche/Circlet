@@ -6,14 +6,16 @@
   - *Jump*: every jump you make, counted for the whole account, ranking you up from Hopper to
     Has Left the Planet, with a fanfare.
   - *Murloc*: fills while you swim. Then it grows fins and says something.
-  - *Fall-damage anxiety*: fills the longer you fall, "This is fine" to a red "Brace!"; +1
-    courage when you land.
+  - *Fall-damage anxiety*: fills the longer you fall (a real fall: a second or more), "This is
+    fine" to a red "Brace!"; +1 courage when you land.
   - *Hearthstone regret*: counts down your hearth's cooldown, and plays a sad trombone if you
     hearth out with a finished quest in your log.
   - *Dance*: there while you /dance, ranking your lifetime dance time; notices a dance partner.
   - *Gold on repairs*: everything you've ever paid for repairs. It never fills.
-  Jump, Murloc and Fall-damage anxiety stay hidden in combat (still counting) unless you turn
-  on "Show in combat"; the others can't happen in a fight, so they don't have the switch.
+  Each has its icon, which can fill the ring as its background, and a Sounds switch for the
+  fanfare and the trombone. Jump, Murloc and Fall-damage anxiety stay hidden in combat (still
+  counting) unless you turn on "Show in combat"; the others can't happen in a fight, so they
+  don't have the switch.
 - **The edit mode bar** ("Circlet: editing ... ring") can be dragged anywhere and remembers where;
   it says "editing all rings" (or how many) rather than listing them all;
   right-click it to put it back.
@@ -46,7 +48,7 @@
   - **Effects** (each with its own switch in the ring's new Effects box, all on):
     - *Combo points* (target): five pips over the ring that pop as they light and pulse gold at
       five, for rogues and druids.
-    - *Raid marker* (all three rings): the skull, cross, star... at the top left of the ring.
+    - *Raid marker* (every health ring): the skull, cross, star... at the top left of the ring.
     - *Aggro warning* (target): a red glare round the ring while it's targeting you.
     - *Execute range* (target): the ring throbs red-orange below 20% health.
     - *Low health heartbeat* (yours): a red lub-dub below 30% health.
@@ -130,7 +132,8 @@
   - `/circ hpdebug`, `/circ masktest` and `/circ curvetest` report what this client lets the rings
     see and do (for bug reports).
 - **Badge positions** on the health rings. Each ring's Badges box has every badge (level,
-  in-combat, raid marker, stance, skinnable, quest, enemy faction) with its switch and
+  in-combat, raid marker, stance, durability, group leader, PvP flag, skinnable, quest, crowd
+  control, enemy faction) with its switch and
   where it sits: any of eight spots round the ring. Picking a spot another badge has swaps the
   two; "Default positions" puts them all back.
 - **Enemy faction badge** (new; Target health > Badges). When your target is a player of the

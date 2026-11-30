@@ -7,24 +7,25 @@
 see your progress without staring at bars. Or keep the XP ring up as your XP bar, even wrapped
 around the minimap. Most rings come with an animation of their own.
 
-## New in 1.4.0
+## New in 1.5.0
 
-- **Hearthstone ring**: a swirling portal of arcane motes and racing comets while you cast home,
-  collapsing into a flash when it goes off.
-- **Health & power**: your health and power, your target's and its target's, with combo points,
-  raid markers, an aggro warning, execute range, a low-health heartbeat, energy ticks, damage
-  and healing numbers, and the elite dragon.
-- **Swing timer** and **shot timer** rings: your next melee swing, Auto Shot, wand shot or throw,
-  with how the last swing went and a warning to hold still through Auto Shot's aim.
-- **Crafting animations** for every WoW Forever profession, worked out from the trade skill
-  window you craft from.
-- **More ring animations**: an XP comet, a charging spark for mana regen, a flying arrow and
-  clouds on flights, dice for loot rolls, an hourglass for timed quests, and effects for skill-ups.
-- **Flight times fixed**: the flight ring now lands within a second of the real time.
-- **New options window**: every ring in a searchable sidebar with an on/off dot, tabs, and each
-  ring's settings two to a row with switches, sliders and color swatches. The setup wizard, What's
-  new and the session summary got the same look.
-- **/circ showxp**: brings the XP ring up for a moment to check your XP, even when it's hidden.
+- **Health rings**: your health and power round a ring, and your target's, its target's and your
+  pet's, with smooth easing, a damage trail, big-hit flashes, portraits, level badges with the
+  elite dragon, and the game's right-click menu and tooltip. Works in combat, where WoW Forever
+  hides health from addons.
+- **Buffs and debuffs** in an arc round your ring and your target's, drawn by the game itself so
+  they keep working in combat: sweeps, stacks, dispel-colored borders (purgeable buffs stand
+  out), enemy buffs, and tooltips.
+- **Over thirty ring effects and badges**: combo points, raid markers, aggro, threat, execute
+  range, crowd control, curable debuffs, low health and mana heartbeats, energy ticks, rage
+  embers, out of range, tagged, lootable, skinnable and quest targets, durability, group leader,
+  PvP flag, a resurrect or summon waiting, and floating damage and healing numbers. Each has its
+  own switch, and badges go wherever you like round the ring.
+- **Weapon imbue** (shamans) and **Soulstone** (warlocks) rings, and a **Classes** section for
+  each class's own rings.
+- **Nonsense**: rings nobody asked for. Lifetime jumps, a murloc, fall-damage anxiety,
+  hearthstone regret, dance time and gold spent on repairs.
+- **Text sizes** for every piece of text on every ring, and a tidier options window.
 
 ## Progress
 
@@ -38,7 +39,25 @@ around the minimap. Most rings come with an animation of their own.
 - **Professions** and **weapon skills**: every skill-up, new training tiers, and "capped", with
   glitter in the profession's colors, or a steel swoosh and sparks for weapons.
 - **Reputation**: gains, losses and new standings, with the faction's icon.
-- **Pet XP** for hunters.
+
+## Health rings
+
+- **Your health and power**, your **target's**, its **target's** and your **pet's**, each in its
+  own ring: health round the ring, mana, rage, energy or focus inside it, the numbers in the
+  middle, and your portrait or the target's if you like. Bands ease smoothly to new values, and
+  can hide the game's own player, target and pet frames.
+- **Level badge** in the game's difficulty colors, with the target frame's elite or rare dragon.
+- **Buffs and debuffs** in an arc round the ring, with time sweeps, stacks, dispel-colored
+  borders and tooltips, in combat too. Pick enemy buffs: all, only ones you can purge, or none.
+- **Effects and badges**, each with its own switch: combo points, raid markers, aggro warning,
+  threat, execute range, crowd control, curable debuffs, low health and low mana heartbeats,
+  energy ticks, rage embers, full mana shine, heal shimmer, crit jolts, block/dodge/parry, death
+  and ghost, combat start, out of range, tagged by others, lootable sparkles, skinnable and quest
+  targets, enemy faction, stance, durability, group leader, PvP flag, and a resurrect or summon
+  waiting. Badges go in any of eight spots round the ring.
+- **Damage and healing numbers** floating off the ring, crits bigger, misses as words.
+- The game's **right-click menu** and **tooltip** on each ring; left-click your own to target
+  yourself.
 
 ## Combat & casting
 
@@ -50,11 +69,15 @@ around the minimap. Most rings come with an animation of their own.
   or throw, with how the last swing went and a warning to hold still through Auto Shot's aim.
 - **Mana regen**: the five-second rule, a spark charging up until your regen starts again.
 - **Ammo and soul shards**: a warning as you run low, or a countdown on every shot.
+
+## Classes
+
 - **Totems** (shamans): one small ring per element.
 - **Weapon imbue** (shamans): time left on your weapon imbue, with orbiting stones, molten
   lava, ice and snow, or whipping wind depending on which it is.
 - **Soulstone** (warlocks): who has your soulstone and how long it has left, with a reminder
   when you have one ready and none is out.
+- **Pet XP** (hunters) and a **pet health** ring for any pet.
 
 ## Group
 
@@ -86,6 +109,14 @@ around the minimap. Most rings come with an animation of their own.
 - **Clock** (optional): an always-on clock face, local or realm time.
 - **Timer**: a countdown you start yourself, like `/circ timer 5m Tea`.
 
+## Nonsense
+
+Rings nobody asked for, all off until you turn them on: every **jump** you make, counted forever
+with ranks from Hopper to Has Left the Planet; a **murloc** ring that fills while you swim, then
+grows fins; **fall-damage anxiety** ("This is fine"... "Brace!"); **hearthstone regret**, with a
+sad trombone if you hearth out with a quest to turn in; your lifetime **dance** time; and every
+copper you've spent on **repairs**, in a ring that never fills.
+
 ## Make them yours
 
 - A clean options window: every ring in the sidebar with an on/off dot, a search box, and each
@@ -94,6 +125,7 @@ around the minimap. Most rings come with an animation of their own.
   direction, solid or gradient fill, black border, opacity, size and colors. Or apply one ring's
   look to all.
 - Show a ring's icon as a badge on its edge or filling its middle.
+- Size every piece of text on every ring, from 50% to 200%.
 - Edit mode shows each ring live while you change it; drag rings into place with a snap grid.
   Rings that pop up together slide apart instead of overlapping.
 - Hide any ring in combat, or hide the game's own bar a ring replaces (XP bar, cast bar,
