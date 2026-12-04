@@ -73,9 +73,9 @@ lua.execute('''
 S("idle")
 CastLine(); Advance(1); S("line out, 29s left")
 for i = 1, 8 do Advance(0.25); Edge("bobbing " .. i) end
-Advance(10.2); S("17s left: watch!")
+Advance(10.2); S("17s left")
 Advance(1.8); S("15s left")
-Advance(2.2); S("13s left: watch!")
+Advance(2.2); S("13s left")
 Advance(1); LineIn(); Advance(0.3); S("reeled in, loot coming")
 Loot("Raw Brilliant Smallfish"); Advance(0.3); S("caught")
 Advance(6); S("after the hold")
@@ -112,6 +112,17 @@ CastLine(); Advance(1)
 Fire("PLAYER_REGEN_DISABLED"); IN_COMBAT = true; P("fight (the event comes just before the lockdown): " .. Reel())
 Advance(2); IN_COMBAT = false; Fire("PLAYER_REGEN_ENABLED"); P("fight over, still fishing: " .. Reel())
 LineIn(); Advance(2); P("done: " .. Reel())
+-- Right-click presses a key: it borrows that key's binding (a one-button fishing addon's),
+-- and leaves the soft-interact settings alone.
+KEYS = { F = "CLICK OneButtonFish:LeftButton" }
+GetBindingAction = function(key) return KEYS[key] or "" end
+CircletDB.fishReelKey = "F"
+CastLine(); Advance(1); P("key F, line out: " .. Reel())
+LineIn(); Advance(2); P("line in: " .. Reel())
+CircletDB.fishReelKey = "G"
+CastLine(); Advance(1); P("key G (unbound), line out: " .. Reel())
+LineIn(); Advance(2)
+CircletDB.fishReelKey = ""
 ''')
 report(lua, "reel in")
 
@@ -125,6 +136,6 @@ report(lua, "restored after a crash")
 # 5. The preview.
 lua = boot()
 lua.execute(
-    'Slash("fish"); Advance(1); S("preview"); Advance(2.2); S("preview, 17s left: watch!"); Advance(9); S("preview, the catch")'
+    'Slash("fish"); Advance(1); S("preview"); Advance(2.2); S("preview, 17s left"); Advance(9); S("preview, the catch")'
 )
 report(lua, "preview")

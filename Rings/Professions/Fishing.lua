@@ -1,4 +1,4 @@
--- Circlet: Fishing ring: the bobber's time, bobbing while you wait, flashing when a bite can come.
+-- Circlet: Fishing ring: the bobber's time, bobbing while you wait.
 local ADDON_NAME, ns = ...
 
 local db, IsSecret, CreateLiveRing, SafeCall, SpellName =
@@ -8,16 +8,15 @@ local db, IsSecret, CreateLiveRing, SafeCall, SpellName =
 -- Fishing ring
 ---------------------------------------------------------------------------
 -- While your line is out the ring drains over the cast's time and bobs on the screen like
--- a float: a gentle swell with now and then a little tug, never the same twice. The game
--- doesn't tell addons when a fish bites (only the splash sound does), so the ring flashes
--- "Watch the bobber!" at the moments a splash can come instead: with about 17, 13, 7 and
--- 3 seconds left. When the line comes in it shows what you caught (with its icon, and a
--- burst), "Got away" if time ran out, or "Reeled in" if it ended with nothing.
+-- a float: a gentle swell with now and then a little tug, never the same twice. When the
+-- line comes in it shows what you caught (with its icon, and a burst), "Got away" if time
+-- ran out, or "Reeled in" if it ended with nothing.
 --
 -- Reel in with right-click (fishReel, off by default): while the line is out, and out of
--- combat, right-click anywhere in the world uses the game's Interact action on the bobber
--- (an override binding of BUTTON2 to INTERACTTARGET), with soft-interact targeting widened
--- so the bobber is the interact target. All of it is put back when the line comes in or a
+-- combat, right-click anywhere in the world does what a key of your choosing does
+-- (fishReelKey: BUTTON2 overridden to that key's binding, say a one-button fishing addon's),
+-- or by default uses the game's Interact action on the bobber (BUTTON2 to INTERACTTARGET),
+-- with soft-interact targeting widened so the bobber is the interact target. All of it is put back when the line comes in or a
 -- fight starts; the CVars it changed are saved, so they're put back at the next login too
 -- if the game closed mid-cast.
 --
@@ -26,8 +25,6 @@ local db, IsSecret, CreateLiveRing, SafeCall, SpellName =
 local ICON = "Interface\\Icons\\Trade_Fishing"
 local FISHING_ID = 7620
 local DEFAULT_TIME = 30 -- the cast's length if the game won't say
-local WINDOWS = { 17, 13, 7, 3 } -- seconds left when a splash can come
-local WINDOW_HALF = 0.7 -- each window: this long either side
 local LOOT_WAIT = 1.5 -- how long the catch has to come in as loot after the line does
 
 local fishName
@@ -38,14 +35,6 @@ local function IsFishing(name, spellID)
 end
 
 local f -- the line: { start, finish, seed, tugs, endedAt, how, loot, lootUntil, doneAt }
-
--- The bite window `left` seconds falls in, or nil.
-local function Window(left)
-    if not db.fishWindows then return nil end
-    for _, w in ipairs(WINDOWS) do
-        if math.abs(left - w) <= WINDOW_HALF then return w end
-    end
-end
 
 local function State(left, total, loot, how, doneAt, waiting, finish)
     local c = db.fishColors
@@ -67,30 +56,18 @@ local function State(left, total, loot, how, doneAt, waiting, finish)
     st.bob = true
     st.frac = total > 0 and math.max(0, math.min(1, left / total)) or 0
     st.value = tostring(math.max(0, math.ceil(left)))
-    local w = Window(left)
-    if w then
-        st.watch = true
-        st.label, st.labelColor, st.color = "Watch the bobber!", c.watch, c.watch
-        -- The whole ring blinks, from the start of the window.
-        if finish then
-            st.flashFrom, st.flashTo, st.flashAt = 0, 1, finish - w - WINDOW_HALF
-        end
-    else
-        st.label = db.fishReel and "Right-click to reel in" or "Waiting for a bite"
-    end
+    st.label = db.fishReel and "Right-click to reel in" or "Waiting for a bite"
     return st
 end
 
 ---------------------------------------------------------------- the bob
--- A float on water: two slow swells, and a little tug down every few seconds; bigger in a
--- bite window. The same seed gives the same motion, so it doesn't jitter frame to frame.
-local function Bob(t, seed, tugs, watch)
+-- A float on water: two slow swells, and a little tug down every few seconds. The same seed gives the same motion, so it doesn't jitter frame to frame.
+local function Bob(t, seed, tugs)
     local y = 2.2 * math.sin(t * 1.6 + seed) + 1.2 * math.sin(t * 2.9 + seed * 1.7)
     for _, at in ipairs(tugs) do
         local d = t - at
         if d >= 0 and d < 0.45 then y = y - 5 * math.sin(math.pi * d / 0.45) end
     end
-    if watch then y = y + 3.5 * math.sin(t * 9) end
     return y
 end
 
@@ -112,7 +89,7 @@ local BOB_SCALE = 0.005 -- of a turn per unit of Bob: about ±2% swells, 2.5% tu
 local BOB_MAX = 0.05 -- never more than 5% of the ring either way
 local function Bobbed(st, t, seed, tugs)
     if st and st.bob then
-        local d = math.max(-BOB_MAX, math.min(BOB_MAX, BOB_SCALE * Bob(t, seed, tugs, st.watch)))
+        local d = math.max(-BOB_MAX, math.min(BOB_MAX, BOB_SCALE * Bob(t, seed, tugs)))
         st.frac = math.max(0, math.min(1, st.frac + d))
     end
     return st
@@ -192,6 +169,15 @@ local function ReelOn()
     if reelOn or not db.fishReel then return end
     if InCombatLockdown and InCombatLockdown() then return end
     if not (SetOverrideBinding and ClearOverrideBindings) then return end
+    -- A key to borrow the binding of: right-click is then that, and the soft-interact settings
+    -- are left alone (whatever the key sets off does its own thing).
+    local key = type(db.fishReelKey) == "string" and db.fishReelKey or ""
+    local action = key ~= "" and GetBindingAction and SafeCall(GetBindingAction, key, true)
+    if type(action) == "string" and action ~= "" and not IsSecret(action) then
+        SetOverrideBinding(reelOwner, true, "BUTTON2", action)
+        reelOn = true
+        return
+    end
     local saved = db.fishSavedCVars or {}
     for name, value in pairs(REEL_CVARS) do
         local old = GetCV(name)
@@ -323,13 +309,13 @@ ns.RegisterRing({
     preview = PreviewFishRing,
     slash = { "fish", "fishing" },
     help = "preview the fishing ring",
-    toggle = { "Fishing ring", "The bobber's time, bobbing while you wait and flashing when a bite can come." },
+    toggle = { "Fishing ring", "The bobber's time, bobbing while you wait, then what you caught." },
     defaults = {
         -- Fishing ring: the bobber's time. Where the gathering ring sits (they take turns).
         fishEnabled = true,
         fishIcon = true,
-        fishWindows = true, -- flash at the moments a bite can come
         fishReel = false, -- right-click to reel in (changes a binding and soft-interact CVars while fishing)
+        fishReelKey = "", -- right-click does what this key does instead (empty: the game's Interact)
         fishLoot = true, -- show what you caught
         fishSize = 110,
         fishThickness = 11,
@@ -341,7 +327,6 @@ ns.RegisterRing({
         fishBorder = 2,
         fishColors = {
             fill = { r = 0.30, g = 0.65, b = 1.00 },
-            watch = { r = 1.00, g = 0.85, b = 0.30 },
             caught = { r = 0.40, g = 0.90, b = 0.40 },
         },
     },
@@ -355,9 +340,7 @@ ns.RegisterRing({
                 12.5,
                 "Fishing",
                 "Fishing Ring",
-                "While your line is out the ring drains over the cast's time and bobs like a float. The game doesn't "
-                    .. "tell addons when a fish bites (only the splash sound does), so the ring flashes |cffffd100Watch the "
-                    .. "bobber!|r at the moments a bite can come: with about 17, 13, 7 and 3 seconds left. When the line "
+                "While your line is out the ring drains over the cast's time and bobs like a float. When the line "
                     .. "comes in it shows what you caught. While this ring is on, it handles fishing instead of the "
                     .. "gathering ring.",
                 MergeTop(
@@ -376,12 +359,6 @@ ns.RegisterRing({
                                 "Show the ring while your line is out."
                             ),
                             icon = Toggle(2, "fishIcon", "Show icon", "The fishing pole, then what you caught."),
-                            windows = Toggle(
-                                3,
-                                "fishWindows",
-                                "Flash when a bite can come",
-                                'Flash "Watch the bobber!" with about 17, 13, 7 and 3 seconds left, when a splash can come.'
-                            ),
                             loot = Toggle(
                                 4,
                                 "fishLoot",
@@ -392,18 +369,47 @@ ns.RegisterRing({
                                 5,
                                 "fishReel",
                                 "Right-click to reel in",
-                                "While your line is out (out of combat), right-click anywhere in the world reels in, using the "
-                                    .. "game's Interact action on the bobber. Circlet widens the game's soft-interact targeting "
-                                    .. "while you fish so the bobber is the one picked, and puts right-click and those settings back "
-                                    .. "when the line comes in or a fight starts.",
+                                "While your line is out (out of combat), right-click anywhere in the world reels in: it does "
+                                    .. "what the key below does, or with no key, the game's Interact action on the bobber (Circlet "
+                                    .. "widens the game's soft-interact targeting while you fish so the bobber is the one picked). "
+                                    .. "Right-click and those settings are put back when the line comes in or a fight starts.",
                                 function(v)
                                     if not v then ns.FishReelOff() end
                                 end
                             ),
+                            reelKey = {
+                                type = "input",
+                                order = 6,
+                                name = "Right-click presses",
+                                width = 1.2,
+                                desc = "A key (F, SHIFT-F, BUTTON4...): while your line is out, right-click does what that key "
+                                    .. "is bound to, so it can set off a one-button fishing addon's reel-in. Leave it empty for "
+                                    .. "the game's Interact on the bobber. Press Enter to set it.",
+                                get = function() return db.fishReelKey or "" end,
+                                set = function(_, v)
+                                    v = type(v) == "string" and v:gsub("^%s+", ""):gsub("%s+$", ""):upper() or ""
+                                    db.fishReelKey = v
+                                    ns.FishReelOff()
+                                    local action = v ~= "" and GetBindingAction and GetBindingAction(v, true)
+                                    if v == "" then
+                                        ns.Print("Fishing: right-click will use the game's Interact on the bobber.")
+                                    elseif action and action ~= "" then
+                                        ns.Print(string.format("Fishing: right-click will do what %s does (%s).", v, action))
+                                    else
+                                        ns.Print(
+                                            string.format(
+                                                "Fishing: %s isn't bound to anything yet; right-click will use the game's "
+                                                    .. "Interact until it is.",
+                                                v
+                                            )
+                                        )
+                                    end
+                                end,
+                                disabled = function() return not db.fishReel end,
+                            },
                         }),
                         colors = Box(3, "Colors", {
                             fill = Color(1, "fishColors", "fill", "Waiting", "Ring color while the line is out."),
-                            watch = Color(2, "fishColors", "watch", "Watch!", "Color it flashes when a bite can come."),
                             caught = Color(3, "fishColors", "caught", "Caught", "Ring color when you catch something."),
                         }),
                         size = SizeBox(

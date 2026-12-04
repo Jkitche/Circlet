@@ -100,7 +100,7 @@ around the minimap. Most rings come with an animation of their own.
   hammer and sparks for Blacksmithing, lightning for Engineering, runes for Enchanting, stitches
   for Tailoring, laced and studded leather for Leatherworking, flames for Cooking and more.
 - **Gathering** (mining, herbalism, skinning) with what you got.
-- **Fishing**: the bobber's time, flashing when a bite can come.
+- **Fishing**: the bobber's time, bobbing while you wait, then what you caught. Right-click can reel in, or set off another fishing addon's key.
 
 ## Rest & utility
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fishing ring**
+  - *Right-click presses*: a key of your choosing (Fishing > General). While your line is out,
+    right-click does what that key is bound to, so it can set off a one-button fishing addon's
+    reel-in. Empty, right-click uses the game's Interact on the bobber as before.
+  - "Flash when a bite can come" is gone: its guesses didn't tell you anything.
+
 ## 1.5.0
 
 - **Nonsense** (new folder; every ring off until you turn it on). Rings nobody asked for:
