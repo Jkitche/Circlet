@@ -209,6 +209,69 @@ BUILD.input = function(c)
     end
 end
 
+-- A key, recorded: click the button, then press the key (with Shift, Ctrl or Alt held if you
+-- like; a modifier alone waits for the key). Middle and side mouse buttons count too. Escape
+-- or another left-click cancels; right-click clears it. Commits a binding string: "SHIFT-F".
+local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true,
+                        LMETA = true, RMETA = true }
+local MOUSE_KEYS = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
+
+local function WithModifiers(key)
+    local p = ""
+    if IsAltKeyDown and IsAltKeyDown() then p = p .. "ALT-" end
+    if IsControlKeyDown and IsControlKeyDown() then p = p .. "CTRL-" end
+    if IsShiftKeyDown and IsShiftKeyDown() then p = p .. "SHIFT-" end
+    return p .. key
+end
+
+local function KeyText(key)
+    if type(key) ~= "string" or key == "" then return "|cff8c8c8cNot set|r" end
+    local nice = GetBindingText and GetBindingText(key)
+    return (type(nice) == "string" and nice ~= "") and nice or key
+end
+
+BUILD.keybinding = function(c)
+    local function Stop(b)
+        b.recording = false
+        b:EnableKeyboard(false)
+        b:SetScript("OnKeyDown", nil)
+        if c.Update and c.opt then c:Update() end
+    end
+    local function Take(b, key)
+        Stop(b)
+        if not c.isDisabled then Commit(c.opt, c.info, key) end
+    end
+    c.button = W.Button(c, 184, 26, "", function(b, mouse)
+        if c.isDisabled then return end
+        if b.recording then
+            local m = MOUSE_KEYS[mouse]
+            if m then return Take(b, WithModifiers(m)) end
+            return Stop(b)
+        end
+        if mouse == "RightButton" then return Take(b, "") end
+        if mouse ~= "LeftButton" then return end
+        b.recording = true
+        b:SetText("|cffffd100Press a key...|r")
+        b:EnableKeyboard(true)
+        if b.SetPropagateKeyboardInput then pcall(b.SetPropagateKeyboardInput, b, false) end
+        b:SetScript("OnKeyDown", function(self, key)
+            if MODIFIER_KEYS[key] then return end -- (wait for the key itself)
+            if key == "ESCAPE" then return Stop(self) end
+            Take(self, WithModifiers(key))
+        end)
+    end)
+    c.button:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp", "Button4Up", "Button5Up")
+    c.button:SetPoint("RIGHT", c, "RIGHT", -18, 0)
+    c.button.tipTitle, c.button.tipText = c.tipTitle, c.tipText
+    c.button:SetScript("OnHide", function(b) if b.recording then Stop(b) end end)
+    c.label:SetPoint("RIGHT", c.button, "LEFT", -14, 0)
+    c.Update = function(self)
+        CellUpdateCommon(self)
+        if not self.button.recording then self.button:SetText(KeyText(self.opt.get(self.info))) end
+        self.button:SetEnabled(not self.isDisabled)
+    end
+end
+
 BUILD.execute = function(c)
     c.label:Hide()
     c.button = W.Button(c, COL_W - 36, 28, "", function() Commit(c.opt, c.info) end)
@@ -261,6 +324,7 @@ local CELL_KIND = {
     select = "select",
     color = "color",
     input = "input",
+    keybinding = "keybinding",
     execute = "execute",
     description = "text",
     header = "subhead",

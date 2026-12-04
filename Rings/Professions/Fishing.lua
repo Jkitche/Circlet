@@ -378,13 +378,14 @@ ns.RegisterRing({
                                 end
                             ),
                             reelKey = {
-                                type = "input",
+                                type = "keybinding",
                                 order = 6,
                                 name = "Right-click presses",
                                 width = 1.2,
-                                desc = "A key (F, SHIFT-F, BUTTON4...): while your line is out, right-click does what that key "
+                                desc = "A key: while your line is out, right-click does what that key "
                                     .. "is bound to, so it can set off a one-button fishing addon's reel-in. Leave it empty for "
-                                    .. "the game's Interact on the bobber. Press Enter to set it.",
+                                    .. "the game's Interact on the bobber. Click it, then press the key (hold Shift, Ctrl or Alt "
+                                    .. "with it if you like); Escape cancels, right-click clears.",
                                 get = function() return db.fishReelKey or "" end,
                                 set = function(_, v)
                                     v = type(v) == "string" and v:gsub("^%s+", ""):gsub("%s+$", ""):upper() or ""

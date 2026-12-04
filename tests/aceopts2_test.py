@@ -97,6 +97,23 @@ NSX.OpenOptions("progress.pin"); Advance(0.5); table.insert(OUT, "pin page: pin=
 Slash(""); Advance(0.5); table.insert(OUT, "window closed: pin=" .. tostring(RING_EDITORS_GET("pin")) .. " shown=" .. tostring(CircletConfigFrame:IsShown()))
 CircletDB.optionsAutoEdit = false; NSX.OpenOptions("progress.xp"); Advance(0.5)
 table.insert(OUT, "auto off: xp=" .. tostring(RING_EDITORS_GET("xp"))); Slash("")
+-- Fishing's "Right-click presses": a key recorded by pressing it (modifiers held count).
+CircletDB.fishReel = true
+NSX.OpenOptions("professions.fish"); Advance(0.3)
+local kb
+NSX.OptionsUI.EachCell(function(c) if c.kind == "keybinding" then kb = c end end)
+local function KB() return kb and (tostring(kb.button.label._text) .. " (saved " .. tostring(CircletDB.fishReelKey) .. ")") or "no keybinding cell" end
+table.insert(OUT, "key cell: " .. KB())
+if kb then
+  local b = kb.button
+  b:GetScript("OnClick")(b, "LeftButton"); table.insert(OUT, "clicked: " .. KB())
+  b:GetScript("OnKeyDown")(b, "LSHIFT"); table.insert(OUT, "shift alone: " .. KB())
+  SHIFT = true; b:GetScript("OnKeyDown")(b, "F"); SHIFT = false; table.insert(OUT, "shift+F: " .. KB())
+  b:GetScript("OnClick")(b, "LeftButton"); b:GetScript("OnKeyDown")(b, "ESCAPE"); table.insert(OUT, "escape: " .. KB())
+  b:GetScript("OnClick")(b, "LeftButton"); b:GetScript("OnClick")(b, "Button4"); table.insert(OUT, "mouse 4: " .. KB())
+  b:GetScript("OnClick")(b, "RightButton"); table.insert(OUT, "right-click: " .. KB())
+end
+Slash(""); CircletDB.fishReel = false; CircletDB.fishReelKey = ""
 -- XP page: settings follow the mode (popup / always on / minimap border)
 local function XPShown()
   local m = {}

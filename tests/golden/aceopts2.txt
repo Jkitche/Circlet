@@ -64,6 +64,13 @@ general page: gather=false
 pin page: pin=true
 window closed: pin=false shown=false
 auto off: xp=false
+key cell: |cff8c8c8cNot set|r (saved )
+clicked: |cffffd100Press a key...|r (saved )
+shift alone: |cffffd100Press a key...|r (saved )
+shift+F: SHIFT-F (saved SHIFT-F)
+escape: SHIFT-F (saved SHIFT-F)
+mouse 4: BUTTON4 (saved BUTTON4)
+right-click: |cff8c8c8cNot set|r (saved )
 xp popup: hold,size position=true
 xp always: size position=true
 xp minimap:  position=false
