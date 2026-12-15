@@ -1,7 +1,7 @@
 -- Circlet: Health rings: the right-click unit menu on each ring (secure buttons that follow the rings).
 local _, ns = ...
 
-local db = ns.db
+local db, SafeCall, Clean = ns.db, ns.SafeCall, ns.Clean
 local H = ns.HealthRings
 local playerRing = H.playerRing
 local targetRing = H.targetRing
@@ -40,9 +40,10 @@ local function MenuButton(m)
     b:SetFrameLevel(50)
     b:EnableMouse(true)
     -- The unit's tooltip on hover (<key>Tooltip), as its frame or nameplate gives, kept up to
-    -- date while the mouse stays (health, target changing under it...).
+    -- date while the mouse stays (health, target changing under it...). Over the health or
+    -- power band, that band's values instead (<key>ValueTip, ShowValues below).
     local function Show(self)
-        if not db[m.key .. "Tooltip"] or not UnitExists(m.unit) then return end
+        if not db[m.key .. "Tooltip"] or not UnitExists(m.unit) or m.zone then return end
         if GameTooltip_SetDefaultAnchor then
             GameTooltip_SetDefaultAnchor(GameTooltip, self)
         else
@@ -51,13 +52,17 @@ local function MenuButton(m)
         GameTooltip:SetUnit(m.unit)
         GameTooltip:Show()
     end
+    m.ShowUnitTip = Show
     b:HookScript("OnEnter", function(self)
         self.UpdateTooltip = db[m.key .. "Tooltip"] and Show or nil
+        m.zone = nil
         Show(self)
+        ns.VitalsHoverStart(m)
     end)
     b:HookScript("OnLeave", function(self)
         self.UpdateTooltip = nil
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        ns.VitalsHoverStop(m)
     end)
     b:Hide()
     m.button = b
@@ -66,7 +71,7 @@ end
 
 local function Wants(m)
     return db[m.key .. "Enabled"]
-        and (db[m.key .. "Menu"] or db[m.key .. "ClickTarget"] or db[m.key .. "Tooltip"])
+        and (db[m.key .. "Menu"] or db[m.key .. "ClickTarget"] or db[m.key .. "Tooltip"] or db[m.key .. "ValueTip"])
         and not m.ring.IsEditing()
 end
 
@@ -170,6 +175,174 @@ menuWatch:SetScript("OnUpdate", function(self, elapsed)
     self.t = 0
     SyncMenus()
 end)
+
+---------------------------------------------------------------- values on mouse-over
+-- Over a ring's health or power band (<key>ValueTip), a small panel by the cursor with that
+-- band's name, current / max and percentage; elsewhere on the ring the unit's tooltip, as
+-- before. The ring's button covers the whole ring, so the band under the cursor is found from
+-- its distance to the ring's centre (frame.geom: the health band; frame.vit.g2: the power
+-- band, while one's drawn). WoW Forever hides the values from addons (even your own, in
+-- combat), so hidden ones are handed straight to the panel's text (SetFormattedText takes
+-- them), never added up or compared. A panel of our own rather than the game's tooltip, which
+-- sizes itself by measuring its text, and hidden text can't be measured.
+local IsSecret, CleanNumber = ns.IsSecret, ns.CleanNumber
+local HP_COLOR = { r = 0.35, g = 0.95, b = 0.35 }
+
+local function Readable(...)
+    for i = 1, select("#", ...) do
+        local x = select(i, ...)
+        if type(x) ~= "number" or IsSecret(x) then return false end
+    end
+    return true
+end
+
+local function Comma(n)
+    if BreakUpLargeNumbers then return BreakUpLargeNumbers(math.floor(n)) end
+    return tostring(math.floor(n))
+end
+
+local tip
+local function Tip()
+    if tip then return tip end
+    local ok, f = pcall(CreateFrame, "Frame", nil, UIParent, "BackdropTemplate")
+    if not ok then f = CreateFrame("Frame", nil, UIParent) end
+    f:SetFrameStrata("TOOLTIP")
+    f:SetSize(150, 58)
+    f:SetClampedToScreen(true)
+    if f.SetBackdrop then
+        f:SetBackdrop({
+            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 14,
+            insets = { left = 4, right = 4, top = 4, bottom = 4 },
+        })
+        f:SetBackdropColor(0.04, 0.04, 0.06, 0.92)
+        f:SetBackdropBorderColor(0.6, 0.6, 0.65, 1)
+    end
+    local function Line(font, y)
+        local fs = f:CreateFontString(nil, "OVERLAY", font)
+        fs:SetPoint("TOPLEFT", f, "TOPLEFT", 10, y)
+        fs:SetPoint("RIGHT", f, "RIGHT", -10, 0)
+        fs:SetJustifyH("LEFT")
+        fs:SetWordWrap(false)
+        return fs
+    end
+    f.title = Line("GameFontNormal", -9)
+    f.value = Line("GameFontHighlight", -25)
+    f.pct = Line("GameFontHighlightSmall", -40)
+    f:Hide()
+    tip = f
+    return f
+end
+
+-- Which band is under the cursor on m's ring: "hp", "pw" or nil.
+local function Zone(m)
+    local f = m.ring.frame
+    local g = f.geom
+    if not (g and g.R and g.R > 0 and f:IsVisible()) then return nil end
+    local cx, cy = f:GetCenter()
+    if not cx then return nil end
+    local sc = f:GetEffectiveScale()
+    local mx, my = GetCursorPosition()
+    local dx, dy = mx / sc - cx, my / sc - cy
+    local r = math.sqrt(dx * dx + dy * dy)
+    local margin = 2 -- the bands' borders, and a little slack
+    if math.abs(r - g.R) <= g.T / 2 + margin then return "hp" end
+    local v = f.vit
+    local g2 = v and v.layoutKey and v.g2 -- (layoutKey: a power band is drawn)
+    if g2 and g2.R and math.abs(r - g2.R) <= g2.T / 2 + margin then return "pw" end
+    return nil
+end
+
+-- Fills the panel for m's unit and band ("hp" or "pw").
+local function FillTip(m, zone)
+    local f = Tip()
+    local CURVE_100 = CurveConstants and CurveConstants.ScaleTo100 -- the hidden % as 0-100
+    local unit = m.unit
+    local cur, max, pct, color, title
+    if zone == "hp" then
+        title, color = "Health", HP_COLOR
+        cur, max = SafeCall(UnitHealth, unit), SafeCall(UnitHealthMax, unit)
+        if type(UnitHealthPercent) == "function" and CURVE_100 then
+            pct = SafeCall(UnitHealthPercent, unit, false, CURVE_100)
+        end
+    else
+        local ptype, token = SafeCall(UnitPowerType, unit)
+        ptype, token = CleanNumber(ptype), Clean(token)
+        title = (token and _G[token]) or "Power"
+        color = (token and PowerBarColor and PowerBarColor[token]) or { r = 0.4, g = 0.6, b = 1 }
+        cur, max = SafeCall(UnitPower, unit, ptype), SafeCall(UnitPowerMax, unit, ptype)
+        if type(UnitPowerPercent) == "function" and CURVE_100 then
+            pct = SafeCall(UnitPowerPercent, unit, ptype, false, CURVE_100)
+        end
+    end
+    f.title:SetText(title)
+    f.title:SetTextColor(color.r, color.g, color.b)
+    if zone == "hp" and Clean(SafeCall(UnitIsDeadOrGhost, unit)) then
+        f.value:SetText(Clean(SafeCall(UnitIsGhost, unit)) and "Ghost" or "Dead")
+        f.pct:SetText("")
+        return
+    end
+    if Readable(cur, max) then
+        f.value:SetText(Comma(cur) .. " / " .. Comma(max))
+        f.pct:SetText(max > 0 and string.format("%d%%", math.floor(cur / max * 100 + 0.5)) or "")
+        return
+    end
+    -- Hidden: straight onto the font strings, as they are.
+    if not pcall(f.value.SetFormattedText, f.value, "%s / %s", cur, max) then
+        if not pcall(f.value.SetFormattedText, f.value, "%s", cur) then f.value:SetText("?") end
+    end
+    if pct == nil or not pcall(f.pct.SetFormattedText, f.pct, "%d%%", pct) then f.pct:SetText("") end
+end
+
+local hovered -- the menu ring the mouse is on
+local hoverWatch = CreateFrame("Frame")
+hoverWatch:Hide()
+hoverWatch:SetScript("OnUpdate", function(self, elapsed)
+    local m = hovered
+    if not m or not m.button or not m.button:IsVisible() then
+        ns.VitalsHoverStop(m)
+        return
+    end
+    local zone = db[m.key .. "ValueTip"] and Clean(SafeCall(UnitExists, m.unit)) and Zone(m) or nil
+    if zone ~= m.zone then
+        m.zone = zone
+        self.t = 1 -- refresh now
+        if zone then
+            if GameTooltip:IsOwned(m.button) then GameTooltip:Hide() end
+        else
+            Tip():Hide()
+            if m.ShowUnitTip then m.ShowUnitTip(m.button) end
+        end
+    end
+    if not zone then return end
+    local f = Tip()
+    local mx, my = GetCursorPosition()
+    local sc = UIParent:GetEffectiveScale()
+    f:ClearAllPoints()
+    f:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", mx / sc + 16, my / sc + 12)
+    self.t = (self.t or 0) + elapsed
+    if self.t >= 0.1 then
+        self.t = 0
+        FillTip(m, zone)
+    end
+    f:Show()
+end)
+
+function ns.VitalsHoverStart(m)
+    hovered = m
+    hoverWatch.t = 1
+    hoverWatch:Show()
+end
+
+function ns.VitalsHoverStop(m)
+    if m then m.zone = nil end
+    if not m or hovered == m then
+        hovered = nil
+        hoverWatch:Hide()
+        if tip then tip:Hide() end
+    end
+end
 
 -- /circ menudebug: where the menu buttons are and what they'd do.
 ns.RegisterCommand({ "menudebug" }, function()

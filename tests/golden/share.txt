@@ -1,0 +1,18 @@
+fresh export: !CIRC1!VFM0Om5hbWVTNzpEZWZhdWx0UzE6c1RTNDpwaW5YTjYzMDt9Uzc6dmVyc2lvblMxOj99 len=75
+export len=159
+read: name=Default count=3 skipped=0 xpSize=150 castTimes=nil honorLast=nil
+wrapped ok=true
+bad -> nil / Paste a Circlet string first.
+bad -> nil / That isn't a Circlet profile string (they start with !CIRC1!).
+bad -> nil / That isn't a Circlet profile string (they start with !CIRC1!).
+bad -> nil / That string is damaged: copy the whole of it and try again.
+bad -> nil / That string is damaged: copy the whole of it and try again.
+imported as Default 2 current=Default 2 xpSize=150 custom.g=0.25 castTimes.a=1
+again: Default 3
+named: Friend's profiles=Default,Default 2,Default 3,Friend's
+Default xpSize kept=999
+type check: count/skipped=2/2
+export window shown
+import window shown
+slash import current=Default 4
+ERRORS: {}

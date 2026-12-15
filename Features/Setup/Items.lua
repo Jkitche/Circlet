@@ -28,7 +28,7 @@ local SU = ns.SetupUI
 
 -- The rings, by group, in the order they're listed. A ring that isn't here goes to "Other".
 local GROUPS = {
-    { name = "Progress", keys = { "xp", "quest", "pin", "rep", "skill", "weapon" } },
+    { name = "Progress", keys = { "xp", "quest", "pin", "rep", "honor", "skill", "weapon" } },
     { name = "Health", keys = { "playerHp", "targetHp", "totHp", "petHp" } },
     { name = "Combat", keys = { "cast", "targetCast", "swing", "shot", "regen", "ammo" } },
     { name = "Class", keys = { "totem", "imbue", "soulstone", "pet" } },

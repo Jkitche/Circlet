@@ -387,6 +387,30 @@ local function ProfilesPage()
                         .. "the defaults, use |cffffd100Reset to defaults|r on the General page.",
                 },
             }),
+            share = Box(3, "Share", {
+                info = {
+                    type = "description",
+                    order = 0,
+                    name = "Turn this profile into a string you can paste to a friend or a website, or "
+                        .. "paste one in to get its settings as a new profile. Things Circlet learns as you "
+                        .. "play aren't included. Also |cffffd100/circ export|r and |cffffd100/circ import|r.",
+                },
+                export = {
+                    type = "execute",
+                    order = 1,
+                    name = "Export this profile",
+                    desc = "Show this profile's settings as a string to copy and share.",
+                    func = function() ns.ShowExport() end,
+                },
+                import = {
+                    type = "execute",
+                    order = 2,
+                    name = "Import a profile",
+                    desc = "Paste a shared string: its settings become a new profile, which this character "
+                        .. "then uses. Your other profiles aren't touched.",
+                    func = function() ns.ShowImport() end,
+                },
+            }),
         },
     }
 end

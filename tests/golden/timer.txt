@@ -53,6 +53,7 @@ chat: |cffffd100Circlet|r: Timer stopped.
 chat: |cffffd100Circlet|r: /circ timer <time> [label], e.g. 5m Tea, 1:30, 90, 1h20m, 10 min Pull; +2m adds time; stop.
 chat: |cffffd100Circlet|r: commands:
 chat:   /circ rep       - preview the reputation ring
+chat:   /circ honor     - preview the honor ring
 chat:   /circ quest     - preview the quest ring
 chat:   /circ xp        - preview the XP ring
 chat:   /circ skill     - preview the profession ring
@@ -106,6 +107,8 @@ chat:   /circ discover  - preview the discovered area animation
 chat:   /circ hello     - preview the welcome animation
 chat:   /circ summary   - this session's summary
 chat:   /circ profile [name] - show or switch profiles
+chat:   /circ export    - share this profile as a string
+chat:   /circ import [string] - import a shared profile string
 chat:   /circ setup     - the setup wizard: pick your rings, their look and layout
 chat:   /circ new       - what's new in this version
 chat:   /circ icons     - list the game icons the rings use (found / missing)

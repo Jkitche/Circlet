@@ -309,6 +309,126 @@ local function DrawAvoid(key, fx, st, frame, geom, d, now)
     end
 end
 
+-- Fall damage: the ring hits the ground. A bright impact at its bottom, cracks splintering
+-- across it and fading, dust puffing out sideways along the ground and a few pebbles kicked up.
+-- The longer the fall (FX.fallSecs, from Fx/Draw.lua), the bigger the splat.
+local FALL_TIME = 1.1
+local function DrawFall(key, fx, st, frame, geom, d, now)
+    local s = Since(key, "fall")
+    if s > FALL_TIME then return end
+    local u = s / FALL_TIME
+    local big = 0.8 + 0.6 * math.min(1, (FX.fallSecs or 1.5) / 3) -- 0.8 to 1.4
+    local R, T = geom.R, geom.T
+    local bx, by = 0, -(R + T * 0.2) -- the ring's bottom: where it hits
+    -- The impact: a hot white-orange flash at the bottom, gone in a third of a second.
+    local flash = Tex(fx, "fallFlash", SOFT, "OVERLAY", 6, true)
+    if s < 0.35 then
+        local p = s / 0.35
+        At(flash, frame, bx, by, T * (4 + 5 * p) * big, T * (2.2 + 2 * p) * big)
+        flash:SetVertexColor(1, 0.85, 0.6)
+        flash:SetAlpha(1 - p)
+    else
+        flash:Hide()
+    end
+    -- Cracks: snap in dark red, then fade.
+    local cracks = Tex(fx, "fallCracks", TEX .. "Cracks", "OVERLAY", 2)
+    GlowOn(cracks, frame, R)
+    cracks:SetVertexColor(0.35, 0.05, 0.03)
+    cracks:SetAlpha(s < 0.15 and 0.9 or 0.9 * math.max(0, 1 - (s - 0.15) / 0.7))
+    -- Dust: puffs rolling out both ways along the ground, swelling and thinning.
+    for i = 1, 8 do
+        local side = i % 2 == 0 and 1 or -1
+        local n = math.floor((i - 1) / 2) -- 0..3: how far out this pair goes
+        local p = math.min(1, s / (0.55 + n * 0.12))
+        local dust = Tex(fx, "fallDust" .. i, SOFT, "OVERLAY", 5)
+        local ease = 1 - (1 - p) ^ 2
+        local x = bx + side * (T * 0.5 + ease * (R * (0.35 + n * 0.22)) * big)
+        local y = by + T * 0.2 + ease * T * (0.4 + 0.5 * (n % 2)) + math.sin(p * math.pi) * T * 0.3
+        At(dust, frame, x, y, T * (1.4 + 2.2 * ease) * big)
+        dust:SetVertexColor(0.72, 0.62, 0.48)
+        dust:SetAlpha(0.75 * (1 - u) * math.min(1, s / 0.05))
+    end
+    -- Pebbles: kicked up and falling back.
+    for i = 1, 5 do
+        local peb = Tex(fx, "fallPebble" .. i, DISC, "OVERLAY", 7)
+        local lag = i * 0.02
+        local p = (s - lag) / 0.7
+        if p > 0 and p < 1 then
+            local dir = (i - 3) * 0.55 -- spread left to right
+            local x = bx + dir * R * 0.5 * p * big
+            local y = by + (T * 3.2 * big) * (4 * p * (1 - p)) * (1 - math.abs(dir) * 0.3)
+            At(peb, frame, x, y, math.max(2, T * 0.35))
+            peb:SetVertexColor(0.42, 0.34, 0.26)
+            peb:SetAlpha(p < 0.8 and 1 or (1 - p) / 0.2)
+        else
+            peb:Hide()
+        end
+    end
+end
+
+-- First Aid: while you bandage, green + signs rise off the ring all the way round, each
+-- popping up from a spot on the band, drifting upward and fading. When the channel ends no new
+-- ones start and those in the air fade out (quickly if it was cut short).
+-- FX.bandage = { start, finish, stopAt, early } from Fx/Draw.lua.
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local PLUSES, PLUS_LIFE = 12, 1.4
+local function DrawFirstAid(key, fx, st, frame, geom, d, now)
+    local b = FX.bandage
+    if not b then return end
+    local fade = 1
+    if b.stopAt then
+        fade = 1 - (now - b.stopAt) / (b.early and 0.35 or 0.7)
+        if fade <= 0 then
+            FX.bandage = nil
+            return
+        end
+    end
+    local R, T = geom.R, geom.T
+    local size = math.max(8, T * 1.3)
+    local bar = math.max(2, size * 0.3)
+    for i = 1, PLUSES do
+        -- Each plus lives PLUS_LIFE seconds, staggered, then starts again somewhere new.
+        local age = now - b.start - (i - 1) * PLUS_LIFE / PLUSES
+        local cycle = math.floor(age / PLUS_LIFE)
+        local u = (age % PLUS_LIFE) / PLUS_LIFE
+        local born = b.start + (i - 1) * PLUS_LIFE / PLUSES + cycle * PLUS_LIFE
+        local parts = {
+            Tex(fx, "plusEH" .. i, WHITE, "OVERLAY", 3),
+            Tex(fx, "plusEV" .. i, WHITE, "OVERLAY", 3),
+            Tex(fx, "plusH" .. i, WHITE, "OVERLAY", 4),
+            Tex(fx, "plusV" .. i, WHITE, "OVERLAY", 4),
+        }
+        if age < 0 or (b.stopAt and born > b.stopAt) then
+            for _, t in ipairs(parts) do
+                t:Hide()
+            end
+        else
+            -- A spot round the ring, different each time round (a cheap hash of slot and cycle).
+            local h = math.sin(i * 12.9898 + cycle * 78.233) * 43758.5453
+            local deg = (h - math.floor(h)) * 360
+            local x, y = Polar(deg, R)
+            x = x + math.sin(u * math.pi * 2 + i) * T * 0.4
+            y = y + u * R * 0.55
+            local k = (0.7 + 0.3 * math.min(1, u / 0.15)) -- pops up to full size
+            local a = math.min(1, u / 0.12) * (1 - u) ^ 1.3 * fade
+            local sz, bw = size * k, bar * k
+            At(parts[1], frame, x, y, sz + 2, bw + 2)
+            At(parts[2], frame, x, y, bw + 2, sz + 2)
+            At(parts[3], frame, x, y, sz, bw)
+            At(parts[4], frame, x, y, bw, sz)
+            for n, t in ipairs(parts) do
+                if n <= 2 then
+                    t:SetVertexColor(0, 0.15, 0.02)
+                    t:SetAlpha(0.7 * a)
+                else
+                    t:SetVertexColor(0.35, 1, 0.4)
+                    t:SetAlpha(a)
+                end
+            end
+        end
+    end
+end
+
 -- Energy ticks: every two seconds from the last one seen.
 FX.tickAt, FX.lastCastAt = nil, 0
 local function DrawEnergyTick(key, fx, st, frame, g2, now)
@@ -393,6 +513,8 @@ FX.DrawHeal = DrawHeal
 FX.Restore = Restore
 FX.DrawJolt = DrawJolt
 FX.DrawAvoid = DrawAvoid
+FX.DrawFall = DrawFall
+FX.DrawFirstAid = DrawFirstAid
 FX.DrawEnergyTick = DrawEnergyTick
 FX.DrawRage = DrawRage
 FX.DrawFullMana = DrawFullMana

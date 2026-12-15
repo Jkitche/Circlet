@@ -34,6 +34,7 @@ local LEARNED = {
     imbueLearned = true,
     imbueTipLearned = true,
     skinKnown = true,
+    honorLast = true, -- the honor ring's rank at last login, per character
     nonsenseStats = true, -- the Nonsense rings' counts: jumps, dance time, repairs...
 } -- the setup wizard and New in page (Features/Setup/Setup.lua)
 

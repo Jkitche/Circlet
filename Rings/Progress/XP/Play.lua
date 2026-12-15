@@ -32,10 +32,11 @@ end
 -- permanent ring. force: reset even if a gain or preview is on screen.
 XP.ShowXPIdle = function(force)
     if not ((AlwaysOn() or RestingShow()) and db.xpEnabled) then return end
-    if not (xpState.level and xpState.max and xpState.max > 0) then return end -- max level / no data
+    local rep = XP.RepMode() -- at 60, tracking a faction: no XP needed
+    if not rep and not (xpState.level and xpState.max and xpState.max > 0) then return end -- max level / no data
     if not force and xpRing:IsShown() and (anim.session > 0 or anim.preview or anim.restGain) then return end
 
-    local v = xpState.level + XPFraction(xpState.cur, xpState.max)
+    local v = (xpState.level or 0) + XPFraction(xpState.cur or 0, xpState.max)
     LayoutXPRing()
     anim.preview = false
     anim.restGain = nil
@@ -51,6 +52,7 @@ end
 local REST_GAIN_TIME = 1.8
 local function PlayRestedGain(fromRest, toRest, max, preview)
     if not (db.xpEnabled or preview) then return end
+    if not preview and XP.AtMaxLevel() then return end
     if not (xpState.level and xpState.max and xpState.max > 0) then return end
     local v = xpState.level + XPFraction(xpState.cur, xpState.max)
     LayoutXPRing()
@@ -150,6 +152,31 @@ local function OnXPAlwaysChanged()
         anim.holdUntil = 0 -- normal fade-out rules take over
     end
 end
+
+-- At 60 the tracked faction can change (picked, watched, or first seen), and reaching 60
+-- turns faction tracking on: show or hide the always-on ring to match.
+ns.Listen({ "UPDATE_FACTION", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }, function()
+    C_Timer.After(0.5, function()
+        if not CircletDB then return end
+        XP.ForgetBarFaction()
+        OnXPAlwaysChanged()
+    end)
+end)
+
+-- The options' preview: a faction's progress on the ring, as it looks at 60.
+local function PreviewXPRep()
+    local now = GetTime()
+    XP.repPreview = { start = now, untilAt = now + 6 }
+    XP.rep = nil
+    anim.preview = false
+    anim.session, anim.restGain = 0, nil
+    anim.holdUntil = now + 6
+    LayoutXPRing()
+    xpRing:SetAlpha(math.max(xpRing:GetAlpha(), 0.01))
+    xpRing:Show()
+end
+XP.PreviewXPRep = PreviewXPRep
+ns.PreviewXPRep = PreviewXPRep
 
 local function OnXPCombatEnd()
     -- XP for the final kill can land a moment after combat ends, so keep queueing

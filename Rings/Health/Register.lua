@@ -41,6 +41,8 @@ local FX_ORDER = {
     "Heal",
     "Jolt",
     "Avoid",
+    "Fall",
+    "FirstAid",
     "EnergyTick",
     "Rage",
     "FullMana",
@@ -79,6 +81,14 @@ local FX_TEXT = {
     Avoid = {
         "Block, dodge, parry",
         "A shield on a block, a whoosh round the ring on a dodge, crossed blades on a parry.",
+    },
+    Fall = {
+        "Fall damage",
+        "Your ring hits the ground when you take fall damage: an impact at its bottom, cracks splintering across it, dust and pebbles kicked up. The longer the fall, the bigger the splat.",
+    },
+    FirstAid = {
+        "First Aid",
+        "While you bandage, green + signs rise off your ring all the way round, fading as they drift up.",
     },
     EnergyTick = {
         "Energy tick",
@@ -160,6 +170,7 @@ local function Register(spec)
         [key .. "BigHit"] = spec.bigHit and true or false,
         [key .. "Menu"] = true, -- right-click menu
         [key .. "Tooltip"] = (key == "playerHp" or key == "targetHp") and true or nil, -- the unit's tooltip on hover
+        [key .. "ValueTip"] = true, -- over the health or power band: its values (Menus.lua)
         -- (and <key>Fx<Name> for each effect it has: added below)
         [key .. "ClickTarget"] = (key == "playerHp") and true or nil, -- your ring: left-click targets you
         [key .. "BigHitSize"] = 15,
@@ -227,7 +238,7 @@ local function Register(spec)
             folder = "vitals",
             order = spec.pageOrder,
             build = function(O)
-                local Toggle, Range, Select, Color, Box = O.Toggle, O.Range, O.Select, O.Color, O.Box
+                local Toggle, Range, Select, Color, Box, Execute = O.Toggle, O.Range, O.Select, O.Color, O.Box, O.Execute
                 local RingTab, MergeTop, TopRow, SizeBox = O.RingTab, O.MergeTop, O.TopRow, O.SizeBox
                 local tab = RingTab(
                     spec.pageOrder,
@@ -272,6 +283,13 @@ local function Register(spec)
                                         .. spec.menuWho
                                         .. ", as on its frame or nameplate. Clicks still go through. In combat it "
                                         .. "stays where the ring was when the fight started."
+                                ),
+                                valueTip = Toggle(
+                                    8.7,
+                                    key .. "ValueTip",
+                                    "Values on mouse-over",
+                                    "Hover the health or power band to see its values: current / max and the "
+                                        .. "percentage, in combat too."
                                 ),
                             }),
                             bands = Box(2.1, "Bands & text", {
@@ -482,6 +500,25 @@ local function Register(spec)
                                         n = n + 1
                                         args["fx" .. name] =
                                             Toggle(i, key .. "Fx" .. name, FX_TEXT[name][1], FX_TEXT[name][2])
+                                        if name == "Fall" then
+                                            args.fxFallPreview = Execute(
+                                                i + 0.5,
+                                                "Preview fall damage",
+                                                function() ns.PreviewFallFx() end,
+                                                "Show your ring landing a long fall."
+                                            )
+                                            args.fxFallPreview.disabled = function() return not db[key .. "FxFall"] end
+                                        elseif name == "FirstAid" then
+                                            args.fxFirstAidPreview = Execute(
+                                                i + 0.5,
+                                                "Preview First Aid",
+                                                function() ns.PreviewFirstAidFx() end,
+                                                "Show your ring while bandaging."
+                                            )
+                                            args.fxFirstAidPreview.disabled = function()
+                                                return not db[key .. "FxFirstAid"]
+                                            end
+                                        end
                                     end
                                 end
                                 return n > 0 and Box(2.7, "Effects", args) or nil

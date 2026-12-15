@@ -41,8 +41,57 @@ xpRing.pctText = xpRing:CreateFontString(nil, "OVERLAY")
 xpRing.stateText = xpRing:CreateFontString(nil, "OVERLAY")
 local XP_TEXTS = { xpRing.levelText, xpRing.gainText, xpRing.deltaText, xpRing.pctText, xpRing.stateText }
 
--- The ring stays up permanently with "Always show", or as a minimap border.
-local function AlwaysOn() return db.xpAlways or (db.xpMinimap and true) or false end
+-- At the level cap (xpHideAtMax, on by default) there's no XP to show: the ring stops being
+-- always on, around the minimap or up at inns, and goes for good once the level-up that got
+-- you there has played.
+local MAX_LEVEL = 60 -- WoW Forever's level cap
+local function IsMaxLevel()
+    local level = XP.xpState and XP.xpState.level
+    if not level then
+        level = UnitLevel("player")
+        if ns.IsSecret(level) then return false end
+    end
+    return type(level) == "number" and level >= MAX_LEVEL
+end
+local function AtMaxLevel()
+    if db.xpHideAtMax == false then return false end
+    return IsMaxLevel()
+end
+
+-- At the cap, with xpMaxRep on (the default), the always-on ring tracks a faction instead:
+-- db.xpMaxFaction's (0: the game's watched faction, or the last one that changed). Read
+-- from Rings/Progress/Reputation.lua a few times a second. XP.repPreview: the options'
+-- preview, a made-up faction for a few seconds at any level.
+local barFaction, barReadAt = nil, -math.huge
+local function BarFaction()
+    local pv = XP.repPreview
+    if pv then
+        if GetTime() < pv.untilAt then
+            local gained = GetTime() - pv.start > 0.8
+            return { id = -1, name = "Argent Dawn", reaction = 6, cur = gained and 7450 or 7200, low = 0,
+                     high = 12000, group = nil }
+        end
+        XP.repPreview = nil
+    end
+    local now = GetTime()
+    if now - barReadAt > 0.25 then
+        barReadAt = now
+        barFaction = ns.ReadBarFaction and ns.ReadBarFaction(db.xpMaxFaction) or nil
+    end
+    return barFaction
+end
+local function RepMode()
+    if XP.repPreview then return BarFaction() ~= nil end
+    return db.xpMaxRep ~= false and IsMaxLevel() and BarFaction() ~= nil
+end
+local function ForgetBarFaction() barReadAt = -math.huge end
+
+-- The ring stays up permanently with "Always show", or as a minimap border: below the cap,
+-- or at it while tracking a faction (or with Hide at level 60 off).
+local function AlwaysOn()
+    if not (db.xpAlways or db.xpMinimap) then return false end
+    return RepMode() or not AtMaxLevel()
+end
 for _, fs in ipairs(XP_TEXTS) do
     fs:SetShadowOffset(1, -1)
 end
@@ -229,6 +278,10 @@ XP.xpState = xpState
 XP.GOLD = GOLD
 XP.XP_TEXTS = XP_TEXTS
 XP.AlwaysOn = AlwaysOn
+XP.AtMaxLevel = AtMaxLevel
+XP.RepMode = RepMode
+XP.BarFaction = BarFaction
+XP.ForgetBarFaction = ForgetBarFaction
 XP.MinimapFrame = MinimapFrame
 XP.XPSize = XPSize
 XP.LayoutXPRing = LayoutXPRing

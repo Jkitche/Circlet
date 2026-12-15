@@ -46,6 +46,7 @@ Rings\Progress\Skills\Fx.lua
 Rings\Progress\Skills\Ring.lua
 Rings\Progress\Skills\Register.lua
 Rings\Progress\Reputation.lua
+Rings\Progress\Honor.lua
 Rings\Combat\Ammo.lua
 Rings\Class\Hunter\Pet.lua
 Rings\Travel\FlightPaths.lua
@@ -103,6 +104,7 @@ Features\Welcome.lua
 Features\Summary.lua
 Features\DefaultUI.lua
 Features\Profiles.lua
+Features\Share.lua
 Features\Migrations.lua
 Layout\EditMode.lua
 Features\Setup\Items.lua

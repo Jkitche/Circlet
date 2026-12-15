@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=104 execute=221 range=559 select=165 toggle=412
+counts: color=105 execute=231 range=574 select=169 toggle=431
 general (General)
 progress (Progress)
   xp (XP)
@@ -9,6 +9,7 @@ progress (Progress)
   skill (Profession skills)
   weapon (Weapon skills)
   rep (Reputation)
+  honor (Honor)
 vitals (Health rings)
   playerHp (Health & power)
   targetHp (Target health)

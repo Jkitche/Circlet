@@ -7,7 +7,7 @@ after batch: Heavy Linen Bandage / 4 / 4 / Done!  fillsegs=72
 session crafts: 4
 interrupted: Heavy Linen Bandage / 1 / 5 / Stopped  fillsegs=15
 later: (hidden)
-single: Heavy Linen Bandage / 0 / 1 / Crafting  fillsegs=34
-single on: Heavy Linen Bandage / 0 / 1 / Crafting  fillsegs=34
+single: Heavy Linen Bandage / 0.8s / Crafting  fillsegs=34
+single on: Heavy Linen Bandage / 0.8s / Crafting  fillsegs=34
 preview: Lesser Healing Potion / 1 / 4 / 3 to go  fillsegs=24
 ERRORS: {}

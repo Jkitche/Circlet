@@ -38,6 +38,14 @@ if hooksecurefunc then
             StartBatch(count, type(info) == "table" and info.icon or nil)
         end)
     end
+    -- Enchanting an item goes through its own call on newer clients.
+    if C_TradeSkillUI and C_TradeSkillUI.CraftEnchant then
+        hooksecurefunc(C_TradeSkillUI, "CraftEnchant", function(recipeID, count)
+            local info = C_TradeSkillUI.GetRecipeInfo and SafeCall(C_TradeSkillUI.GetRecipeInfo, recipeID)
+            StartBatch(count, type(info) == "table" and info.icon or nil)
+            if batch and not batch.prof then batch.prof = "enchanting" end
+        end)
+    end
     if DoTradeSkill then
         hooksecurefunc(
             "DoTradeSkill",
@@ -52,6 +60,15 @@ if hooksecurefunc then
     end
 end
 
+-- Disenchant (by its spell, or its name in this client or English).
+local DISENCHANT_ID = 13262
+local disenchantName
+local function IsDisenchant(name, spellID)
+    if type(spellID) == "number" and not IsSecret(spellID) and spellID == DISENCHANT_ID then return true end
+    disenchantName = disenchantName or (ns.SpellName and ns.SpellName(DISENCHANT_ID)) or "Disenchant"
+    return type(name) == "string" and (name == disenchantName or name == "Disenchant")
+end
+
 local function CastFraction(now)
     if not (batch and batch.castStart and batch.castEnd) then return 0 end
     local span = batch.castEnd - batch.castStart
@@ -59,12 +76,26 @@ local function CastFraction(now)
     return math.max(0, math.min(1, (now - batch.castStart) / span))
 end
 
--- lostAt: when it stopped (or, finished, when it finished).
-local function State(name, done, total, castFrac, finished, stopped, icon, lost, lostAt)
+-- lostAt: when it stopped (or, finished, when it finished). left: seconds left on the cast,
+-- if known: a single craft (an enchant, say) counts it down instead of showing "0 / 1".
+local function State(name, done, total, castFrac, finished, stopped, icon, lost, lostAt, left, prof)
     local c = db.craftColors
+    local single = total == 1
+    local value = done .. " / " .. total
+    if single then
+        if finished then
+            value = "Done!"
+        elseif stopped then
+            value = "Stopped"
+        elseif left then
+            value = string.format("%.1fs", left)
+        else
+            value = "..."
+        end
+    end
     local st = {
         title = name or "Crafting",
-        value = done .. " / " .. total,
+        value = value,
         color = c.fill,
         icon = db.craftIcon and icon or nil,
         notches = total,
@@ -72,12 +103,12 @@ local function State(name, done, total, castFrac, finished, stopped, icon, lost,
     if finished then
         st.frac, st.color = 1, c.done
         st.doneAt = lostAt -- when the batch finished (the icon bursts)
-        st.label, st.labelColor = "Done!", c.done
+        st.label, st.labelColor = not single and "Done!" or nil, c.done
         st.hold = db.craftHold or 3
     elseif stopped then
         -- Back to the last finished craft; the part of the cast that was lost flashes white.
         st.frac = done / total
-        st.label = "Stopped"
+        st.label = not single and "Stopped" or nil
         st.hold = db.craftHold or 3
         if lost and lost > 0 then
             st.flashFrom, st.flashTo, st.flashAt = done / total, math.min(1, (done + lost) / total), lostAt
@@ -85,7 +116,8 @@ local function State(name, done, total, castFrac, finished, stopped, icon, lost,
     else
         st.frac = math.min(1, (done + castFrac) / total)
         local left = total - done
-        st.label = total == 1 and "Crafting" or (left == 1 and "last one" or (left .. " to go"))
+        st.label = total == 1 and (prof == "disenchant" and "Disenchanting" or "Crafting")
+            or (left == 1 and "last one" or (left .. " to go"))
     end
     return st
 end
@@ -110,7 +142,19 @@ local craftRing = CreateLiveRing({
             if now - b.endedAt > 0.1 then return nil end -- show the end state once; the ring holds it
         end
         return WithFx(
-            State(b.name, b.done, b.total, CastFraction(now), b.finished, b.stopped, b.icon, b.lost, b.endedAt),
+            State(
+                b.name,
+                b.done,
+                b.total,
+                CastFraction(now),
+                b.finished,
+                b.stopped,
+                b.icon,
+                b.lost,
+                b.endedAt,
+                b.castEnd and math.max(0, b.castEnd - now) or nil,
+                b.prof
+            ),
             b.prof or "generic",
             b.started,
             b.madeAt,
@@ -170,11 +214,27 @@ ns.Listen({
     "UNIT_SPELLCAST_INTERRUPTED:player",
     "UNIT_SPELLCAST_FAILED:player",
 }, function(event, unit, castGUID, spellID)
-    if not batch or batch.endedAt then return end
     local now = GetTime()
+    if event == "UNIT_SPELLCAST_START" and (not batch or batch.endedAt) then
+        -- A profession cast with no batch started for it (a crafting call this file doesn't
+        -- hook, like enchanting on some clients): a batch of one, from the window that's open.
+        -- Disenchanting too, with an effect of its own: the item shattering.
+        local name, _, castIcon, _, _, isTradeSkill = SafeCall(UnitCastingInfo, "player")
+        if name and not IsSecret(name) then
+            if IsDisenchant(name, spellID) then
+                StartBatch(1, castIcon)
+                batch.prof = "disenchant"
+            elseif isTradeSkill == true then
+                StartBatch(1, castIcon)
+            end
+        end
+    end
+    if not batch or batch.endedAt then return end
     if event == "UNIT_SPELLCAST_START" then
         local name, _, castIcon, startMS, endMS, _, _, _, castSpell = SafeCall(UnitCastingInfo, "player")
         if not name or IsSecret(name) then return end
+        -- Enchants are all "Enchant <slot> - <effect>": enchanting, whatever window it came from.
+        if not batch.prof and type(name) == "string" and name:find("^Enchant ") then batch.prof = "enchanting" end
         castSpell = castSpell or spellID
         if batch.spellID and castSpell and castSpell ~= batch.spellID then
             EndBatch("stopped") -- casting something else: the batch is over
@@ -290,7 +350,8 @@ ns.RegisterRing({
                                 "An animation for each crafting profession while you craft, a pop for each item made and "
                                     .. "a burst in the profession's colors when the batch is done. Alchemy: bubbles rising through "
                                     .. "a potion glow. Blacksmithing: a hammer striking sparks. Engineering: crackling lightning. "
-                                    .. "Enchanting: orbiting runes and an arcane beam. Tailoring: a needle laying stitches. "
+                                    .. "Enchanting: orbiting runes and an arcane beam. Disenchanting: the item cracks "
+                                    .. "with arcane light and shatters. Tailoring: a needle laying stitches. "
                                     .. "Leatherworking: the fill turned to cracked, tooled, studded leather, a needle lacing a thread along it in wide waves. Cooking: flames and steam. First Aid: a "
                                     .. "heartbeat glow and rising crosses. Smelting: molten metal and embers. Poisons: dripping "
                                     .. "venom."

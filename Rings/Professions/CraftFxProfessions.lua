@@ -184,6 +184,50 @@ function DRAW.enchanting(c, p)
     Glow(c.x, c.y, c.T * 3.5 * pulse, a2.r, a2.g, a2.b, 0.8 * c.k)
 end
 
+-- Disenchanting: the item's magic straining to get out. An arcane heart in the middle throbs
+-- faster as the cast goes on, glowing cracks spread out from it, shards tremble round it and
+-- motes are drawn in. When it's done it shatters (Shatter, below).
+function DRAW.disenchant(c, p)
+    local a1, a2 = p[1], p[2]
+    local stress = c.frac -- how far through the cast
+    local beat = 0.75 + 0.25 * math.sin(c.now * (4 + 10 * stress))
+    Glow(0, 0, c.ri * (0.9 + 0.4 * stress) * beat, a1.r, a1.g, a1.b, (0.35 + 0.35 * stress) * c.k)
+    Star(0, 0, c.ri * (0.45 + 0.2 * stress) * beat, Mix(a1.r, 1, 0.4), Mix(a1.g, 1, 0.4), Mix(a1.b, 1, 0.4),
+        0.8 * c.k, c.now * 0.5)
+    -- Cracks: more of them, and longer, as the cast goes on, each with a kink and a flicker.
+    for i = 1, 12 do
+        local grow = Clamp(stress * 1.4 - (i - 1) / 14)
+        local len = c.ri * (0.3 + 0.55 * Hash(i + 20)) * grow
+        if len > 1 then
+            local ang = Hash(i) * TAU
+            local kink = (Hash(i + 40) - 0.5) * 0.8
+            local mx, my = math.cos(ang) * len * 0.5, math.sin(ang) * len * 0.5
+            local ex, ey = mx + math.cos(ang + kink) * len * 0.5, my + math.sin(ang + kink) * len * 0.5
+            local flick = (0.6 + 0.4 * math.sin(c.now * 13 + i)) * c.k
+            Seg("spark", 0, 0, mx, my, c.T * 0.35, a2.r, a2.g, a2.b, 0.9 * flick)
+            Seg("spark", mx, my, ex, ey, c.T * 0.25, a2.r, a2.g, a2.b, 0.8 * flick)
+        end
+    end
+    -- Shards circling the heart, trembling harder near the end.
+    local jitter = c.T * 0.35 * stress
+    local tick = math.floor(c.now * 24)
+    for i = 1, 8 do
+        local ang = i / 8 * TAU + c.now * 0.6
+        local rad = c.ri * (0.62 + 0.06 * math.sin(c.now * 3 + i))
+        local x = math.cos(ang) * rad + (Hash(i + tick) - 0.5) * jitter
+        local y = math.sin(ang) * rad + (Hash(i + tick + 99) - 0.5) * jitter
+        Star(x, y, c.ri * 0.16, Mix(a1.r, 1, 0.2), Mix(a1.g, 1, 0.2), Mix(a1.b, 1, 0.2), 0.7 * c.k, ang * 2)
+    end
+    -- Motes drawn in from the band to the heart.
+    for i = 1, 10 do
+        local u = (c.now * 0.7 + Hash(i + 60)) % 1
+        local ang = Hash(i + 80) * TAU
+        local rad = c.ri * 0.95 * (1 - u)
+        Dot(math.cos(ang) * rad, math.sin(ang) * rad, c.T * 0.4 * (1 - u * 0.5), a2.r, a2.g, a2.b,
+            math.min(1, u * 4) * (1 - u) * 0.8 * c.k)
+    end
+end
+
 -- Stitches along the filled part of the ring, every `gap` of a turn, up to the fill.
 local function Stitches(c, gap, draw)
     local n = math.floor(c.frac / gap)
@@ -548,6 +592,34 @@ local function DoneBurst(c, p, age)
     end
 end
 
+-- A disenchant done: the item shatters. A white flash, shards of arcane glass tumbling out and
+-- falling, and dust drifting up.
+local SHATTER_TIME = 1.3
+local function Shatter(c, p, age)
+    local t = age / SHATTER_TIME
+    local a1, a2 = p[1], p[2]
+    if t < 0.25 then Glow(0, 0, c.ri * (1.2 + 2.5 * t / 0.25), 1, 1, 1, 0.9 * (1 - t / 0.25)) end
+    Glow(0, 0, c.R * (1 + 1.4 * t), a1.r, a1.g, a1.b, 0.5 * (1 - t))
+    local fly = 1 - (1 - t) ^ 2
+    for i = 1, 16 do
+        local ang = Hash(i + 100) * TAU
+        local d = c.R * 1.3 * (0.6 + 0.6 * Hash(i + 120)) * fly
+        local x, y = math.cos(ang) * d, math.sin(ang) * d - c.R * 0.6 * t * t -- falling as they go
+        local spin = ang + t * 10 * (Hash(i + 140) - 0.5)
+        local half = c.T * (0.5 + 0.5 * Hash(i + 160)) * (1 - 0.4 * t)
+        local dx, dy = math.cos(spin) * half, math.sin(spin) * half
+        local col = i % 2 == 0 and a1 or a2
+        Seg("spark", x - dx, y - dy, x + dx, y + dy, c.T * 0.5, Mix(col.r, 1, 0.3), Mix(col.g, 1, 0.3),
+            Mix(col.b, 1, 0.3), 1 - t)
+        Star(x, y, c.T * 1.1 * (1 - t), 1, 1, 1, 0.6 * (1 - t), spin)
+    end
+    for i = 1, 14 do
+        local ang = Hash(i + 200) * TAU
+        local d = c.ri * (0.3 + 0.9 * Hash(i + 220)) * (1 - (1 - t) ^ 3)
+        Dot(math.cos(ang) * d, math.sin(ang) * d + c.R * 0.4 * t, c.T * 0.35, a2.r, a2.g, a2.b, 0.7 * (1 - t))
+    end
+end
+
 local function DrawCraftFx(st, frame, geom)
     local kind = st and st.craftFx
     if not kind or not geom or geom.R <= 0 then return HideAll() end
@@ -558,9 +630,18 @@ local function DrawCraftFx(st, frame, geom)
     local p = PALETTE[kind] or { { r = 1, g = 0.8, b = 0.4 }, { r = 1, g = 1, b = 0.8 } }
     if st.fxEndAt then c.k = 1 - Clamp((now - st.fxEndAt) / FADE_TIME) end
     if c.k > 0 then (DRAW[kind] or DRAW.generic)(c, p) end
-    if st.fxMadeAt and now - st.fxMadeAt < POP_TIME and now >= st.fxMadeAt then MadePop(c, p, now - st.fxMadeAt) end
-    if st.fxDone and st.fxEndAt and now - st.fxEndAt < BURST_TIME and now >= st.fxEndAt then
-        DoneBurst(c, p, now - st.fxEndAt)
+    if kind == "disenchant" then
+        -- Each disenchant shatters (no pop or closing burst).
+        if st.fxMadeAt and now >= st.fxMadeAt and now - st.fxMadeAt < SHATTER_TIME then
+            Shatter(c, p, now - st.fxMadeAt)
+        end
+    else
+        if st.fxMadeAt and now - st.fxMadeAt < POP_TIME and now >= st.fxMadeAt then
+            MadePop(c, p, now - st.fxMadeAt)
+        end
+        if st.fxDone and st.fxEndAt and now - st.fxEndAt < BURST_TIME and now >= st.fxEndAt then
+            DoneBurst(c, p, now - st.fxEndAt)
+        end
     end
     HideRest()
     CF.used.tool = nil
@@ -599,6 +680,12 @@ ns.CRAFT_FX_SAMPLES = {
         name = "Enchanting",
         recipe = "Runed Copper Rod",
         icon = "Interface\\Icons\\INV_Staff_Goldfeathered_01",
+    },
+    {
+        kind = "disenchant",
+        name = "Disenchanting",
+        recipe = "Disenchant",
+        icon = "Interface\\Icons\\INV_Enchant_Disenchant",
     },
     {
         kind = "tailoring",

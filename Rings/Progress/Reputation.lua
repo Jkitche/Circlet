@@ -230,6 +230,7 @@ local function CheckFactions()
     for id, s in pairs(snap) do
         local was = prev[id]
         if was and s.cur ~= was.cur then
+            db.repLastID = id -- the XP ring tracks this one at 60 if no faction is watched
             if ns.SessionAdd then ns.SessionAdd("rep", s.name, s.cur - was.cur) end -- session summary
             local entry = {
                 id = id,
@@ -311,7 +312,46 @@ ns.Listen(
     function() QueueCheckFactions() end
 )
 
--- Shared with the files loaded after this one.
+-- The faction the XP ring tracks at level 60: the one with that ID, or (id 0 / nil) the one
+-- the game shows as your experience bar ("Show as Experience Bar" on the Reputation tab),
+-- else the last one that changed. A snapshot ({ id, name, reaction, cur, low, high }) or nil.
+local function ReadBarFaction(id)
+    if not C_Reputation then return nil end
+    local function ByID(fid)
+        if not (fid and C_Reputation.GetFactionDataByID) then return nil end
+        local ok, d = pcall(C_Reputation.GetFactionDataByID, fid)
+        return ok and FactionSnapshot(d) or nil
+    end
+    local s
+    if id and id ~= 0 then
+        s = ByID(id)
+    else
+        if C_Reputation.GetWatchedFactionData then
+            local ok, d = pcall(C_Reputation.GetWatchedFactionData)
+            s = ok and FactionSnapshot(d) or nil
+        end
+        s = s or ByID(db.repLastID)
+    end
+    if s then s.group = type(db.repKnown[s.id]) == "string" and db.repKnown[s.id] or nil end
+    return s
+end
+
+-- Factions seen so far, for the XP ring's faction picker: id -> name.
+local function KnownFactions()
+    local out = {}
+    for id in pairs(db.repKnown or {}) do
+        local ok, d = pcall(C_Reputation.GetFactionDataByID, id)
+        local name = ok and type(d) == "table" and d.name
+        if type(name) == "string" and not IsSecret(name) then out[id] = name end
+    end
+    return out
+end
+
+-- Shared with the files loaded after this one (and the XP ring, at run time).
+ns.ReadBarFaction = ReadBarFaction
+ns.KnownFactions = KnownFactions
+ns.RepStandingColor = StandingColor
+ns.RepStandingName = StandingName
 ns.FACTION_ICONS = FACTION_ICONS
 ns.PreviewRepRing = PreviewRepRing
 ns.QueueCheckFactions = QueueCheckFactions

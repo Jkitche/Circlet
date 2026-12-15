@@ -22,8 +22,88 @@ local UpdateRestIcon = XP.UpdateRestIcon
 local RestingShow = XP.RestingShow
 local RestedFullIn = XP.RestedFullIn
 
+-- "Values on mouse-over" (xpHoverValues, for the always-on ring with Hide text when idle off):
+-- the ring's text stays hidden until the cursor is on the band (or a few pixels either side
+-- of it), and then shows the exact numbers: "300 / 1,000 (30.0%)" for XP, the same for the
+-- faction tracked at 60. The ring doesn't take the mouse (clicks go through it), so the
+-- cursor is checked against the band each frame.
+local HOVER_PAD = 10 -- pixels either side of the band that still count
+local function OverBand()
+    local x, y = xpRing:GetCenter()
+    if not x or not GetCursorPosition then return false end
+    local cx, cy = GetCursorPosition()
+    local scale = xpRing:GetEffectiveScale() or 1
+    local d = math.sqrt((cx / scale - x) ^ 2 + (cy / scale - y) ^ 2)
+    return math.abs(d - ring.R) <= ring.T / 2 + HOVER_PAD
+end
+
+local function HoverValuesOn()
+    return db.xpHoverValues and not db.xpHideText and db.xpEnabled and AlwaysOn() and not XP.xpEditing and true
+        or false
+end
+
+-- "cur / max (pct%)", or nil without the numbers.
+local function ValuesText(cur, max)
+    if not (max and max > 0) then return nil end
+    return string.format("%s / %s (%.1f%%)", BreakUpLargeNumbers(math.floor(cur + 0.5)), BreakUpLargeNumbers(max),
+        cur / max * 100)
+end
+
+-- At level 60, tracking a faction: the fill is your progress through its standing, in the
+-- standing's color; a change counts up as "+250 rep" for a few seconds, the fill easing over.
+local function DrawRep(f)
+    local now = GetTime()
+    local span = math.max(1, f.high - f.low)
+    local frac = math.max(0, math.min(1, (f.cur - f.low) / span))
+    local r = XP.rep
+    if not r or r.id ~= f.id or r.reaction ~= f.reaction then
+        r = { id = f.id, reaction = f.reaction, cur = f.cur, shown = frac, gain = 0, gainAt = -math.huge }
+        XP.rep = r
+    elseif f.cur ~= r.cur then
+        local hold = (db.xpHold or 3) + 1
+        r.gain = (now - r.gainAt < hold and r.gain or 0) + (f.cur - r.cur)
+        r.gainAt, r.cur = now, f.cur
+        anim.holdUntil = now + hold -- the text comes back (and an idle ring pops up) for it
+    end
+    local dt = now - (r.drawnAt or now)
+    r.drawnAt = now
+    r.shown = r.shown + (frac - r.shown) * math.min(1, dt * 5)
+
+    local c = ns.RepStandingColor and ns.RepStandingColor(f.reaction) or STATE_COLORS.normal
+    local shade = ns.Shade("xp", c)
+    if not shade then
+        for _, l in ipairs(xpRing.fillNormal) do
+            l:SetColorTexture(c.r, c.g, c.b, 1)
+        end
+    end
+    DrawArc(xpRing.fillRested, 0, 0)
+    DrawArc(xpRing.restBand, 0, 0)
+    DrawArc(xpRing.fillNormal, 0, r.shown, nil, nil, nil, shade)
+    xpRing.tipColor = c
+
+    xpRing.levelText:SetText(f.name)
+    xpRing.levelText:SetTextColor(0.85, 0.85, 0.85)
+    local recent = now - r.gainAt < (db.xpHold or 3) + 1 and r.gain ~= 0
+    xpRing.gainText:SetText(
+        recent and ((r.gain > 0 and "+" or "-") .. BreakUpLargeNumbers(math.abs(r.gain)) .. " rep") or ""
+    )
+    xpRing.gainText:SetTextColor(1, 1, 1)
+    xpRing.deltaText:SetText("")
+    xpRing.pctText:SetText(
+        XP.hoverValues and ValuesText(f.cur - f.low, span)
+            or (BreakUpLargeNumbers(f.cur - f.low) .. " / " .. BreakUpLargeNumbers(span))
+    )
+    xpRing.pctText:SetTextColor(c.r, c.g, c.b)
+    xpRing.stateText:SetText(ns.RepStandingName and ns.RepStandingName(f.reaction) or "")
+    xpRing.stateText:SetTextColor(c.r, c.g, c.b)
+end
+
 local function DrawRing(value)
     LayoutXPRing() -- cheap unless a setting changed; keeps the toggle live while the ring is up
+    if not XP.xpEditing and not anim.preview and XP.RepMode() then
+        local f = XP.BarFaction()
+        if f then return DrawRep(f) end
+    end
     local level = math.floor(value + 1e-9)
     local frac = value - level
     local rested, max = RestedNow()
@@ -106,7 +186,10 @@ local function DrawRing(value)
         xpRing.deltaText:SetTextColor(stateColor.r, stateColor.g, stateColor.b)
     end
 
-    xpRing.pctText:SetText(string.format("%.1f%%", frac * 100))
+    local levelMax = anim.preview and anim.previewMax or XP.xpState.max
+    xpRing.pctText:SetText(
+        XP.hoverValues and ValuesText(frac * (levelMax or 0), levelMax) or string.format("%.1f%%", frac * 100)
+    )
     xpRing.pctText:SetTextColor(stateColor.r, stateColor.g, stateColor.b)
 
     if isRested then
@@ -145,7 +228,7 @@ xpRing:SetScript("OnUpdate", function(self, elapsed)
     DrawRing(anim.shown)
     DrawGainFx(now, moving and not landed, landed)
     UpdateRestIcon(
-        (IsResting and IsResting()) or (XP.xpEditing and XP.xpSampleRested == false),
+        (IsResting and IsResting() and not XP.RepMode()) or (XP.xpEditing and XP.xpSampleRested == false),
         ring.R + ring.T / 2,
         XPSize()
     )
@@ -172,7 +255,12 @@ xpRing:SetScript("OnUpdate", function(self, elapsed)
     -- the text fades out and the ring works as a plain XP bar. Any gain, or the mouse over
     -- the ring, brings the text back. While resting it stays (it shows your rested XP).
     local textTarget = 1
-    if now >= anim.holdUntil and AlwaysOn() and db.xpHideText and db.xpEnabled and not RestingShow() then
+    XP.hoverValues = HoverValuesOn()
+    if XP.hoverValues then
+        -- Values on mouse-over: text only with the cursor on the ring (or for a gain, or resting).
+        anim.idleSince = nil
+        if now >= anim.holdUntil and not RestingShow() and not OverBand() then textTarget = 0 end
+    elseif now >= anim.holdUntil and AlwaysOn() and db.xpHideText and db.xpEnabled and not RestingShow() then
         anim.idleSince = anim.idleSince or now
         if now - anim.idleSince >= (db.xpHideTextDelay or 3) and not (MouseIsOver and MouseIsOver(self)) then
             textTarget = 0

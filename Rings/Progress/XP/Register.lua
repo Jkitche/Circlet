@@ -43,12 +43,16 @@ ns.RegisterRing({
         xpShowDelta = true, -- "+23.6%" under the XP gain
         xpLevelFxStyle = "gold", -- level-up effect: "gold", "rainbow" or "none"
         xpGainFx = true, -- a comet riding the fill as XP comes in, with a flare where it lands
+        xpHideAtMax = true, -- at level 60 the ring stops showing (Ring.lua)...
+        xpMaxRep = true, -- ...unless it's always on: then it tracks a faction instead
+        xpMaxFaction = 0, -- that faction's ID; 0: the game's watched faction
         xpAlways = false, -- keep the XP ring on screen permanently
         xpMinimap = false, -- draw the XP ring around the minimap (always on; text below the map)
         xpMinimapGap = 2, -- gap between the minimap's edge and the ring
         xpMinimapBehind = true, -- draw the ring behind the minimap (its border and buttons go on top)
         xpHideText = true, -- always-on ring out in the world: fade its text out after xpHideTextDelay idle seconds
         xpHideTextDelay = 3,
+        xpHoverValues = false, -- always-on ring: text only on mouse-over, with exact values
     },
     page = {
         folder = "progress",
@@ -88,6 +92,63 @@ ns.RegisterRing({
                                 "xpShowDelta",
                                 "Show gain as %",
                                 "Add a line under the gain showing it as a share of the level, e.g. +4.2%."
+                            ),
+                            hideAtMax = Toggle(
+                                5,
+                                "xpHideAtMax",
+                                "Hide at level 60",
+                                "At the level cap there's no more XP: the ring plays your last level-up, then stays "
+                                    .. "away, even when always on, around the minimap or at an inn (unless it's tracking "
+                                    .. "a faction, below).",
+                                OnXPAlwaysChanged
+                            ),
+                            maxRep = Toggle(
+                                5.1,
+                                "xpMaxRep",
+                                "Track a faction at 60",
+                                "With Always show or the minimap border on, at level 60 the ring shows a faction's "
+                                    .. "reputation instead of XP: your progress through its standing, in the standing's "
+                                    .. "color, counting up as you earn it.",
+                                OnXPAlwaysChanged
+                            ),
+                            maxFaction = {
+                                type = "select",
+                                order = 5.2,
+                                name = "Faction",
+                                desc = "Which faction the ring tracks at 60. Watched faction: the one you've ticked "
+                                    .. "\"Show as Experience Bar\" for on the Reputation tab (or, with none, the last one "
+                                    .. "that changed). Factions show up here once you've earned reputation with them.",
+                                values = function()
+                                    local v = { [0] = "Watched faction" }
+                                    for id, name in pairs(ns.KnownFactions and ns.KnownFactions() or {}) do
+                                        v[id] = name
+                                    end
+                                    return v
+                                end,
+                                sorting = function()
+                                    local names = ns.KnownFactions and ns.KnownFactions() or {}
+                                    local ids = {}
+                                    for id in pairs(names) do
+                                        ids[#ids + 1] = id
+                                    end
+                                    table.sort(ids, function(a, b) return names[a] < names[b] end)
+                                    table.insert(ids, 1, 0)
+                                    return ids
+                                end,
+                                get = function() return db.xpMaxFaction or 0 end,
+                                set = function(_, v)
+                                    db.xpMaxFaction = v
+                                    XP.ForgetBarFaction()
+                                    XP.rep = nil
+                                    OnXPAlwaysChanged()
+                                end,
+                                disabled = function() return not db.xpMaxRep end,
+                            },
+                            maxPreview = Execute(
+                                5.3,
+                                "Preview faction tracking",
+                                function() ns.PreviewXPRep() end,
+                                "Show what the ring looks like at 60 tracking a faction."
                             ),
                         }),
                         display = Box(2.2, "Always on & minimap", {
@@ -139,6 +200,18 @@ ns.RegisterRing({
                                 get = function() return db.xpHideText end,
                                 set = function(_, v) db.xpHideText = v end,
                                 disabled = function() return not (db.xpAlways or db.xpMinimap) end,
+                            },
+                            hoverValues = {
+                                type = "toggle",
+                                order = 2.3,
+                                name = "Values on mouse-over",
+                                desc = "Keep the ring's text hidden until you put the mouse on the ring, then show it "
+                                    .. "with the exact numbers: 12,300 / 45,000 (27.3%) for XP, or for the faction "
+                                    .. "you're tracking at 60. It still shows for a gain, and while resting. Not "
+                                    .. "available with Hide text when idle on.",
+                                get = function() return db.xpHoverValues end,
+                                set = function(_, v) db.xpHoverValues = v end,
+                                disabled = function() return not (db.xpAlways or db.xpMinimap) or db.xpHideText end,
                             },
                             hideDelay = {
                                 type = "range",
@@ -222,6 +295,7 @@ ns.RegisterRing({
             general.minimapBehind.hidden = function() return not db.xpMinimap end
             general.hideText.hidden = function() return not AlwaysOn() end
             general.hideDelay.hidden = function() return not AlwaysOn() end
+            general.hoverValues.hidden = function() return not AlwaysOn() end
             rest.resting.hidden = AlwaysOn
             look.hold.hidden = AlwaysOn
             look.size.hidden = function() return db.xpMinimap end

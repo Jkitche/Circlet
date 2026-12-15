@@ -140,6 +140,7 @@ end
 -- Resting (inn or city): the XP ring stays up showing your rested XP building.
 local function RestingShow()
     if not (db.xpRestedRing and IsResting and IsResting()) or InCombatLockdown() then return false end
+    if XP.AtMaxLevel() then return false end -- no XP to rest for
     return xpState.max ~= nil and xpState.max > 0
 end
 

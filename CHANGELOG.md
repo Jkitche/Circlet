@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **Honor ring** (new; Progress > Honor). Your progress to the next PvP rank, with the rank's name
+  for your faction (Sergeant / Corporal ...) and its insignia. Pops up on honor gains ("+45 honor",
+  with this week's total) and when the weekly rank change comes in. Horde red or Alliance blue by
+  default, or a color of your own.
+- **XP ring at level 60** tracks a faction instead of disappearing, so an always-on XP ring still
+  has a use: your watched faction (or one you pick), filled in its standing color, with "+N rep"
+  as you earn it. Turn it off and "Hide at level 60" hides the ring as before.
+- **XP ring: values on mouse-over** (Always on & minimap). The text under the ring stays hidden
+  until you point at the ring, then shows current / max and the percentage, for XP or the
+  faction. A few pixels round the band count too. Not available with "Hide text when idle".
+- **Health & power rings: values on mouse-over.** Over the health or power band, that band's
+  name, current / max and percentage; elsewhere on the ring the unit's tooltip as before.
+- **Health ring effects**: *Fall damage* (a flash, cracks and dust when a fall hurts you) and
+  *First Aid* (green plus signs rising off the ring while you bandage). Each has a preview button.
+- **Crafting ring**:
+  - *Enchanting* now shows (it was missed: enchants go through their own crafting call).
+  - A single craft shows its cast counting down ("1.4s", then "Done!") instead of "0 / 1".
+  - *Disenchanting* gets its own effect: arcane cracks spreading through the cast, then the item
+    shatters into shards and dust. Also in the crafting previews.
+- **Share profiles** (Profiles > Share, or /circ export and /circ import). Turn a profile into a
+  string to paste to someone; importing one saves it as a new profile and switches to it, so
+  nothing you have is overwritten. Only settings changed from the defaults go in, and nothing
+  Circlet learns as you play.
+- The honor ring's record of your rank at last login stays with the character instead of the
+  profile, so switching profiles doesn't reset it.
 - **Fishing ring**
   - *Right-click presses*: a key of your choosing (Fishing > General: click it and press the key,
     Shift, Ctrl or Alt included). While your line is out,

@@ -19,6 +19,8 @@ local DrawHeal = FX.DrawHeal
 local Restore = FX.Restore
 local DrawJolt = FX.DrawJolt
 local DrawAvoid = FX.DrawAvoid
+local DrawFall = FX.DrawFall
+local DrawFirstAid = FX.DrawFirstAid
 local DrawEnergyTick = FX.DrawEnergyTick
 local DrawRage = FX.DrawRage
 local DrawFullMana = FX.DrawFullMana
@@ -61,6 +63,8 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
         if On(key, "LowHealth") then DrawLowHealth(key, fx, st, frame, geom, d, now) end
         if On(key, "Heal") then DrawHeal(key, fx, st, frame, geom, d, now) end
         if On(key, "Avoid") then DrawAvoid(key, fx, st, frame, geom, d, now) end
+        if On(key, "Fall") then DrawFall(key, fx, st, frame, geom, d, now) end
+        if On(key, "FirstAid") then DrawFirstAid(key, fx, st, frame, geom, d, now) end
         if On(key, "Threat") then DrawThreat(key, fx, st, frame, geom, d, now) end
         if On(key, "CC") then DrawCC(key, fx, st, frame, geom, d, now) end
         if v.g2 and v.g2.R and st.power then
@@ -133,10 +137,45 @@ local function JoltOn(key) return ON.Jolt[key] and db[key .. "FxJolt"] end
 ---------------------------------------------------------------------------
 local UNIT_KEY = { player = "playerHp", target = "targetHp" }
 
+-- Fall damage. The game doesn't say a hit was from falling, so: watch for a fall (IsFalling,
+-- not flying or swimming) of FALL_MIN seconds or more, and a wound on you within a moment of
+-- landing is the ground. (The wound can come a frame before or after IsFalling clears.)
+local FALL_MIN = 0.4
+local fallStart, landedAt, woundAt, fallFired = nil, -math.huge, -math.huge, true
+local function Splat(secs)
+    fallFired = true
+    FX.fallSecs = secs
+    if On("playerHp", "Fall") then
+        Mark("playerHp", "fall")
+        if JoltOn("playerHp") then Mark("playerHp", "jolt") end
+    end
+end
+local fallWatch = CreateFrame("Frame")
+fallWatch:SetScript("OnUpdate", function()
+    local SafeCall = ns.SafeCall
+    local falling = Clean(SafeCall(IsFalling)) and not Clean(SafeCall(IsFlying)) and not Clean(SafeCall(IsSwimming))
+    local now = GetTime()
+    if falling then
+        fallStart = fallStart or now
+    elseif fallStart then
+        local secs = now - fallStart
+        fallStart = nil
+        if secs >= FALL_MIN then
+            landedAt, fallFired, FX.fallSecs = now, false, secs
+            if now - woundAt < 0.3 then Splat(secs) end -- the wound came first
+        end
+    end
+end)
+
 ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag)
     local key = UNIT_KEY[unit]
     if not key then return end
     action, flag = Clean(action), Clean(flag)
+    if unit == "player" and action == "WOUND" then
+        local now = GetTime()
+        woundAt = now
+        if not fallFired and now - landedAt < 0.6 then Splat(FX.fallSecs) end
+    end
     if action == "HEAL" then
         Mark(key, "heal")
     elseif action == "WOUND" and (flag == "CRITICAL" or flag == "CRUSHING") then
@@ -162,3 +201,47 @@ ns.Listen({ "UNIT_POWER_FREQUENT:player" }, function(_, _, token)
 end)
 
 ns.VitalsFxState = function() return hits, FX.tickAt end -- tests
+
+-- First Aid: a bandage is a channel named First Aid (every bandage's spell is).
+local FIRST_AID_ID = 746 -- Linen Bandage's First Aid
+local aidName
+local function IsFirstAid(name, spellID)
+    if type(spellID) == "number" and not ns.IsSecret(spellID) and spellID == FIRST_AID_ID then return true end
+    aidName = aidName or (ns.SpellName and ns.SpellName(FIRST_AID_ID)) or "First Aid"
+    return type(name) == "string" and not ns.IsSecret(name) and (name == aidName or name == "First Aid")
+end
+ns.Listen({ "UNIT_SPELLCAST_CHANNEL_START:player", "UNIT_SPELLCAST_CHANNEL_STOP:player" }, function(event, _, _, spellID)
+    local now = GetTime()
+    if event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+        local b = FX.bandage
+        if b and not b.stopAt then b.stopAt, b.early = now, now < b.finish - 0.3 end
+        return
+    end
+    local name, _, _, startMS, endMS = ns.SafeCall(UnitChannelInfo, "player")
+    if not IsFirstAid(name, spellID) then return end
+    local start, finish = now, now + 8 -- bandages run eight seconds
+    startMS, endMS = Clean(startMS), Clean(endMS)
+    if type(startMS) == "number" and type(endMS) == "number" and endMS > startMS then
+        start, finish = startMS / 1000, endMS / 1000
+    end
+    FX.bandage = { start = start, finish = finish }
+end)
+
+-- Options' preview: your ring, bandaging for eight seconds.
+ns.PreviewFirstAidFx = function()
+    if ns.PreviewPlayerHpRing then ns.PreviewPlayerHpRing() end
+    local now = GetTime()
+    FX.bandage = { start = now, finish = now + 8, preview = true }
+    C_Timer.After(8, function()
+        local b = FX.bandage
+        if b and b.preview and not b.stopAt then b.stopAt = GetTime() end
+    end)
+end
+
+-- Options' preview: your ring, landing a three-second fall.
+ns.PreviewFallFx = function()
+    if ns.PreviewPlayerHpRing then ns.PreviewPlayerHpRing() end
+    FX.fallSecs = 3
+    Mark("playerHp", "fall")
+    if JoltOn("playerHp") then Mark("playerHp", "jolt") end
+end

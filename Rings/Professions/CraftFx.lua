@@ -77,6 +77,8 @@ end
 --   blacksmithing:  a hammer strikes the end of the fill, throwing sparks off hot metal.
 --   engineering:    lightning crackles between the end of the fill and the middle.
 --   enchanting:     runes orbit the middle, and a beam of arcane light plays on the fill.
+--   disenchant:     an arcane heart throbs faster as glowing cracks spread from it, motes are
+--                   drawn in, and when it's done it shatters: a flash, shards tumbling out, dust.
 --   tailoring:      a needle stitches along the fill, leaving neat stitches behind it.
 --   leatherworking: the fill turns to tooled, studded leather, laced by a needle in wide waves.
 --   cooking:        flames lick the bottom of the ring and steam rises from it.
@@ -99,6 +101,7 @@ local PALETTE = {
     blacksmithing = { { r = 1.00, g = 0.60, b = 0.15 }, { r = 1.00, g = 0.90, b = 0.55 } },
     engineering = { { r = 0.55, g = 0.85, b = 1.00 }, { r = 1.00, g = 0.85, b = 0.30 } },
     enchanting = { { r = 0.75, g = 0.45, b = 1.00 }, { r = 1.00, g = 0.55, b = 0.95 } },
+    disenchant = { { r = 0.55, g = 0.40, b = 1.00 }, { r = 0.55, g = 0.90, b = 1.00 } },
     tailoring = { { r = 1.00, g = 0.95, b = 0.80 }, { r = 0.55, g = 0.75, b = 1.00 } },
     leatherworking = { { r = 0.70, g = 0.45, b = 0.22 }, { r = 0.90, g = 0.72, b = 0.35 } },
     cooking = { { r = 1.00, g = 0.55, b = 0.15 }, { r = 1.00, g = 0.90, b = 0.40 } },

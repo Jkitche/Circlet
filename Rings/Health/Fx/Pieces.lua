@@ -26,6 +26,8 @@ local FX = ns.HealthFx
 --   Jolt       (yours, target) the ring jolts on a critical or crushing hit
 --   Avoid      (yours, target) a shield on a block, a whoosh round the ring on a dodge,
 --                         crossed blades on a parry
+--   Fall       (yours)    fall damage: an impact at the ring's bottom, cracks, dust and pebbles
+--   FirstAid   (yours)    bandaging: green + signs rising off the ring
 --   EnergyTick (yours)    a spark running round the energy band, once per energy tick
 --   Rage       (yours)    embers flying off the rage band as rage comes in
 --   FullMana   (yours)    a soft shine on the mana band while it's full
@@ -82,6 +84,8 @@ local ON = {
     Heal = { playerHp = true, targetHp = true, petHp = true },
     Jolt = { playerHp = true, targetHp = true, petHp = true },
     Avoid = { playerHp = true, targetHp = true, petHp = true },
+    Fall = { playerHp = true },
+    FirstAid = { playerHp = true },
     EnergyTick = { playerHp = true },
     Rage = { playerHp = true },
     FullMana = { playerHp = true },
@@ -192,7 +196,7 @@ ns.VitalsBadges = {
 }
 
 -- Event times, by ring key.
-local hits = {} -- key -> { heal = t, jolt = t, block = t, dodge = t, parry = t, flare = t }
+local hits = {} -- key -> { heal = t, jolt = t, block = t, dodge = t, parry = t, flare = t, fall = t }
 local function Mark(key, what)
     hits[key] = hits[key] or {}
     hits[key][what] = GetTime()
