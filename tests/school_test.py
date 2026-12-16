@@ -73,7 +73,8 @@ CircletDB.castSchoolFx = true
 -- Edit mode's samples go round every school (the first cast of each round goes off).
 CircletDB.castRezFx = false
 for _, f in ipairs(allFrames) do end
-Slash("edit"); local seen, order = {}, {}
+-- (just the cast ring: with every ring on screen they hold still)
+Slash("edit cast"); local seen, order = {}, {}
 for i = 1, 140 do
   Advance(0.3)
   local title; for _, g in ipairs(ALL_FS) do if g._parent == ring and g._text and g._text ~= "" and not tostring(g._text):match("Drag") then title = title or tostring(g._text) end end

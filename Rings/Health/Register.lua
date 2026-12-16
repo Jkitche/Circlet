@@ -45,6 +45,7 @@ local FX_ORDER = {
     "FirstAid",
     "EnergyTick",
     "Rage",
+    "RageFire",
     "FullMana",
     "Skin",
     "Quest",
@@ -95,6 +96,10 @@ local FX_TEXT = {
         "A spark runs round the energy band once per energy tick (every two seconds), so you can time abilities to it.",
     },
     Rage = { "Rage embers", "Embers fly off the rage band as rage comes in." },
+    RageFire = {
+        "Rage fire",
+        "Flames lick up off your ring as you build rage: a few at first, more, bigger and hotter at a quarter, half and three quarters, with sparks flying near full. Warriors (and druids in bear form).",
+    },
     FullMana = { "Full mana shine", "A soft shine on the mana band while it's full." },
     Range = {
         "Out of range",
@@ -508,6 +513,16 @@ local function Register(spec)
                                                 "Show your ring landing a long fall."
                                             )
                                             args.fxFallPreview.disabled = function() return not db[key .. "FxFall"] end
+                                        elseif name == "RageFire" then
+                                            args.fxRageFirePreview = Execute(
+                                                i + 0.5,
+                                                "Preview rage fire",
+                                                function() ns.PreviewRageFireFx() end,
+                                                "Show your ring as rage builds to full and falls away."
+                                            )
+                                            args.fxRageFirePreview.disabled = function()
+                                                return not db[key .. "FxRageFire"]
+                                            end
                                         elseif name == "FirstAid" then
                                             args.fxFirstAidPreview = Execute(
                                                 i + 0.5,

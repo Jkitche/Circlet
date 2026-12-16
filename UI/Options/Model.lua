@@ -193,6 +193,7 @@ local function Commit(opt, info, ...)
         else
             opt.set(info, unpack(args, 1, n))
         end
+        if ns.RedrawStill then ns.RedrawStill() end -- rings held still while moving show the change
         UI.Refresh()
     end
     local confirm = opt.confirm

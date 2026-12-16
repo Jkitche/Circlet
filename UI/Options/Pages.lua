@@ -165,11 +165,12 @@ local function GeneralPage()
                     width = 1.1,
                     name = function()
                         for _, def in ipairs(ns.RINGS) do
-                            if def.edit.get() then return "|cff33ff33Finish editing|r" end
+                            if def.edit.get() then return "|cff33ff33Finish moving|r" end
                         end
-                        return "Edit all rings"
+                        return "Move all rings"
                     end,
-                    desc = "Put every ring on screen at once to arrange them. Also /circ edit.",
+                    desc = "Put every ring on screen at once to arrange them. They hold still while you move "
+                        .. "them (all their animations at once would slow the game down). Also /circ move.",
                     func = function() ns.ToggleAllEditing() end,
                 },
                 autoEdit = Toggle(

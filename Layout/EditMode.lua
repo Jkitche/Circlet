@@ -26,6 +26,7 @@ local function Name(key) return (ns.FindRing(key) or {}).name or key end
 local function SetPosition(key, x, fromTop)
     db[key .. "X"] = math.floor(x + 0.5)
     db[key .. "FromTop"] = math.max(0, math.floor(fromTop + 0.5))
+    if ns.RedrawStill then ns.RedrawStill() end -- rings held still (Move all rings) go to their new spots
     ns.RefreshOptions() -- keeps the position sliders in sync
 end
 
@@ -187,6 +188,14 @@ end
 
 local editingAll = false -- edit mode was turned on for every ring at once
 
+-- Move all rings: with every ring on screen at once, all their animations together tank the
+-- framerate, so each ring draws once and then holds still while you move it. stillGen goes up
+-- whenever they should draw again (moving starts, a setting changes); a ring redraws once when
+-- it sees a new one.
+ns.stillGen = 0
+ns.MovingAll = function() return editingAll end
+ns.RedrawStill = function() ns.stillGen = ns.stillGen + 1 end
+
 local function UpdateEditBar()
     local keys = EditingKeys()
     UpdateGrid(#keys > 0)
@@ -198,7 +207,7 @@ local function UpdateEditBar()
     end
     -- Names for a few; a count for more (so the line fits the bar); "all" for every ring.
     if editingAll or #keys >= #RINGS then
-        editBar.text:SetText("Circlet: editing all rings")
+        editBar.text:SetText("Circlet: moving all rings")
     elseif #keys > 3 then
         editBar.text:SetText("Circlet: editing " .. #keys .. " rings")
     else
@@ -254,6 +263,7 @@ local function ToggleAllEditing()
             SetRingEditing(def.key, true)
         end
         editingAll = #EditingKeys() > 0
+        ns.RedrawStill()
         UpdateEditBar()
     end
 end

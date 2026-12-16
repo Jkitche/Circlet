@@ -149,7 +149,15 @@ local function ShapeBubble(b, r)
 end
 
 local clock = 0
-holder:SetScript("OnUpdate", function(_, elapsed)
+holder:SetScript("OnUpdate", function(self, elapsed)
+    -- Move all rings: placed once, then held still (see Layout/EditMode.lua).
+    if ns.MovingAll and ns.MovingAll() then
+        if self.stillGen == ns.stillGen then return end
+        self.stillGen = ns.stillGen
+        elapsed = 0
+    else
+        self.stillGen = nil
+    end
     if not bubbling then
         for _, b in ipairs(bubbles) do
             b:Hide()

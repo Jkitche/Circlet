@@ -16,9 +16,9 @@ local NAV = {
     { path = "general", text = "General", icon = "Interface\\Icons\\INV_Misc_Gear_01" },
     { path = "profiles", text = "Profiles", icon = "Interface\\Icons\\INV_Misc_Book_09" },
     {
-        text = "Edit all rings",
+        text = "Move all rings",
         icon = "Interface\\Icons\\INV_Jewelry_Ring_03",
-        tip = "Put every ring on screen at once to arrange them. Also /circ edit.",
+        tip = "Put every ring on screen at once to arrange them; they hold still while you move them. Also /circ move.",
         func = function() ns.ToggleAllEditing() end,
         active = function()
             for _, def in ipairs(ns.RINGS) do
@@ -312,7 +312,7 @@ local function RefreshSidebar()
         local item = b.item
         b:SetSelected(item.path ~= nil and UI.current == item.path)
         local active = item.active and item.active()
-        b.text:SetText(active and "|cff33ff33Finish editing|r" or item.text)
+        b.text:SetText(active and "|cff33ff33Finish moving|r" or item.text)
     end
 end
 

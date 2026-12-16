@@ -112,7 +112,7 @@ chat:   /circ import [string] - import a shared profile string
 chat:   /circ setup     - the setup wizard: pick your rings, their look and layout
 chat:   /circ new       - what's new in this version
 chat:   /circ icons     - list the game icons the rings use (found / missing)
-chat:   /circ edit [ring] - edit mode for one ring or all
+chat:   /circ move [ring] - move one ring, or all of them (also /circ edit)
 chat:   /circ resetpos [ring] - move one ring (or all) back to its default spot
 ERRORS: {}
 ######## reload

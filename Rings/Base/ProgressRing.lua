@@ -391,6 +391,16 @@ local function CreateProgressRing(cfg)
 
     frame:SetScript("OnUpdate", function(self, elapsed)
         local now = GetTime()
+        -- Move all rings: drawn once, then held still (see Layout/EditMode.lua).
+        if editing and ns.MovingAll and ns.MovingAll() then
+            if self.stillGen == ns.stillGen then return end
+            self.stillGen = ns.stillGen
+            elapsed = 0
+            anim.t, anim.shown = anim.dur, anim.to -- the sample filled, not part way
+            self:SetAlpha(1)
+        else
+            self.stillGen = nil
+        end
         if anim.t < anim.dur then
             anim.t = math.min(anim.dur, anim.t + elapsed)
             local p = 1 - (1 - anim.t / anim.dur) ^ 3 -- ease out

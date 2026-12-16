@@ -203,6 +203,16 @@ end
 
 xpRing:SetScript("OnUpdate", function(self, elapsed)
     local now = GetTime()
+    -- Move all rings: drawn once, then held still (see Layout/EditMode.lua).
+    if XP.xpEditing and ns.MovingAll and ns.MovingAll() then
+        if self.stillGen == ns.stillGen then return end
+        self.stillGen = ns.stillGen
+        elapsed = 0
+        anim.t, anim.shown, anim.gainShown = anim.dur, anim.to, anim.session
+        self:SetAlpha(1)
+    else
+        self.stillGen = nil
+    end
 
     local moving, landed = false, false
     if anim.t < anim.dur then

@@ -14,6 +14,14 @@
   faction. A few pixels round the band count too. Not available with "Hide text when idle".
 - **Health & power rings: values on mouse-over.** Over the health or power band, that band's
   name, current / max and percentage; elsewhere on the ring the unit's tooltip as before.
+- **Rage fire** (Health & power ring effect, on by default): flames lick up off your ring as you
+  build rage, more, bigger and hotter at a quarter, half and three quarters, with sparks near
+  full. Works with rage hidden in combat (the steps still switch). Warriors and bear-form druids;
+  with a preview button.
+- **"Edit all rings" is now "Move all rings"**, and the rings hold still while you move them:
+  every ring animating at once dragged the framerate down. Each shows a still frame, redrawn when
+  you change a setting or a ring's position. Editing one ring still animates. /circ move (or
+  /circ edit as before).
 - **Health ring effects**: *Fall damage* (a flash, cracks and dust when a fall hurts you) and
   *First Aid* (green plus signs rising off the ring while you bandage). Each has a preview button.
 - **Crafting ring**:

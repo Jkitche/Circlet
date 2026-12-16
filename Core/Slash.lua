@@ -39,7 +39,7 @@ local function Help()
     for _, c in ipairs(ns.COMMANDS) do
         if c.help then table.insert(lines, { "/circ " .. (c.usage or c.names[1]), c.help }) end
     end
-    table.insert(lines, { "/circ edit [ring]", "edit mode for one ring or all" })
+    table.insert(lines, { "/circ move [ring]", "move one ring, or all of them (also /circ edit)" })
     table.insert(lines, { "/circ resetpos [ring]", "move one ring (or all) back to its default spot" })
     for _, l in ipairs(lines) do
         print(string.format("  %-15s - %s", l[1], l[2]))

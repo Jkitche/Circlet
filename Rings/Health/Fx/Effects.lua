@@ -486,6 +486,158 @@ function ns.VitalsFxRage()
     end
 end
 
+-- Rage fire: flames licking up off your ring that grow with your rage. Four steps (any rage,
+-- a quarter, half, three quarters), each adding more and bigger flames, hotter in color, with
+-- a glow under the ring building up and, at the top step, sparks flying. Rage can be hidden
+-- in combat, so each step is a gate (a step curve's hidden 0/1 on its flames' alpha) and its
+-- flicker goes on a frame of its own; when rage can be read, the flames also stretch with it.
+-- Previews (FX.rageFirePreview) climb from nothing to full rage and back.
+local FLAME = TEX .. "Flame"
+local FLAME_FOOT = 0.07 -- the flame's foot is 7% up from the bottom of its image
+local Atan2 = math.atan2 or math.atan
+local RAGE_STEPS = { 0.01, 0.25, 0.50, 0.75 }
+-- Each flame: its step, where it stands round the ring (degrees, 0 = right), its size.
+local RAGE_FLAMES = {}
+do
+    local per = { 7, 6, 5, 5 }
+    local n = 0
+    for step, count in ipairs(per) do
+        for j = 1, count do
+            n = n + 1
+            local h = math.sin(n * 12.9898) * 43758.5453
+            h = h - math.floor(h)
+            local h2 = math.sin(n * 78.233) * 43758.5453
+            h2 = h2 - math.floor(h2)
+            -- Over the top and down the sides (not under the ring), each step filling gaps.
+            local deg = -25 + ((j - 0.5) / count + (step - 1) * 0.13 + (h - 0.5) * 0.08) % 1 * 230
+            RAGE_FLAMES[n] = { step = step, deg = deg, size = 0.8 + 0.25 * step + h2 * 0.35, phase = h * 6.28, tex = n % 3 + 1 }
+        end
+    end
+end
+local RAGE_COLORS = { { 0.95, 0.22, 0.04 }, { 1, 0.32, 0.05 }, { 1, 0.45, 0.08 }, { 1, 0.6, 0.12 } }
+
+local function RageLevel(st)
+    local p = st.power
+    if not st.unit then -- previews: up to full over four seconds, held, then back down
+        local pv = FX.rageFirePreview
+        if not pv then return 0.6 end
+        local t = GetTime() - pv.start
+        if t > pv.length then
+            FX.rageFirePreview = nil
+            return 0.6
+        end
+        return math.min(1, t / 4, (pv.length - t) / 1.5)
+    end
+    if type(p.real) == "number" and not IsSecret(p.real) then return p.real end
+end
+
+-- The step's gate: true/false, or the hidden 0/1 from a curve; nil if this client can't tell.
+local function RageGate(st, level, t)
+    if level then return level >= t end
+    if type(UnitPowerPercent) ~= "function" or not ns.VitalsCurves.Work() then return nil end
+    local rage = Enum and Enum.PowerType and Enum.PowerType.Rage or 1
+    local ok, v = pcall(UnitPowerPercent, st.unit, rage, false, Curve(t, 0, 1))
+    if ok then return v end
+end
+
+local function DrawRageFire(key, fx, st, frame, geom, d, now)
+    local preview = not st.unit and FX.rageFirePreview
+    if not preview and not (st.power and st.power.token == "RAGE") then return end
+    local level = RageLevel(st)
+    local R, T = geom.R, geom.T
+    local base = R + T * 0.35
+    -- Readable rage stretches the flames within their step; hidden rage leaves them mid-way.
+    local stretch = level and (0.75 + 0.5 * level) or 1
+    -- The glow under the ring: one layer per step, so it builds up as rage does.
+    local under = fx.frames.rageUnder
+    if not under then
+        under = CreateFrame("Frame", nil, frame)
+        under:SetAllPoints(frame)
+        fx.frames.rageUnder = under
+    end
+    local lvl = math.max(0, frame:GetFrameLevel() - 1)
+    if under:GetFrameLevel() ~= lvl then under:SetFrameLevel(lvl) end
+    local anyGlow = false
+    for step, t in ipairs(RAGE_STEPS) do
+        local gate = RageGate(st, level, t)
+        local c = RAGE_COLORS[step]
+        local glow = Tex(fx, "rageGlow" .. step, GLOW, "BACKGROUND", step, true, under)
+        if Gate(glow, gate) then
+            anyGlow = true
+            GlowOn(glow, frame, R + T * (0.3 + 0.15 * step))
+            glow:SetVertexColor(c[1], c[2] * 0.8, c[3])
+        end
+        -- This step's flames, on a frame of their own: the gate on each flame, the flicker here.
+        local f = fx.frames["rageFire" .. step]
+        if not f then
+            f = CreateFrame("Frame", nil, fx.root)
+            f:SetAllPoints(fx.root)
+            fx.frames["rageFire" .. step] = f
+        end
+        local shown = false
+        for i, fl in ipairs(RAGE_FLAMES) do
+            if fl.step == step then
+                local outer = Tex(fx, "rageFlame" .. i, FLAME .. fl.tex, "ARTWORK", 2, true, f)
+                local core = Tex(fx, "rageCore" .. i, FLAME .. ((fl.tex % 3) + 1), "ARTWORK", 3, true, f)
+                local onOuter, onCore = Gate(outer, gate), Gate(core, gate) -- (both, so neither lingers)
+                if onOuter and onCore then
+                    shown = true
+                    local flick = 0.8 + 0.2 * math.sin(now * (9 + step) + fl.phase) * math.sin(now * 5.3 + fl.phase * 2)
+                    local sway = math.sin(now * 2.2 + fl.phase) * 6
+                    local deg = fl.deg + sway * 0.4
+                    -- Flames lean toward up, the way fire rises, more so down the sides.
+                    local nx, ny = math.cos(math.rad(deg)), math.sin(math.rad(deg))
+                    local dx, dy = nx * 0.6, ny * 0.6 + 0.55
+                    local len = math.sqrt(dx * dx + dy * dy)
+                    dx, dy = dx / len, dy / len
+                    local rot = Atan2(dy, dx) - math.pi / 2 + math.rad(sway)
+                    local h = T * 2.4 * fl.size * flick * stretch
+                    local w = h * 0.55
+                    local bx, by = nx * base, ny * base
+                    local off = h * (0.5 - FLAME_FOOT)
+                    At(outer, frame, bx + dx * off, by + dy * off, w, h)
+                    if outer.SetRotation then outer:SetRotation(rot) end
+                    local c2 = RAGE_COLORS[step]
+                    outer:SetVertexColor(c2[1], c2[2], c2[3])
+                    local ch = h * 0.55
+                    local coff = ch * (0.5 - FLAME_FOOT)
+                    At(core, frame, bx + dx * coff, by + dy * coff, w * 0.6, ch)
+                    if core.SetRotation then core:SetRotation(rot) end
+                    core:SetVertexColor(1, 0.75 + 0.05 * step, 0.25 + 0.05 * step)
+                end
+            end
+        end
+        if shown then
+            f:SetAlpha(0.75 + 0.25 * math.sin(now * (6 + step * 1.7) + step))
+            f:Show()
+        end
+    end
+    if anyGlow then
+        under:SetAlpha(0.35 + 0.15 * math.sin(now * 4))
+        under:Show()
+    end
+    -- The top step: sparks flying up off the flames.
+    local top = fx.frames.rageFire4
+    for i = 1, 10 do
+        local s = Tex(fx, "rageSpark" .. i, STAR, "OVERLAY", 5, true, top)
+        if Gate(s, RageGate(st, level, RAGE_STEPS[4])) then
+            local speed = 0.6 + (i % 4) * 0.15
+            local u = (now * speed + i * 0.37) % 1
+            local deg = -20 + ((i * 0.618) % 1) * 220
+            local x, y = Polar(deg, base + T * 1.5)
+            At(s, frame, x + math.sin(now * 3 + i) * T * 0.6, y + u * T * 6, T * (1.4 - u))
+            s:SetVertexColor(1, 0.7 - 0.4 * u, 0.2)
+            if s.SetRotation then s:SetRotation(now * 4 + i) end
+        end
+    end
+end
+
+-- Options' preview: your ring as a warrior's, rage climbing to full and falling away.
+ns.PreviewRageFireFx = function()
+    if ns.PreviewPlayerHpRing then ns.PreviewPlayerHpRing() end
+    FX.rageFirePreview = { start = GetTime(), length = 8 }
+end
+
 local function DrawFullMana(key, fx, st, frame, g2, now)
     local p = st.power
     if not (p and p.token == "MANA") then return end
@@ -517,5 +669,6 @@ FX.DrawFall = DrawFall
 FX.DrawFirstAid = DrawFirstAid
 FX.DrawEnergyTick = DrawEnergyTick
 FX.DrawRage = DrawRage
+FX.DrawRageFire = DrawRageFire
 FX.DrawFullMana = DrawFullMana
 FX.DrawThreshold = DrawThreshold

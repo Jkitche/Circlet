@@ -404,6 +404,16 @@ local function CreateLiveRing(cfg)
 
     frame:SetScript("OnUpdate", function(self, elapsed)
         local now = GetTime()
+        -- Move all rings: drawn once, then held still (see Layout/EditMode.lua).
+        if editing and ns.MovingAll and ns.MovingAll() then
+            if self.stillGen == ns.stillGen then return end
+            self.stillGen = ns.stillGen
+            elapsed = 0
+            sampleT = cfg.stillAt or 1.5 -- a moment into the sample, not its empty start
+            self:SetAlpha(1)
+        else
+            self.stillGen = nil
+        end
         if editing or now < previewUntil then sampleT = sampleT + elapsed end
         local st = Current(now)
         if st then
