@@ -16,6 +16,7 @@ local function RingHolder(key)
     end
     return holder
 end
+ns.RingHolders = function() return ringHolders end -- (for the profiler)
 
 -- Each ring's holder fades to its opacity setting, or out entirely while you're in
 -- combat if the ring's "Show in combat" is off (it's hidden once faded, so it can't be

@@ -105,6 +105,7 @@ Features\Summary.lua
 Features\DefaultUI.lua
 Features\Profiles.lua
 Features\Share.lua
+Features\Profiler.lua
 Features\Migrations.lua
 Layout\EditMode.lua
 Features\Setup\Items.lua

@@ -109,6 +109,7 @@ chat:   /circ summary   - this session's summary
 chat:   /circ profile [name] - show or switch profiles
 chat:   /circ export    - share this profile as a string
 chat:   /circ import [string] - import a shared profile string
+chat:   /circ profiler  - where Circlet's time and memory go
 chat:   /circ setup     - the setup wizard: pick your rings, their look and layout
 chat:   /circ new       - what's new in this version
 chat:   /circ icons     - list the game icons the rings use (found / missing)

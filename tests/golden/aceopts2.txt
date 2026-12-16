@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=105 execute=232 range=574 select=169 toggle=432
+counts: color=105 execute=234 range=574 select=169 toggle=432
 general (General)
 progress (Progress)
   xp (XP)
@@ -53,6 +53,7 @@ nonsense (Nonsense)
   dance (Dance)
   repair (Gold on repairs)
 profiles (Profiles)
+profiler (Profiler)
 xp boxes: size=Appearance position=Position _position leftover=nil
 rotation min/max 0/359 get(-90)=270
 after apply: gatherShape=arc totemRotation=45 pinBorder=4 totemSize kept=50

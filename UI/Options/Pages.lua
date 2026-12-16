@@ -416,6 +416,50 @@ local function ProfilesPage()
     }
 end
 
+-- Profiler: Circlet's memory and time now, and the window that breaks them down.
+local function ProfilerPage()
+    return {
+        type = "group",
+        order = 95,
+        name = "Profiler",
+        args = {
+            header = { type = "header", order = 0, name = "Profiler" },
+            intro = Intro(
+                0.5,
+                "Where Circlet's time and memory go. The window measures each ring and each part that "
+                    .. "listens for game events while it's open, and stops when you close it. Also |cffffd100/circ profiler|r."
+            ),
+            now = Box(1, "Right now", {
+                summary = {
+                    type = "description",
+                    order = 0,
+                    name = function() return ns.ProfilerSummary and ns.ProfilerSummary() or "" end,
+                },
+                open = {
+                    type = "execute",
+                    order = 1,
+                    name = "Open the profiler",
+                    desc = "A window listing every ring and part, busiest first: time a second, its slowest "
+                        .. "frame, and memory it allocates a second.",
+                    func = function() ns.ShowProfiler() end,
+                },
+                collect = {
+                    type = "execute",
+                    order = 2,
+                    name = "Free memory",
+                    desc = "Ask the game to free memory nothing uses any more, and say how much Circlet's went down. "
+                        .. "A big drop means the memory was garbage waiting to be collected, not kept.",
+                    func = function()
+                        local before, after = ns.ProfilerCollect()
+                        Print(string.format("Circlet: %.0f KB -> %.0f KB.", before, after))
+                        UI.Refresh()
+                    end,
+                },
+            }),
+        },
+    }
+end
+
 -- A folder's own page: a switch for each of its rings. The Classes folder gets a box per
 -- class (named by the class's first ring classes, sorted), hidden when none of its rings show.
 local function FolderRings(folder)
@@ -457,7 +501,7 @@ end
 
 ---------------------------------------------------------------- the table
 local function BuildOptionsTable()
-    local args = { general = GeneralPage(), profiles = ProfilesPage() }
+    local args = { general = GeneralPage(), profiles = ProfilesPage(), profiler = ProfilerPage() }
     for key, f in pairs(FOLDERS) do
         local folderArgs = { header = { type = "header", order = 0, name = f.name }, intro = Intro(0.5, f.text) }
         for k, box in pairs(FolderRings(key)) do

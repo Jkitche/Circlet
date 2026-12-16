@@ -71,9 +71,11 @@ local function SpellIcon(id)
 end
 
 -- Calls handler(event, ...) for each event in the list; "UNIT_PET:player" registers a
--- unit event for that unit. Events this client doesn't have are skipped.
+-- unit event for that unit. Events this client doesn't have are skipped. While the profiler
+-- runs (Features/Profiler.lua) handlers go through it, credited to the file that listens.
 local function Listen(list, handler)
     local frame = CreateFrame("Frame")
+    local source, named = debugstack and debugstack(2, 1, 0), false
     for _, e in ipairs(list) do
         local name, unit = e:match("^([^:]+):?(.*)$")
         if unit ~= "" then
@@ -82,7 +84,14 @@ local function Listen(list, handler)
             pcall(frame.RegisterEvent, frame, name)
         end
     end
-    frame:SetScript("OnEvent", function(_, event, ...) handler(event, ...) end)
+    frame:SetScript("OnEvent", function(_, event, ...)
+        local prof = ns.prof
+        if prof then
+            if not named then source, named = prof.SourceOf(source), true end
+            return prof.Event(source, event, handler, ...)
+        end
+        handler(event, ...)
+    end)
     return frame
 end
 

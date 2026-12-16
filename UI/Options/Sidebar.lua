@@ -15,6 +15,7 @@ local Info = UI.Info
 local NAV = {
     { path = "general", text = "General", icon = "Interface\\Icons\\INV_Misc_Gear_01" },
     { path = "profiles", text = "Profiles", icon = "Interface\\Icons\\INV_Misc_Book_09" },
+    { path = "profiler", text = "Profiler", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01" },
     {
         text = "Move all rings",
         icon = "Interface\\Icons\\INV_Jewelry_Ring_03",

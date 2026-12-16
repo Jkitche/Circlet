@@ -14,6 +14,9 @@
   faction. A few pixels round the band count too. Not available with "Hide text when idle".
 - **Health & power rings: values on mouse-over.** Over the health or power band, that band's
   name, current / max and percentage; elsewhere on the ring the unit's tooltip as before.
+- **Profiler** (new page in the options, also `/circ profiler`): Circlet's memory and time now,
+  and a window that measures, while it's open, how much time and memory each ring and each
+  event listener takes, busiest first, with a "Free memory" button to see how much was garbage.
 - **Rage fire** (Health & power ring effect, on by default): a vortex of flame whirls round your
   ring as you build rage, spinning faster with more of it; more, bigger and hotter flames at a
   quarter, half and three quarters, with sparks flung off near full. Calm at no rage. Works with rage hidden in combat (the steps still switch). Warriors and bear-form druids;
