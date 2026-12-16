@@ -288,15 +288,21 @@ local function GlowOn(t, frame, r, x, y) At(t, frame, x or 0, y or 0, 2 * r / GL
 -- Hidden thresholds
 ---------------------------------------------------------------------------
 local curves = {}
--- A step curve: <below> under t (a fraction), <above> from t on.
+-- A step curve: <below> under t (a fraction), <above> from t on. Points held flat either side
+-- of a step a hair wide, so it comes out the same whichever way the game reads a step (from the
+-- point before, or the one after) or if it blends. Kept by scale too: one made before the
+-- scale was known must not be used after.
 local function Curve(t, below, above)
-    local k = t .. ":" .. below .. ":" .. above
-    if curves[k] then return curves[k] end
     local scale = ns.VitalsCurves and ns.VitalsCurves.Scale() or 1
+    local k = t .. ":" .. below .. ":" .. above .. ":" .. scale
+    if curves[k] then return curves[k] end
     local cv = C_CurveUtil.CreateCurve()
     if Enum and Enum.LuaCurveType and Enum.LuaCurveType.Step then pcall(cv.SetType, cv, Enum.LuaCurveType.Step) end
+    local edge = math.max(t - 0.002, t * 0.5)
     cv:AddPoint(0, below)
+    cv:AddPoint(edge * scale, below)
     cv:AddPoint(t * scale, above)
+    cv:AddPoint(math.max(1, t + 0.01) * scale, above)
     curves[k] = cv
     return cv
 end

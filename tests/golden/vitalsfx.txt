@@ -69,7 +69,11 @@ combat starts: flare tick tickHalo
 you at 20%: lowHalo tick tickHalo
   hidden: lowHalo<1> tick tickHalo
   halo: vertex alpha set false
-rage gain: ember x4 rageCore x13 rageFlame x13 rageGlow x2
+rage gain: ember x4 rageCore x23 rageFlame x23 rageGlow x2
+no rage: ember x4
+  hidden: lit 0
+  hidden at 30: lit 48
+  vertex alpha on: none
 full mana: fullManaHalo
   hidden: fullManaHalo<1> lowHalo<0> lowManaHalo<0>
 half mana: (none)

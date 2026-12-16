@@ -349,6 +349,33 @@ COMBAT = false; Fire("PLAYER_REGEN_ENABLED")
 -- A warrior's rage; a mage's full mana.
 UNITS.player.token, UNITS.player.ptype, UNITS.player.power = "RAGE", 1, 30
 Fire("UNIT_POWER_FREQUENT", "player", "RAGE"); Advance(0.2); P("rage gain: " .. Fx("playerHp")); Advance(1)
+-- Rage fire: calm with no rage, read or hidden; and no vertex alpha on its gated pieces (in game
+-- that shows a texture whatever its gate says).
+UNITS.player.power = 0; Fire("UNIT_POWER_FREQUENT", "player", "RAGE"); Advance(0.5); P("no rage: " .. Fx("playerHp"))
+SECRET = true; Advance(0.3)
+do
+  local n = 0
+  for _ in Fx("playerHp"):gmatch("rage%a+%d*<1>") do n = n + 1 end
+  P("  hidden: lit " .. n)
+  UNITS.player.power = 30; Advance(0.3)
+  n = 0
+  for _ in Fx("playerHp"):gmatch("rage%a+%d*<1>") do n = n + 1 end
+  P("  hidden at 30: lit " .. n)
+  local vc, four = RegionMethods.SetVertexColor, {}
+  local fx = Ring("playerHp").vit.fx
+  for name, t in pairs(fx.t) do
+    if name:find("^rage") then t.SetVertexColor = function(s, r, g, b, a) if a ~= nil then four[name] = true end return vc(s, r, g, b) end end
+  end
+  Advance(0.2)
+  local bad = {}
+  for name, t in pairs(fx.t) do
+    if name:find("^rage") then t.SetVertexColor = nil end
+    if four[name] then bad[#bad + 1] = name end
+  end
+  table.sort(bad)
+  P("  vertex alpha on: " .. (#bad > 0 and table.concat(bad, " ") or "none"))
+end
+SECRET = false; UNITS.player.power = 30; Advance(0.2)
 UNITS.player.token, UNITS.player.ptype, UNITS.player.power, UNITS.player.pmax = "MANA", 0, 1200, 1200
 Advance(0.3); P("full mana: " .. Fx("playerHp"))
 SECRET = true; Advance(0.1); P("  hidden: " .. Fx("playerHp")); SECRET = false
