@@ -267,6 +267,9 @@ local MOTE = {
 
 -- st.school: the school; st.schoolFrac: how far the cast is (nil if unknown);
 -- st.schoolEnd / st.schoolAt: how and when it ended.
+-- An alpha scaled by how strongly the effect is drawn (k), at most 1.
+local function Lit(k, a) return math.min(1, a * k) end
+
 local function DrawSchoolFx(st, frame, geom)
     local school = st and st.school
     local mote = school and MOTE[school]
@@ -285,7 +288,7 @@ local function DrawSchoolFx(st, frame, geom)
         lit = 0.75 + 0.25 * (st.schoolFrac or 0.5)
     end
     if lit <= 0 then return HideAll() end
-    local function A(a) return math.min(1, a * lit * strength) end
+    local k = lit * strength -- (how strongly to draw: alphas go through Lit)
 
     local c = HALO[school]
     local breathe
@@ -300,7 +303,7 @@ local function DrawSchoolFx(st, frame, geom)
     local hs = ro * 2.6 * breathe
     fx.halo:SetSize(hs, hs)
     fx.halo:SetVertexColor(c.r, c.g, c.b)
-    fx.halo:SetAlpha(A(0.8))
+    fx.halo:SetAlpha(Lit(k, 0.8))
     fx.halo:Show()
 
     -- Aura: hugs the ring's band, pulsing.
@@ -309,7 +312,7 @@ local function DrawSchoolFx(st, frame, geom)
     g.R, g.T, g.start, g.sweep, g.step, g.reverse =
         geom.R, geom.T * 2.6, geom.start, geom.sweep, geom.step, geom.reverse
     for _, l in ipairs(fx.aura) do
-        l:SetColorTexture(c.r, c.g, c.b, A(0.4 * pulse))
+        l:SetColorTexture(c.r, c.g, c.b, Lit(k, 0.4 * pulse))
     end
     ns.DrawArc(fx.aura, 0, 1, frame, g, true)
 
@@ -317,7 +320,7 @@ local function DrawSchoolFx(st, frame, geom)
         local cs = ri * 1.5 * (0.95 + 0.05 * math.sin(now * 2))
         fx.core:SetSize(cs, cs)
         fx.core:SetVertexColor(0.08, 0.0, 0.12)
-        fx.core:SetAlpha(A(0.8))
+        fx.core:SetAlpha(Lit(k, 0.8))
         fx.core:Show()
     else
         fx.core:Hide()
@@ -327,7 +330,7 @@ local function DrawSchoolFx(st, frame, geom)
         fx.rays:SetSize(rs, rs)
         fx.rays:SetRotation(now * 0.35)
         fx.rays:SetVertexColor(1, 0.9, 0.6)
-        fx.rays:SetAlpha(A(0.6))
+        fx.rays:SetAlpha(Lit(k, 0.6))
         fx.rays:Show()
     else
         fx.rays:Hide()
@@ -335,7 +338,7 @@ local function DrawSchoolFx(st, frame, geom)
 
     for i, m in ipairs(fx.motes) do
         local x, y, size, a, r, gg, b, rot = mote(m, i, now, ri, ro)
-        a = A(a)
+        a = Lit(k, a)
         if a > 0.01 then
             m.tex:ClearAllPoints()
             m.tex:SetPoint("CENTER", frame, "CENTER", x, y)

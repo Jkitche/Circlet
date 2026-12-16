@@ -1,5 +1,6 @@
 -- Circlet: Breath ring: the game's breath, fatigue and Feign Death timers.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing = ns.db, ns.IsSecret, ns.CreateLiveRing
 local SafeCall, CleanNumber = ns.SafeCall, ns.CleanNumber
@@ -45,10 +46,13 @@ end
 
 local bubbling = false -- the bubbles rise while this is set (read by the bubbles below)
 
+local URGENCY = { "BREATH", "EXHAUSTION", "FEIGNDEATH" }
+
 local function State(name, left, maxLeft, refilling)
     local kind, c = KINDS[name], db.breathColors
     local frac = maxLeft > 0 and left / maxLeft or 0
-    local st = { title = kind.title, frac = frac, hold = 1.5 }
+    local st = Fresh("breath") -- (refilled each frame: see ns.Fresh)
+    st.title, st.frac, st.hold = kind.title, frac, 1.5
     st.value = left >= 60 and string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))
         or string.format("%ds", math.ceil(left))
     if name == "EXHAUSTION" then
@@ -76,7 +80,7 @@ local breathRing = CreateLiveRing({
     key = "breath",
     read = function(now)
         -- The most urgent running timer: breath first, then fatigue, then Feign Death.
-        for _, name in ipairs({ "BREATH", "EXHAUSTION", "FEIGNDEATH" }) do
+        for _, name in ipairs(URGENCY) do
             local t = timers[name]
             if t then
                 local left = Remaining(name, t, now)

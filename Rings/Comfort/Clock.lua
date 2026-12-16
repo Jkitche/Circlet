@@ -1,5 +1,7 @@
 -- Circlet: Clock ring: the time, always on screen.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
+local LABEL_GREY = { r = 0.8, g = 0.8, b = 0.8 } -- (shared: not made each frame)
 
 local db, CreateLiveRing, SafeCall = ns.db, ns.CreateLiveRing, ns.SafeCall
 
@@ -33,8 +35,13 @@ local function Phase(h)
 end
 
 -- The time to show: hour (0-23), minute, second (fractional seconds aren't needed).
+-- (The game's date table is new each call: it's read once a second, into the same table.)
+local stamp, today
 local function Now()
-    local t = date("*t")
+    local s = math.floor(GetTime())
+    if s ~= stamp then stamp, today = s, date("*t") end
+    local t = Fresh("clock:now")
+    t.hour, t.min, t.sec = today.hour, today.min, today.sec
     if db.clockRealm and GetGameTime then
         local h, m = SafeCall(GetGameTime)
         if type(h) == "number" and type(m) == "number" then
@@ -57,18 +64,18 @@ local function State(t)
         value, ampm = string.format("%d:%02d", h12, m), (h < 12) and "AM" or "PM"
     end
     local when = date("%b %d"):gsub(" 0", " ")
-    return {
-        clock = true,
-        hour = h,
-        title = date("%A"),
-        value = value,
-        label = (ampm and (ampm .. " · ") or "") .. when .. (db.clockRealm and " · Realm" or ""),
-        frac = (m + s / 60) / 60,
-        hourFrac = ((h % 12) + (m + s / 60) / 60) / 12,
-        color = c.fill,
-        labelColor = { r = 0.8, g = 0.8, b = 0.8 },
-        hold = 1,
-    }
+    local st = Fresh("clock") -- (refilled each frame: see ns.Fresh)
+    st.clock = true
+    st.hour = h
+    st.title = date("%A")
+    st.value = value
+    st.label = (ampm and (ampm .. " · ") or "") .. when .. (db.clockRealm and " · Realm" or "")
+    st.frac = (m + s / 60) / 60
+    st.hourFrac = ((h % 12) + (m + s / 60) / 60) / 12
+    st.color = c.fill
+    st.labelColor = LABEL_GREY
+    st.hold = 1
+    return st
 end
 
 local clockRing = CreateLiveRing({

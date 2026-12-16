@@ -74,8 +74,8 @@ local function TogglePin(questID)
     Print("Created a quest ring for " .. TitleFor(questID) .. ".")
 end
 
--- One quest's ring state.
-local function QuestState(title, objectives)
+-- One quest's ring state (ring i's: the same table each frame, refilled).
+local function QuestState(i, title, objectives)
     local c = db.questColors
     local n, done, sum, next = 0, 0, 0, nil
     for _, o in ipairs(objectives) do
@@ -88,7 +88,8 @@ local function QuestState(title, objectives)
             next = o
         end
     end
-    local st = { title = title, notches = n >= 2 and n or nil }
+    local st = ns.Fresh("pin:" .. i)
+    st.title, st.notches = title, n >= 2 and n or nil
     if n == 0 then
         st.value, st.frac, st.label, st.color = "", 0, "No objectives", c.progress
         return st
@@ -169,11 +170,11 @@ for i = 1, MAX_PINS do
                 return nil
             end
             missingSince[questID] = nil
-            return QuestState(q.title, q.objectives)
+            return QuestState(i, q.title, q.objectives)
         end,
         sample = function()
             local s = SAMPLES[i]
-            return s and QuestState(s.title, s.objectives) or nil
+            return s and QuestState(i, s.title, s.objectives) or nil
         end,
     })
 end

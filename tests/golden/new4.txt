@@ -1,7 +1,7 @@
 timed quest, 130s left:
-    Feathers for Grek / 2:10 / remaining
+    Feathers for Grek / 2:09 / remaining
 timed 40s left:
-    Feathers for Grek / 0:40 / remaining
+    Feathers for Grek / 0:39 / remaining
 timed done:
 ghost, delay:
     Your corpse / 270 yd / Resurrect in 0:12

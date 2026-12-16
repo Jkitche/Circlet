@@ -1,7 +1,7 @@
 -- Circlet: Health rings: how a band moves to a new value (eased, with a trail or glow), and reading a unit's state.
 local ADDON_NAME, ns = ...
 
-local db, SafeCall, Clean, CleanNumber = ns.db, ns.SafeCall, ns.Clean, ns.CleanNumber
+local db, SafeCall, Clean, CleanNumber, Fresh = ns.db, ns.SafeCall, ns.Clean, ns.CleanNumber, ns.Fresh
 local H = ns.HealthRings
 local POWER_TOKENS = H.POWER_TOKENS
 local Readable = H.Readable
@@ -324,10 +324,33 @@ local NO_EVENTS = { targettarget = true }
 
 -- Everything the ring shows for `unit`: health fill (frac, or a gate for hidden values),
 -- power, texts (plain strings, or functions that put hidden ones on a font string).
+-- The percent readers handed to curves, one per unit (and power type), made once rather
+-- than every frame.
+local healthPcts, powerPcts = {}, {}
+local function HealthPct(unit)
+    local f = healthPcts[unit]
+    if not f then
+        f = function(curve) return UnitHealthPercent(unit, false, curve) end
+        healthPcts[unit] = f
+    end
+    return f
+end
+local function PowerPct(unit, ptype)
+    local k = unit .. ":" .. tostring(ptype)
+    local f = powerPcts[k]
+    if not f then
+        f = function(curve) return UnitPowerPercent(unit, ptype, false, curve) end
+        powerPcts[k] = f
+    end
+    return f
+end
+
 local function UnitState(key, unit)
-    local st = { color = HealthColor(key, unit), hold = 0.5, unit = unit, vitals = key }
+    -- (The same tables each frame, refilled: see ns.Fresh.)
+    local st = Fresh(key .. ":st")
+    st.color, st.hold, st.unit, st.vitals = HealthColor(key, unit), 0.5, unit, key
     local hp, hpMax = SafeCall(UnitHealth, unit), SafeCall(UnitHealthMax, unit)
-    local healthPct = function(curve) return UnitHealthPercent(unit, false, curve) end
+    local healthPct = HealthPct(unit)
     local now = GetTime()
     local hpTrack = Track(key .. ":hp")
     st.hpTrack, st.hpChanged = hpTrack, NO_EVENTS[unit] and math.floor(GetTime() * 5) or changes[key .. ":hp"]
@@ -336,14 +359,19 @@ local function UnitState(key, unit)
     if Readable(hp, hpMax) and hpMax > 0 then
         local frac = dead and 0 or math.max(0, math.min(1, hp / hpMax))
         st.hpFrac = frac
-        st.hpText = { pct = string.format("%d%%", math.floor(frac * 100 + 0.5)), value = Short(hp) }
+        local text = Fresh(key .. ":hpText")
+        text.pct, text.value = string.format("%d%%", math.floor(frac * 100 + 0.5)), Short(hp)
+        st.hpText = text
         Step(key, hpTrack, frac, now, true)
         st.frac = hpTrack.shown
     elseif dead then
         st.frac = 0
     else
         hpTrack.hidden = true
-        st.hpHidden = { value = hp, pct = type(UnitHealthPercent) == "function" and HiddenPercent100(healthPct) or nil }
+        local hidden = Fresh(key .. ":hpHidden")
+        hidden.value = hp
+        hidden.pct = type(UnitHealthPercent) == "function" and HiddenPercent100(healthPct) or nil
+        st.hpHidden = hidden
         if
             db[key .. "Smooth"]
             and EasedOK()
@@ -366,13 +394,10 @@ local function UnitState(key, unit)
         token = token or POWER_TOKENS[ptype or 0]
         local pw, pwMax = SafeCall(UnitPower, unit, ptype), SafeCall(UnitPowerMax, unit, ptype)
         local pwTrack = Track(key .. ":pw")
-        local pwr = {
-            color = PowerColor(key, token),
-            token = token,
-            track = pwTrack,
-            changed = NO_EVENTS[unit] and math.floor(GetTime() * 5) or changes[key .. ":pw"],
-        }
-        local powerPct = function(curve) return UnitPowerPercent(unit, ptype, false, curve) end
+        local pwr = Fresh(key .. ":power")
+        pwr.color, pwr.token, pwr.track = PowerColor(key, token), token, pwTrack
+        pwr.changed = NO_EVENTS[unit] and math.floor(GetTime() * 5) or changes[key .. ":pw"]
+        local powerPct = PowerPct(unit, ptype)
         if pwTrack.token ~= token then
             ResetTrack(key .. ":pw")
             pwTrack.token = token
@@ -400,10 +425,10 @@ local function UnitState(key, unit)
                 pwr.gate = type(UnitPowerPercent) == "function" and Gate(powerPct) or nil
                 if not pwr.gate then pwr.frac = 0 end
             end
-            pwr.hidden = {
-                value = pw,
-                pct = (token == "MANA" and type(UnitPowerPercent) == "function") and HiddenPercent100(powerPct) or nil,
-            }
+            local hidden = Fresh(key .. ":pwHidden")
+            hidden.value = pw
+            hidden.pct = (token == "MANA" and type(UnitPowerPercent) == "function") and HiddenPercent100(powerPct) or nil
+            pwr.hidden = hidden
             st.power = pwr
         end
     end

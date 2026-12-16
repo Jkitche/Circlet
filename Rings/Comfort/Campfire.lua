@@ -1,5 +1,6 @@
 -- Circlet: Campfire ring: resting at a camp until you're Well Rested.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.CleanNumber
 
@@ -87,7 +88,8 @@ end
 
 local function State(frac, left, icon, finishedAt)
     local c = db.campColors
-    local st = { camp = true, frac = frac, icon = icon, hold = 1.5, title = "Resting", color = c.fill }
+    local st = Fresh("camp") -- (refilled each frame: see ns.Fresh)
+    st.camp, st.frac, st.icon, st.hold, st.title, st.color = true, frac, icon, 1.5, "Resting", c.fill
     if finishedAt then
         st.frac, st.value, st.title = 1, "", "Campfire"
         st.color, st.label, st.labelColor = c.rested, "Well Rested!", c.rested

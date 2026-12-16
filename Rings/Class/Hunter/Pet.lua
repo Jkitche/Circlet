@@ -1,5 +1,7 @@
 -- Circlet: Pet ring: your pet's experience.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
+local LABEL_GREY = { r = 0.8, g = 0.8, b = 0.8 } -- (shared: not made each frame)
 
 local CreateProgressRing, IsSecret, SafeCall, db = ns.CreateProgressRing, ns.IsSecret, ns.SafeCall, ns.db
 
@@ -55,16 +57,25 @@ local petRing = CreateProgressRing({
         local celebrate = e.change == "level"
         -- Your pet's portrait, like its unit frame; the family icon (or a stand-in for
         -- previews without a pet) when there's no pet to draw.
-        if UnitExists("pet") then return { portrait = "pet", texture = e.icon, color = c, celebrate = celebrate } end
-        local texture = e.icon or "Interface\\Icons\\Ability_Hunter_Pet_Wolf"
-        return { texture = texture, color = c, celebrate = celebrate }
+        local icon = Fresh("pet:icon") -- (refilled each frame: see ns.Fresh)
+        icon.color, icon.celebrate = c, celebrate
+        if UnitExists("pet") then
+            icon.portrait, icon.texture = "pet", e.icon
+            return icon
+        end
+        icon.texture = e.icon or "Interface\\Icons\\Ability_Hunter_Pet_Wolf"
+        return icon
     end,
     style = function(e, finished)
         local c, lvl = db.petColors.xp, db.petColors.level
+        local s = Fresh("pet:style") -- (refilled each frame: see ns.Fresh)
+        s.fill, s.rank = c, c
         if e.change == "level" and finished then
-            return { fill = c, rank = c, label = "Now level " .. (e.level or "?") .. "!", labelColor = lvl }
+            s.label, s.labelColor = "Now level " .. (e.level or "?") .. "!", lvl
+        else
+            s.label, s.labelColor = "Level " .. (e.level or "?"), LABEL_GREY
         end
-        return { fill = c, rank = c, label = "Level " .. (e.level or "?"), labelColor = { r = 0.8, g = 0.8, b = 0.8 } }
+        return s
     end,
 })
 

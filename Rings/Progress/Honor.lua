@@ -1,5 +1,6 @@
 -- Circlet: Honor ring: your progress to the next PvP rank, and honor as you earn it.
 local _, ns = ...
+local Fresh = ns.Fresh
 
 local CreateProgressRing, IsSecret, Clean, SafeCall, db = ns.CreateProgressRing, ns.IsSecret, ns.Clean, ns.SafeCall, ns.db
 
@@ -100,11 +101,9 @@ local honorRing = CreateProgressRing({
     icon = function(e)
         if not db.honorIcons or not e.rank or e.rank < 1 then return nil end
         local loss = e.to < e.from
-        return {
-            texture = string.format(RANK_ICON, e.rank),
-            color = loss and LOSS_COLOR or Color(),
-            celebrate = e.change == "up",
-        }
+        local icon = Fresh("honor:icon") -- (refilled each frame: see ns.Fresh)
+        icon.texture, icon.color, icon.celebrate = string.format(RANK_ICON, e.rank), loss and LOSS_COLOR or Color(), e.change == "up"
+        return icon
     end,
     style = function(e, finished)
         local c = Color()
@@ -115,7 +114,9 @@ local honorRing = CreateProgressRing({
             label = "Dropped to " .. e.name
         end
         local lc = (e.change == "up" and GAIN_COLOR) or (e.to < e.from and LOSS_COLOR) or c
-        return { fill = c, rank = c, label = label, labelColor = lc }
+        local s = Fresh("honor:style") -- (refilled each frame: see ns.Fresh)
+        s.fill, s.rank, s.label, s.labelColor = c, c, label, lc
+        return s
     end,
 })
 

@@ -624,7 +624,12 @@ local function DrawCraftFx(st, frame, geom)
     local kind = st and st.craftFx
     if not kind or not geom or geom.R <= 0 then return HideAll() end
     if not CF.fx then Build(frame) end
-    CF.used = { glow = 0, star = 0, dot = 0, puff = 0, line = 0, spark = 0 }
+    local u = CF.used -- (reset, not made anew, each frame)
+    if not u then
+        u = {}
+        CF.used = u
+    end
+    u.glow, u.star, u.dot, u.puff, u.line, u.spark = 0, 0, 0, 0, 0, 0
     local now = GetTime()
     local c = Context(st, geom, now)
     local p = PALETTE[kind] or { { r = 1, g = 0.8, b = 0.4 }, { r = 1, g = 1, b = 0.8 } }

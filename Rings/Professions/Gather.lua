@@ -1,5 +1,6 @@
 -- Circlet: Gathering ring: mining, herbalism, skinning and fishing.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing = ns.db, ns.IsSecret, ns.CreateLiveRing
 local SafeCall, SpellName = ns.SafeCall, ns.SpellName
@@ -61,7 +62,8 @@ end
 local function State(kind, title, frac, channel, ended, how, lost, endedAt, loot, waiting, caught, left, doneAt)
     local c = db.gatherColors
     local fill = kind == "fishing" and c.fishing or c.fill
-    local st = { title = title, color = fill, icon = db.gatherIcon and GATHER_ICONS[kind] or nil }
+    local st = Fresh("gather") -- (refilled each frame: see ns.Fresh)
+    st.title, st.color, st.icon = title, fill, db.gatherIcon and GATHER_ICONS[kind] or nil
     if ended and how == "done" then
         st.frac, st.color, st.labelColor = 1, c.done, c.done
         st.doneAt = doneAt

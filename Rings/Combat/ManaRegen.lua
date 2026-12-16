@@ -1,5 +1,6 @@
 -- Circlet: Mana regen ring: the five-second rule after you spend mana.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, SafeCall, Clean = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.SafeCall, ns.Clean
 
@@ -139,34 +140,34 @@ local function State(elapsed, icon, innerv, start)
     local c = db.regenColors
     if elapsed < RULE then
         local left = RULE - elapsed
-        return {
-            frac = elapsed / RULE,
-            value = string.format("%.1fs", left),
-            title = "Mana regen",
-            label = innerv and "Innervated" or "No regen",
-            labelColor = innerv and c.regen or nil,
-            color = innerv and c.regen or c.waiting,
-            icon = icon,
-            hold = 0.6,
-            regen = true,
-            flowFrom = innerv and start or nil,
-            charge = elapsed / RULE,
-        }
+        local st = Fresh("regen") -- (refilled each frame: see ns.Fresh)
+        st.frac = elapsed / RULE
+        st.value = string.format("%.1fs", left)
+        st.title = "Mana regen"
+        st.label = innerv and "Innervated" or "No regen"
+        st.labelColor = innerv and c.regen or nil
+        st.color = innerv and c.regen or c.waiting
+        st.icon = icon
+        st.hold = 0.6
+        st.regen = true
+        st.flowFrom = innerv and start or nil
+        st.charge = elapsed / RULE
+        return st
     end
-    return {
-        frac = 1,
-        value = "",
-        title = "Mana regen",
-        label = "Regenerating",
-        labelColor = c.regen,
-        color = c.regen,
-        icon = icon,
-        hold = 0.6,
-        regen = true,
-        flowFrom = start + RULE,
-        doneAt = start + RULE,
-        noBurst = not db.regenFx,
-    }
+    local st = Fresh("regen") -- (refilled each frame: see ns.Fresh)
+    st.frac = 1
+    st.value = ""
+    st.title = "Mana regen"
+    st.label = "Regenerating"
+    st.labelColor = c.regen
+    st.color = c.regen
+    st.icon = icon
+    st.hold = 0.6
+    st.regen = true
+    st.flowFrom = start + RULE
+    st.doneAt = start + RULE
+    st.noBurst = not db.regenFx
+    return st
 end
 
 local SAMPLE_ICON = "Interface\\Icons\\Spell_Holy_FlashHeal"

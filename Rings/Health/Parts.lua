@@ -15,6 +15,8 @@ local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- a soft-edged 
 -- made by tools/make_wing_texture.py. Light grey, tinted gold or silver.
 local WING = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\EliteWing"
 
+local NO_HIDDEN = {} -- (shared, never filled)
+
 local function Parts(frame)
     if frame.vit then return frame.vit end
     local v = {}
@@ -470,7 +472,7 @@ local function HealthText(key, st, fs, fs2, split)
         end
         return
     end
-    local h = st.hpHidden or {}
+    local h = st.hpHidden or NO_HIDDEN
     if mode == "value" or (mode == "both" and h.pct == nil) then
         if h.value ~= nil then
             Put(fs, nil, h.value)

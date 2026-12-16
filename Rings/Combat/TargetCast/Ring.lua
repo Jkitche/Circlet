@@ -1,5 +1,6 @@
 -- Circlet: Target cast ring: following your target's cast, the ring itself, its events and /circ targetdebug.
 local _, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing = ns.db, ns.CreateLiveRing
 local SafeCall, Clean, IsSecret = ns.SafeCall, ns.Clean, ns.IsSecret
@@ -131,12 +132,11 @@ end
 
 local function State(st)
     local c = db.targetCastColors
-    local out = {
-        title = st.name or "Casting",
-        icon = db.targetCastIcon and st.icon or nil,
-        hold = db.targetCastHold or 1,
-        noBurst = true,
-    }
+    local out = Fresh("targetCast") -- (refilled each frame: see ns.Fresh)
+    out.title = st.name or "Casting"
+    out.icon = db.targetCastIcon and st.icon or nil
+    out.hold = db.targetCastHold or 1
+    out.noBurst = true
     if st.ended then
         if st.how == "done" then
             out.frac, out.color, out.labelColor = 1, c.done, c.done
@@ -188,16 +188,10 @@ local targetCastRing = CreateLiveRing({
                 cast = nil
                 return nil
             end -- shown once; the ring holds it
-            return State({
-                name = c.name,
-                icon = c.icon,
-                channel = c.channel,
-                ended = true,
-                how = c.how,
-                endedAt = c.endedAt,
-                lost = c.lost,
-                frac = c.lost or 1,
-            })
+            local i = Fresh("targetCast:in") -- (State's input: the same table each frame)
+            i.name, i.icon, i.channel, i.ended, i.how = c.name, c.icon, c.channel, true, c.how
+            i.endedAt, i.lost, i.frac = c.endedAt, c.lost, c.lost or 1
+            return State(i)
         end
         if not Watching() then
             cast = nil
@@ -223,16 +217,10 @@ local targetCastRing = CreateLiveRing({
             return nil
         end
         local frac, left = Progress(now)
-        local st = State({
-            name = c.name,
-            icon = c.icon,
-            channel = c.channel,
-            shielded = c.shielded,
-            caster = c.caster,
-            frac = frac,
-            left = left or 0,
-            guessed = frac and not c.real,
-        })
+        local i = Fresh("targetCast:in") -- (State's input: the same table each frame)
+        i.name, i.icon, i.channel, i.shielded, i.caster = c.name, c.icon, c.channel, c.shielded, c.caster
+        i.frac, i.left, i.guessed = frac, left or 0, frac and not c.real
+        local st = State(i)
         if not frac then
             -- No timing we can read: the cast's duration object, in order of preference:
             -- its progress as a plain number; the ring's segments gated by curves (decorate

@@ -1,7 +1,7 @@
 -- Circlet: Health rings: floating damage and healing numbers, drawing a ring each frame, and the four rings.
 local _, ns = ...
 
-local db, CreateLiveRing, SafeCall, Clean = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean
+local db, CreateLiveRing, SafeCall, Clean, Fresh = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.Fresh
 local DrawArc = ns.DrawArc
 local H = ns.HealthRings
 local REACTION = H.REACTION
@@ -172,6 +172,9 @@ local function DrawFloats(key, v, frame, geom, now)
     end
 end
 
+-- A text's size setting as a fraction (100% -> 1).
+local function TextPct(key, name) return (tonumber(db[key .. name]) or 100) / 100 end
+
 local function DrawVitals(key, st, frame, geom)
     local v = Parts(frame)
     if not st or not geom or geom.R <= 0 then
@@ -238,16 +241,10 @@ local function DrawVitals(key, st, frame, geom)
             v.layoutKey = layoutKey
             DrawArc(v.track, 0, 1, frame, g2)
             if b > 0 then
-                local gb = {
-                    R = g2.R,
-                    T = T2 + 2 * b,
-                    step = g2.step,
-                    style = g2.style,
-                    notches = g2.notches,
-                    start = g2.start,
-                    sweep = g2.sweep,
-                    reverse = g2.reverse,
-                }
+                local gb = v.borderGeom or {} -- (kept, not made each frame)
+                v.borderGeom = gb
+                gb.R, gb.T, gb.step, gb.style, gb.notches = g2.R, T2 + 2 * b, g2.step, g2.style, g2.notches
+                gb.start, gb.sweep, gb.reverse = g2.start, g2.sweep, g2.reverse
                 DrawArc(v.border, 0, 1, frame, gb)
             else
                 HideLayer(v.border)
@@ -269,8 +266,10 @@ local function DrawVitals(key, st, frame, geom)
             end
             v.gated = nil
         end
-        local tr, tg, tb = Whiten(c, 0.55)
-        Effects(key, v.p, p.track, g2, frame, c, now, { r = tr, g = tg, b = tb })
+        local wc = v.whiteColor or {}
+        v.whiteColor = wc
+        wc.r, wc.g, wc.b = Whiten(c, 0.55)
+        Effects(key, v.p, p.track, g2, frame, c, now, wc)
         if p.easedOn then
             DrawEased(v.ep, frame, g2, c, p.eased, p.changed, easeNow[key .. ":pw"])
             easeNow[key .. ":pw"] = nil
@@ -294,8 +293,7 @@ local function DrawVitals(key, st, frame, geom)
     local split = db[key .. "SplitText"] and db[key .. "Text"] == "both" and not st.dead
     -- Text sizes, each a % of its usual size (which follows the ring's): <key>HealthTextSize
     -- (the health and its percentage line), <key>PowerTextSize, <key>NameTextSize.
-    local function Pct(name) return (tonumber(db[key .. name]) or 100) / 100 end
-    local hs, ps, ns_ = Pct("HealthTextSize"), Pct("PowerTextSize"), Pct("NameTextSize")
+    local hs, ps, ns_ = TextPct(key, "HealthTextSize"), TextPct(key, "PowerTextSize"), TextPct(key, "NameTextSize")
     local textKey = room .. ":" .. tostring(split) .. ":" .. hs .. ":" .. ps .. ":" .. ns_
     if v.textKey ~= textKey then
         v.textKey = textKey
@@ -356,31 +354,21 @@ local function Sample(key, t)
     local hpf, pwf = hpTrack.shown, pwTrack.shown
     local mana = math.floor(t / 12.8) % 2 == 0
     local token = mana and "MANA" or "RAGE"
-    local st = {
-        color = db[key .. "ColorMode"] == "class"
-                and (key == "targetHp" and REACTION.hostile or db[key .. "Colors"].health)
-            or db[key .. "Colors"].health,
-        frac = hpf,
-        hpFrac = hpTarget,
-        hold = 0.5,
-        vitals = key,
-        hpTrack = hpTrack,
-        hpText = {
-            pct = string.format("%d%%", math.floor(hpTarget * 100 + 0.5)),
-            value = ShortAmount(math.floor(hpTarget * 2480)),
-        },
-    }
+    -- (The same tables each frame, refilled: see ns.Fresh.)
+    local st = Fresh(key .. ":sample")
+    st.color = db[key .. "ColorMode"] == "class"
+            and (key == "targetHp" and REACTION.hostile or db[key .. "Colors"].health)
+        or db[key .. "Colors"].health
+    st.frac, st.hpFrac, st.hold, st.vitals, st.hpTrack = hpf, hpTarget, 0.5, key, hpTrack
+    local text = Fresh(key .. ":sampleText")
+    text.pct = string.format("%d%%", math.floor(hpTarget * 100 + 0.5))
+    text.value = ShortAmount(math.floor(hpTarget * 2480))
+    st.hpText = text
     if db[key .. "Power"] then
-        local pc = PowerColor(key, token)
-        st.power = {
-            frac = pwf,
-            real = pwTarget,
-            color = pc,
-            token = token,
-            track = pwTrack,
-            text = mana and string.format("%d%%", math.floor(pwTarget * 100 + 0.5))
-                or tostring(math.floor(pwTarget * 100)),
-        }
+        local p = Fresh(key .. ":samplePower")
+        p.frac, p.real, p.color, p.token, p.track = pwf, pwTarget, PowerColor(key, token), token, pwTrack
+        p.text = mana and string.format("%d%%", math.floor(pwTarget * 100 + 0.5)) or tostring(math.floor(pwTarget * 100))
+        st.power = p
     end
     if db[key .. "Name"] then
         st.name = SAMPLE_NAMES[key] or Clean(SafeCall(UnitName, "player")) or "You"

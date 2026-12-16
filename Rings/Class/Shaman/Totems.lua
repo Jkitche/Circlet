@@ -2,7 +2,7 @@
 local ADDON_NAME, ns = ...
 
 local db, IsSecret, CreateLiveRing, FormatTime = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.FormatTime
-local SafeCall = ns.SafeCall
+local SafeCall, Fresh = ns.SafeCall, ns.Fresh
 
 ---------------------------------------------------------------------------
 -- Totem rings
@@ -52,19 +52,16 @@ end
 
 local function State(element, left, duration, icon, name)
     local c = db.totemColors[element]
-    local st = {
-        title = nil,
-        label = nil,
-        value = left >= 60 and FormatTime(left) or tostring(math.max(0, math.ceil(left))),
-        frac = duration > 0 and math.max(0, math.min(1, left / duration)) or 0,
-        color = c,
-        icon = icon,
-        iconColor = c,
-    }
+    local st = Fresh("totem:" .. element) -- (refilled each frame: see ns.Fresh)
+    st.value = left >= 60 and FormatTime(left) or tostring(math.max(0, math.ceil(left)))
+    st.frac = duration > 0 and math.max(0, math.min(1, left / duration)) or 0
+    st.color, st.icon, st.iconColor = c, icon, c
     if db.totemWarn and left <= WARN_AT then
         -- Pulse: the ring and icon brighten and dim twice a second.
         local p = 0.5 + 0.5 * math.sin(GetTime() * 2 * math.pi * 2)
-        st.color = { r = c.r + (1 - c.r) * p * 0.6, g = c.g + (1 - c.g) * p * 0.6, b = c.b + (1 - c.b) * p * 0.6 }
+        local pc = Fresh("totem:" .. element .. ":pulse")
+        pc.r, pc.g, pc.b = c.r + (1 - c.r) * p * 0.6, c.g + (1 - c.g) * p * 0.6, c.b + (1 - c.b) * p * 0.6
+        st.color = pc
         st.iconAlpha = 0.6 + 0.4 * p
     end
     return st
@@ -187,7 +184,9 @@ for i, e in ipairs(ELEMENTS) do
                 w:Show()
                 -- Only the game's icon and sweep, none of our ring: they show just while a
                 -- totem is really there, so an empty slot shows nothing.
-                return { value = "", frac = 0, color = c, noTrack = true }
+                local st = Fresh("totem:" .. e.element .. ":game")
+                st.value, st.frac, st.color, st.noTrack = "", 0, c, true
+                return st
             end
             HideSecret(i)
             if not have then
@@ -202,7 +201,9 @@ for i, e in ipairs(ELEMENTS) do
             end
             if IsSecret(icon) then icon = nil end
             maybeActive[e.slot] = start
-            known[e.slot] = { start = start, duration = duration, icon = icon }
+            local k = known[e.slot] or {} -- (kept and refilled: this runs every frame)
+            k.start, k.duration, k.icon = start, duration, icon
+            known[e.slot] = k
             Learn(spellID, e.slot, duration, icon)
             return State(e.element, left, duration, icon, name)
         end,

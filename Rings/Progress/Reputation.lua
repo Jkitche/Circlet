@@ -1,5 +1,6 @@
 -- Circlet: Reputation ring: gains, losses and new standings.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local CreateProgressRing, IconPath, IsSecret, db = ns.CreateProgressRing, ns.IconPath, ns.IsSecret, ns.db
 
@@ -144,11 +145,9 @@ local repRing = CreateProgressRing({
         local texture = FactionIconPath(e.factionID or e.id, e.group)
         if not texture then return nil end -- no drawn fallback for factions
         local loss = e.change == "down" or e.to < e.from
-        return {
-            texture = texture,
-            color = loss and LOSS_COLOR or StandingColor(e.reaction),
-            celebrate = e.change == "up",
-        }
+        local icon = Fresh("rep:icon") -- (refilled each frame: see ns.Fresh)
+        icon.texture, icon.color, icon.celebrate = texture, loss and LOSS_COLOR or StandingColor(e.reaction), e.change == "up"
+        return icon
     end,
     style = function(e, finished)
         local c = StandingColor(e.reaction)
@@ -158,7 +157,9 @@ local repRing = CreateProgressRing({
         elseif finished and e.change == "down" then
             label = "Dropped to " .. label
         end
-        return { fill = c, rank = c, label = label, labelColor = c }
+        local s = Fresh("rep:style") -- (refilled each frame: see ns.Fresh)
+        s.fill, s.rank, s.label, s.labelColor = c, c, label, c
+        return s
     end,
 })
 

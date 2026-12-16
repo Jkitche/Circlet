@@ -1,5 +1,6 @@
 -- Circlet: Cast ring: your own casts and channels, timed even when combat hides them.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing = ns.db, ns.CreateLiveRing
 local SafeCall, Clean = ns.SafeCall, ns.Clean
@@ -324,12 +325,11 @@ end
 local function State(name, icon, channel, frac, left, ended, how, lost, endedAt, guessed, rez, interact)
     local c = db.castColors
     rez = rez and db.castRezFx
-    local st = {
-        title = name or "Casting",
-        color = channel and c.channel or c.cast,
-        icon = db.castIcon and icon or nil,
-        hold = db.castHold or 1,
-    }
+    local st = Fresh("cast") -- (refilled each frame: see ns.Fresh)
+    st.title = name or "Casting"
+    st.color = channel and c.channel or c.cast
+    st.icon = db.castIcon and icon or nil
+    st.hold = db.castHold or 1
     if ended then
         if how == "done" then
             st.frac, st.color, st.labelColor, st.label, st.value = 1, c.done, c.done, channel and "Done" or "Cast", ""

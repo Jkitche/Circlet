@@ -67,18 +67,25 @@ local function Try(obj, method, ...)
 end
 
 local function Settings(key)
-    local pct = (tonumber(db[key .. "AuraSize"]) or 100) / 100
-    return {
-        show = db[key .. "AuraShow"] or "both",
-        mine = db[key .. "AuraMine"] and "|PLAYER" or "",
-        max = math.max(1, math.floor(tonumber(db[key .. "AuraMax"]) or 8)),
-        pct = pct,
-        gap = math.max(0, tonumber(db[key .. "AuraGap"]) or 2),
-        rowGap = math.max(0, tonumber(db[key .. "AuraRowGap"]) or 2),
-        time = db[key .. "AuraTime"] and true or false,
-        text = (tonumber(db[key .. "AuraTextSize"]) or 100) / 100,
-        enemyBuffs = key == "targetHp" and db[key .. "AuraEnemyBuffs"] or "all",
-    }
+    local set = ns.Fresh(key .. ":auras") -- (the same table each frame, refilled)
+    set.show = db[key .. "AuraShow"] or "both"
+    set.mine = db[key .. "AuraMine"] and "|PLAYER" or ""
+    set.max = math.max(1, math.floor(tonumber(db[key .. "AuraMax"]) or 8))
+    set.pct = (tonumber(db[key .. "AuraSize"]) or 100) / 100
+    set.gap = math.max(0, tonumber(db[key .. "AuraGap"]) or 2)
+    set.rowGap = math.max(0, tonumber(db[key .. "AuraRowGap"]) or 2)
+    set.time = db[key .. "AuraTime"] and true or false
+    set.text = (tonumber(db[key .. "AuraTextSize"]) or 100) / 100
+    set.enemyBuffs = key == "targetHp" and db[key .. "AuraEnemyBuffs"] or "all"
+    return set
+end
+
+-- A list emptied for reuse (the rows below are drawn every frame).
+local function Emptied(t)
+    for i = #t, 1, -1 do
+        t[i] = nil
+    end
+    return t
 end
 
 -- An enemy target's buffs (<key>AuraEnemyBuffs): all, only the ones that can be dispelled (the
@@ -464,30 +471,35 @@ local function DrawSamples(key, A, frame, geom, d, set)
         FillSamples(key, A, set)
         A.sampleKey = key
     end
-    local rows = {}
-    for _, list in ipairs(A.sampleRows) do
-        rows[#rows + 1] = {
-            n = #list,
-            slots = #list,
-            hide = function(i) list[i]:Hide() end,
-            place = function(i, a, r, s)
-                local b = list[i]
-                PlaceAt(b, frame, a, r, s, A.dt)
-                local px = math.max(6, math.floor(s * 0.5 * set.text + 0.5))
-                if b.px ~= px then
-                    b.px = px
-                    b.count:SetFont(STANDARD_TEXT_FONT, px, "OUTLINE")
-                end
-            end,
-        }
+    -- Its rows, made once per set of stand-ins (set is the same table every frame).
+    if A.sampleRowsFor ~= A.sampleRows then
+        A.sampleRowsFor = A.sampleRows
+        local rows = {}
+        for _, list in ipairs(A.sampleRows) do
+            rows[#rows + 1] = {
+                n = #list,
+                slots = #list,
+                hide = function(i) list[i]:Hide() end,
+                place = function(i, a, r, s)
+                    local b = list[i]
+                    PlaceAt(b, frame, a, r, s, A.dt)
+                    local px = math.max(6, math.floor(s * 0.5 * set.text + 0.5))
+                    if b.px ~= px then
+                        b.px = px
+                        b.count:SetFont(STANDARD_TEXT_FONT, px, "OUTLINE")
+                    end
+                end,
+            }
+        end
+        A.sampleRowList = rows
     end
-    Arc(key, A, frame, geom, d, set, rows)
+    Arc(key, A, frame, geom, d, set, A.sampleRowList)
 end
 
 local function DrawLive(key, A, frame, geom, d, set, unit)
     local s = IconSize(geom, set)
-    local sig =
-        table.concat({ unit, set.show, set.mine, set.max, s, tostring(set.time), string.format("%.2f", set.text) }, "|")
+    local sig = unit .. "|" .. set.show .. "|" .. set.mine .. "|" .. set.max .. "|" .. s .. "|"
+        .. tostring(set.time) .. "|" .. string.format("%.2f", set.text)
     -- Whether it's an enemy (the last answer, if the game won't say right now).
     if unit ~= "player" then
         local h = Clean(SafeCall(UnitCanAttack, "player", unit))
@@ -539,7 +551,10 @@ local function DrawLive(key, A, frame, geom, d, set, unit)
     -- outside the others rather than inside, so nothing already showing gets pushed out
     -- for what may be no auras at all.
     A.known = A.known or {}
-    local rows, late = {}, {}
+    -- Each kind's row is made once and refilled; so are the lists of rows.
+    A.liveRows = A.liveRows or {}
+    A.rowList, A.lateList = Emptied(A.rowList or {}), Emptied(A.lateList or {})
+    local rows, late = A.rowList, A.lateList
     for _, kind in ipairs(KINDS) do
         local list = A.spots[kind]
         if KindShown(kind, set, hostile) and list[1] and not list[1].broken then
@@ -548,20 +563,24 @@ local function DrawLive(key, A, frame, geom, d, set, unit)
             for k in pairs(list) do
                 if k > slots then slots = k end
             end
-            local row = {
-                slots = slots,
-                hide = function(i)
-                    if list[i] then list[i].win:Hide() end
-                end,
-                place = function(i, a, r, sz)
-                    local spot = list[i]
-                    if spot and not spot.broken and i <= set.max then
-                        PlaceAt(spot.win, frame, a, r, sz, A.dt)
-                    elseif spot then
-                        spot.win:Hide()
-                    end
-                end,
-            }
+            local row = A.liveRows[kind]
+            if not row then
+                row = {
+                    hide = function(i)
+                        if list[i] then list[i].win:Hide() end
+                    end,
+                    place = function(i, a, r, sz)
+                        local spot = list[i]
+                        if spot and not spot.broken and i <= set.max then
+                            PlaceAt(spot.win, frame, a, r, sz, A.dt)
+                        elseif spot then
+                            spot.win:Hide()
+                        end
+                    end,
+                }
+                A.liveRows[kind] = row
+            end
+            row.slots, row.n, row.open = slots, nil, nil
             if n then
                 A.known[kind] = n
                 if n > 0 then

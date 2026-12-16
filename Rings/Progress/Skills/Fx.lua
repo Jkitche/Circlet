@@ -99,8 +99,9 @@ local function Seg(p, frame, x1, y1, x2, y2, w, r, g, b, a)
     l:SetColorTexture(r, g, b, math.min(1, a))
     l:Show()
 end
+local KINDS = { "glow", "star", "line" }
 local function Finish(p)
-    for _, kind in ipairs({ "glow", "star", "line" }) do
+    for _, kind in ipairs(KINDS) do
         for i = (p.used[kind] or 0) + 1, #p[kind] do
             p[kind][i]:Hide()
         end

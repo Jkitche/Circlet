@@ -1,5 +1,6 @@
 -- Circlet: Soulstone ring (warlocks): who has your soulstone, and for how long.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.CleanNumber
 
@@ -180,16 +181,16 @@ end
 local function ActiveState(who, left)
     local c = db.soulstoneColors
     local warn = left <= WARN
-    return {
-        title = "Soulstone",
-        icon = ICON,
-        frac = math.max(0, math.min(1, left / DURATION)),
-        value = Clock(left),
-        label = who or "",
-        color = warn and c.warn or c.fill,
-        labelColor = warn and c.warn or nil,
-        hold = 1,
-    }
+    local st = Fresh("soulstone") -- (refilled each frame: see ns.Fresh)
+    st.title = "Soulstone"
+    st.icon = ICON
+    st.frac = math.max(0, math.min(1, left / DURATION))
+    st.value = Clock(left)
+    st.label = who or ""
+    st.color = warn and c.warn or c.fill
+    st.labelColor = warn and c.warn or nil
+    st.hold = 1
+    return st
 end
 
 local lastCheck = 0
@@ -214,16 +215,16 @@ local stoneRing = CreateLiveRing({
         end
         if done and now - done.at < SHOW_DONE then
             local c = db.soulstoneColors
-            return {
-                title = "Soulstone",
-                icon = ICON,
-                frac = 0,
-                value = done.how,
-                label = done.who or "",
-                color = c.warn,
-                labelColor = c.warn,
-                hold = 1,
-            }
+            local st = Fresh("soulstone") -- (refilled each frame: see ns.Fresh)
+            st.title = "Soulstone"
+            st.icon = ICON
+            st.frac = 0
+            st.value = done.how
+            st.label = done.who or ""
+            st.color = c.warn
+            st.labelColor = c.warn
+            st.hold = 1
+            return st
         end
         if
             db.soulstoneRemind
@@ -232,15 +233,15 @@ local stoneRing = CreateLiveRing({
             and StoneReady()
         then
             local c = db.soulstoneColors
-            return {
-                title = "Soulstone",
-                icon = ICON,
-                frac = 1,
-                value = "None out",
-                label = "Ready to place",
-                color = c.ready,
-                hold = 1,
-            }
+            local st = Fresh("soulstone") -- (refilled each frame: see ns.Fresh)
+            st.title = "Soulstone"
+            st.icon = ICON
+            st.frac = 1
+            st.value = "None out"
+            st.label = "Ready to place"
+            st.color = c.ready
+            st.hold = 1
+            return st
         end
         return nil
     end,

@@ -150,12 +150,14 @@ local function SkinState(unit, dead, now)
     if known then return known, nil, false end
 end
 
+local PREVIEW_SKIN = { 1, 0.82, 0 }
+
 local function DrawSkin(key, fx, st, frame, geom, d, now)
     local kind, color, sure
     if st.unit then
         kind, color, sure = SkinState(st.unit, st.dead and true or false, now)
     else
-        kind, color, sure = "leather", { 1, 0.82, 0 }, true -- previews
+        kind, color, sure = "leather", PREVIEW_SKIN, true -- previews
     end
     local k = kind and SKIN_BY[kind]
     if not k then return end

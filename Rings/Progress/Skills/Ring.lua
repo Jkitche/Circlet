@@ -1,5 +1,6 @@
 -- Circlet: Skill rings: the two rings, checking your skills for gains, and previews.
 local _, ns = ...
+local Fresh = ns.Fresh
 
 local CreateProgressRing, WEAPON_GLYPHS, db = ns.CreateProgressRing, ns.WEAPON_GLYPHS, ns.db
 local SK = ns.SkillRings
@@ -25,7 +26,9 @@ local function MakeSkillRing(key, samples)
             local celebrate = capped or e.change == "tier"
             local color = celebrate and Colors(key).capped or KindColor(key, e)
             local texture = (db[key .. "IconStyle"] == "game") and (e.icon or SkillIconPath(e.skillID, e.kind)) or nil
-            return { glyph = e.glyph or SKILL_GLYPH[e.kind], texture = texture, color = color, celebrate = celebrate }
+            local icon = Fresh(key .. ":icon") -- (refilled each frame: see ns.Fresh)
+            icon.glyph, icon.texture, icon.color, icon.celebrate = e.glyph or SKILL_GLYPH[e.kind], texture, color, celebrate
+            return icon
         end,
         style = function(e, finished)
             local c, cap = KindColor(key, e), Colors(key).capped
@@ -33,19 +36,19 @@ local function MakeSkillRing(key, samples)
             local label, labelColor = SKILL_STYLE[e.kind].label, c
             if e.change == "tier" then
                 local tier = SKILL_TIERS[e.max]
-                return {
-                    fill = c,
-                    rank = c,
-                    labelColor = cap,
-                    label = tier and ("Now " .. tier .. "!") or ("New cap: " .. e.max),
-                }
+                local s = Fresh(key .. ":style")
+                s.fill, s.rank, s.labelColor = c, c, cap
+                s.label = tier and ("Now " .. tier .. "!") or ("New cap: " .. e.max)
+                return s
             end
             if capped and finished then
                 -- Kept short to fit inside the ring.
                 label = (e.kind == "weapon") and "Capped for level" or "Visit a trainer"
                 labelColor = cap
             end
-            return { fill = capped and cap or c, rank = c, label = label, labelColor = labelColor }
+            local s = Fresh(key .. ":style") -- (refilled each frame: see ns.Fresh)
+            s.fill, s.rank, s.label, s.labelColor = capped and cap or c, c, label, labelColor
+            return s
         end,
     })
 end

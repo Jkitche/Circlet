@@ -1,5 +1,6 @@
 -- Circlet: Loot roll ring: how long is left to roll Need or Greed, with a dice badge.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, FormatTime = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.FormatTime
 local SafeCall, Clean = ns.SafeCall, ns.Clean
@@ -311,23 +312,23 @@ local function State(r, left, more)
         label = "Need or Greed?"
     end
     if more > 0 then label = label .. "  +" .. more end
-    return {
-        title = name,
-        value = left >= 60 and FormatTime(left) or tostring(math.ceil(left)),
-        label = label,
-        labelColor = warn and c.warn or (r.rolled and c.rolled) or nil,
-        frac = r.total > 0 and math.max(0, math.min(1, left / r.total)) or 0,
-        color = color,
-        icon = DiceTexture(),
-        iconColor = color,
-        hold = db.lootHold or 0.5,
-        -- The dice animation (above).
-        lootFx = db.lootFx or nil,
-        lootWarn = warn and not r.rolled,
-        rolledAt = r.rolledAt,
-        lootSeed = r.seed,
-        lootQualityColor = r.quality and r.quality >= 3 and QualityColor(r.quality) or nil,
-    }
+    local st = Fresh("loot") -- (refilled each frame: see ns.Fresh)
+    st.title = name
+    st.value = left >= 60 and FormatTime(left) or tostring(math.ceil(left))
+    st.label = label
+    st.labelColor = warn and c.warn or (r.rolled and c.rolled) or nil
+    st.frac = r.total > 0 and math.max(0, math.min(1, left / r.total)) or 0
+    st.color = color
+    st.icon = DiceTexture()
+    st.iconColor = color
+    st.hold = db.lootHold or 0.5
+    -- The dice animation (above).
+    st.lootFx = db.lootFx or nil
+    st.lootWarn = warn and not r.rolled
+    st.rolledAt = r.rolledAt
+    st.lootSeed = r.seed
+    st.lootQualityColor = r.quality and r.quality >= 3 and QualityColor(r.quality) or nil
+    return st
 end
 
 local lootRing = CreateLiveRing({
@@ -357,13 +358,12 @@ local lootRing = CreateLiveRing({
         -- An epic up for grabs: 60 s draining fast, rolled Need halfway, into the warning.
         local cycle = t % 14
         local left = math.max(0, 60 - cycle * 4.6)
-        local r = {
-            name = "Ironfoe",
-            quality = 4,
-            total = 60,
-            rolled = cycle > 6 and "Need" or nil,
-            seed = math.floor(t / 14) + 3,
-        }
+        local r = Fresh("loot:sample") -- (refilled each frame: see ns.Fresh)
+        r.name = "Ironfoe"
+        r.quality = 4
+        r.total = 60
+        r.rolled = cycle > 6 and "Need" or nil
+        r.seed = math.floor(t / 14) + 3
         -- When it was rolled, on the real clock, rounded so it holds still from frame to frame.
         if r.rolled then r.rolledAt = math.floor((GetTime() - (cycle - 6)) * 20 + 0.5) / 20 end
         return State(r, left, cycle < 3 and 1 or 0)

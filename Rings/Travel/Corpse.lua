@@ -1,5 +1,6 @@
 -- Circlet: Corpse ring: how far your body is while you're a ghost, and which way.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, FormatTime = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.FormatTime
 local SafeCall = ns.SafeCall
@@ -64,7 +65,11 @@ end
 
 local function Lighten(c, w) return c.r + (1 - c.r) * w, c.g + (1 - c.g) * w, c.b + (1 - c.b) * w end
 
-local function Mix(a, b, t) return { r = a.r + (b.r - a.r) * t, g = a.g + (b.g - a.g) * t, b = a.b + (b.b - a.b) * t } end
+-- a and b mixed (t of the way to b), into out.
+local function Mix(out, a, b, t)
+    out.r, out.g, out.b = a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t
+    return out
+end
 
 -- How hard the heart is beating at `age`: a quick bump at each beat, 0 between.
 local function Pulse(age)
@@ -265,7 +270,7 @@ local function DrawReviveFx(st, frame, geom)
     local gather = EaseIn(u)
     local pulse = Pulse(age)
     local lifeT = Clamp01((age - GATHER_END * 0.85) / 0.5)
-    local hc = Mix(ghost, life, lifeT)
+    local hc = Mix(Fresh("corpse:heart"), ghost, life, lifeT)
     local hs = ri * 2 * (0.2 + 0.8 * gather) * (1 + 0.35 * pulse)
     fx.heart:ClearAllPoints()
     fx.heart:SetPoint("CENTER", frame, "CENTER", 0, 0)
@@ -353,17 +358,12 @@ end
 local function ReviveState(at)
     local c = db.corpseColors
     local age = math.max(0, GetTime() - at)
-    local color = Mix(c.fill, c.ready, Clamp01((age - GATHER_END * 0.85) / 0.5))
-    return {
-        title = "Your corpse",
-        value = "",
-        label = age < GATHER_END and "Returning..." or "Alive again!",
-        labelColor = color,
-        color = color,
-        frac = 1,
-        reviveAt = at,
-        hold = 0.3,
-    }
+    local color = Mix(Fresh("corpse:revive:color"), c.fill, c.ready, Clamp01((age - GATHER_END * 0.85) / 0.5))
+    local st = Fresh("corpse") -- (refilled each frame: see ns.Fresh)
+    st.title, st.value = "Your corpse", ""
+    st.label = age < GATHER_END and "Returning..." or "Alive again!"
+    st.labelColor, st.color, st.frac, st.reviveAt, st.hold = color, color, 1, at, 0.3
+    return st
 end
 
 -- Clicking Resurrect at your corpse, or accepting someone's resurrect as a ghost, brings
@@ -393,9 +393,8 @@ local function CorpseVector()
         cx, cy = SafeCall(GetCorpseMapPosition)
     end
     local w, h = SafeCall(C_Map.GetMapWorldSize, mapID)
-    for _, v in ipairs({ px or false, py or false, cx or false, cy or false, w or false, h or false }) do
-        if not v or IsSecret(v) then return nil end
-    end
+    if not (px and py and cx and cy and w and h) then return nil end
+    if IsSecret(px) or IsSecret(py) or IsSecret(cx) or IsSecret(cy) or IsSecret(w) or IsSecret(h) then return nil end
     if (cx == 0 and cy == 0) or w <= 0 then return nil end
     local east, north = (cx - px) * w, (py - cy) * h -- map y grows southward
     return math.sqrt(east * east + north * north), atan2(-east, north)
@@ -403,7 +402,8 @@ end
 
 local function State(dist, bearing, facing, delay)
     local c = db.corpseColors
-    local st = { title = "Your corpse", color = c.fill, markerColor = c.marker }
+    local st = Fresh("corpse") -- (refilled each frame: see ns.Fresh)
+    st.title, st.color, st.markerColor = "Your corpse", c.fill, c.marker
     if not dist then
         st.value, st.frac, st.label = "?", 0, "Not on this map"
         return st

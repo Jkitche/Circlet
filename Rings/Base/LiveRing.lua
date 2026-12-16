@@ -15,6 +15,7 @@ local FLASH_TIME, FLASH_BLINKS = 1.4, 3
 local POP_TIME, BURST_TIME, BURST_SPARKS = 0.35, 0.7, 8
 local OPAQUE_TIME = 0.15 -- a dimmed background icon reaches full opacity this fast
 local MAX_NOTCHES = 60 -- a state's notches beyond this fall back to the usual 24
+local LABEL_GREY, MARKER_WHITE = { r = 0.8, g = 0.8, b = 0.8 }, { r = 1, g = 1, b = 1 } -- (shared: not made each frame)
 local LINES = 2 * 72 -- enough segments for MAX_NOTCHES notches (2 per notch past 36)
 
 -- cfg.key: settings prefix (<key>Size, <key>X, ...).
@@ -374,13 +375,13 @@ local function CreateLiveRing(cfg)
         frame.value:SetText(st.value or "")
         frame.value:SetTextColor(1, 1, 1)
         frame.label:SetText(st.label or "")
-        local lc = st.labelColor or { r = 0.8, g = 0.8, b = 0.8 }
+        local lc = st.labelColor or LABEL_GREY
         frame.label:SetTextColor(lc.r, lc.g, lc.b)
         if st.marker then
             local x, y = math.sin(st.marker) * geom.R, math.cos(st.marker) * geom.R
             frame.marker:ClearAllPoints()
             frame.marker:SetPoint("CENTER", frame, "CENTER", x, y)
-            local mc = st.markerColor or { r = 1, g = 1, b = 1 }
+            local mc = st.markerColor or MARKER_WHITE
             frame.marker:SetVertexColor(mc.r, mc.g, mc.b)
             -- The arrow points up at rotation 0; SetRotation turns counter-clockwise.
             if frame.markerIsArrow and frame.marker.SetRotation then frame.marker:SetRotation(-st.marker) end

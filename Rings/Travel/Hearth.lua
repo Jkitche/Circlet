@@ -1,5 +1,6 @@
 -- Circlet: Hearthstone ring: casting your Hearthstone home, with a swirling portal.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean
 
@@ -84,18 +85,18 @@ end
 
 -- phase: "cast" (frac 0..1, left seconds), "done" or "lost" (age: seconds since it ended).
 -- doneAt: GetTime() it went off (for the icon's burst; held still from frame to frame).
+local INTERRUPTED = { r = 1, g = 0.35, b = 0.3 }
 local function State(phase, frac, left, age, icon, home, doneAt, name)
     local c = db.hearthColors
-    local st = {
-        hearth = true,
-        phase = phase,
-        frac = frac,
-        age = age,
-        icon = icon,
-        hold = 0.6,
-        title = name or "Hearthstone",
-        color = c.fill,
-    }
+    local st = Fresh("hearth") -- (refilled each frame: see ns.Fresh)
+    st.hearth = true
+    st.phase = phase
+    st.frac = frac
+    st.age = age
+    st.icon = icon
+    st.hold = 0.6
+    st.title = name or "Hearthstone"
+    st.color = c.fill
     if phase == "cast" then
         st.value = string.format("%.1fs", left)
         st.label = home or "Going home"
@@ -105,7 +106,7 @@ local function State(phase, frac, left, age, icon, home, doneAt, name)
         st.doneAt = doneAt
     else
         st.value, st.label = "", "Interrupted"
-        st.labelColor = { r = 1, g = 0.35, b = 0.3 }
+        st.labelColor = INTERRUPTED
     end
     return st
 end

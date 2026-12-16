@@ -17,6 +17,10 @@
 - **Profiler** (new page in the options, also `/circ profiler`): Circlet's memory and time now,
   and a window that measures, while it's open, how much time and memory each ring and each
   event listener takes, busiest first, with a "Free memory" button to see how much was garbage.
+- **Less memory.** Rings make the lines they're drawn with the first time they need them rather
+  than all at login (about 90% fewer at login), and every ring reuses the same tables from frame
+  to frame instead of building new ones, so far less garbage piles up while rings are showing.
+  The timed quest ring reads the quest log once a second (and when it changes), not every frame.
 - **Rage fire** (Health & power ring effect, on by default): a vortex of flame whirls round your
   ring as you build rage, spinning faster with more of it; more, bigger and hotter flames at a
   quarter, half and three quarters, with sparks flung off near full. Calm at no rage. Works with rage hidden in combat (the steps still switch). Warriors and bear-form druids;

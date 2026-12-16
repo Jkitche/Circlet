@@ -1,5 +1,6 @@
 -- Circlet: Weapon imbue ring (shamans): time left on your main-hand imbue, animated by kind.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.CleanNumber
 
@@ -166,18 +167,18 @@ local function State(kind, left, total)
     local k = KINDS[kind]
     local warn = left <= WARN
     local color = warn and c.warn or (kind and c[kind]) or c.rock
-    return {
-        title = k and k.name or "Imbue",
-        icon = ns.SpellIcon(k and k.spellID or 8017),
-        frac = math.max(0, math.min(1, left / total)),
-        value = Clock(left),
-        label = "",
-        color = color,
-        labelColor = warn and c.warn or nil,
-        hold = 1,
-        imbue = kind,
-        imbueWarn = warn,
-    }
+    local st = Fresh("imbue") -- (refilled each frame: see ns.Fresh)
+    st.title = k and k.name or "Imbue"
+    st.icon = ns.SpellIcon(k and k.spellID or 8017)
+    st.frac = math.max(0, math.min(1, left / total))
+    st.value = Clock(left)
+    st.label = ""
+    st.color = color
+    st.labelColor = warn and c.warn or nil
+    st.hold = 1
+    st.imbue = kind
+    st.imbueWarn = warn
+    return st
 end
 
 local imbueRing

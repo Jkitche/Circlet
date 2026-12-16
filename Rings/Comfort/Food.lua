@@ -1,5 +1,6 @@
 -- Circlet: Food & Drink ring: eating and drinking, with an animation for each.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.CleanNumber
 
@@ -106,7 +107,8 @@ end
 -- eatFrac / drinkFrac (both at once): each buff's own progress, for the split ring.
 local function State(kinds, frac, left, icon, doneAt, eatFrac, drinkFrac)
     local c = db.foodColors
-    local st = { kinds = kinds, icon = icon, hold = 1.5, frac = frac }
+    local st = Fresh("food") -- (refilled each frame: see ns.Fresh)
+    st.kinds, st.icon, st.hold, st.frac = kinds, icon, 1.5, frac
     if kinds == "both" and frac < 0.999 then
         -- Split: no fill of the ring's own; the halves are drawn with the effects (DrawSplit).
         st.split, st.eatFrac, st.drinkFrac, st.frac = true, eatFrac or frac, drinkFrac or frac, nil
@@ -142,7 +144,7 @@ local foodRing = CreateLiveRing({
         local kinds = (eat and drink) and "both" or (eat and "eat" or "drink")
         -- How far through each buff. The game removes a buff the moment it runs out, so its
         -- last moments count as done. frac: the one with longer to go (done when both are).
-        local frac, left, each = 1, 0, {}
+        local frac, left, each = 1, 0, Fresh("food:each")
         for kind, aura in pairs(buffs) do
             local p, l = Progress(kind, aura, now)
             if p >= 0.97 then p = 1 end

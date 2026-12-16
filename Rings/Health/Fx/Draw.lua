@@ -41,6 +41,8 @@ local DrawLeader = FX.DrawLeader
 local DrawPvP = FX.DrawPvP
 local DrawPending = FX.DrawPending
 
+local NONE = {}
+
 ---------------------------------------------------------------------------
 -- Each frame
 ---------------------------------------------------------------------------
@@ -52,7 +54,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
     for _, f in pairs(fx.frames) do
         f.used = false
     end
-    for _, fs in pairs(fx.texts or {}) do
+    for _, fs in pairs(fx.texts or NONE) do
         fs.used = false
     end
     fx.root:Show()
@@ -98,7 +100,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
     fx.questTextUsed = false
     if On(key, "Quest") then DrawQuest(key, fx, st, frame, geom, d, now) end
     if fx.questText and not fx.questTextUsed then fx.questText:Hide() end
-    for _, fs in pairs(fx.texts or {}) do
+    for _, fs in pairs(fx.texts or NONE) do
         if not fs.used then fs:Hide() end
     end
     if On(key, "Flare") then DrawFlare(key, fx, st, frame, geom, d, now) end

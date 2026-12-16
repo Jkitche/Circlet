@@ -1,5 +1,6 @@
 -- Circlet: Ammo ring: arrows, bullets, thrown weapons and a warlock's soul shards.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local CreateProgressRing, IsSecret, SafeCall, db = ns.CreateProgressRing, ns.IsSecret, ns.SafeCall, ns.db
 
@@ -246,7 +247,9 @@ ammoRing = CreateProgressRing({
                 e.kind == "shards" and "Interface\\Icons\\INV_Misc_Gem_Amethyst_02"
                 or "Interface\\Icons\\INV_Ammo_Arrow_02"
             )
-        return { texture = texture, color = AmmoFill(e), celebrate = e.change == "out" }
+        local icon = Fresh("ammo:icon") -- (refilled each frame: see ns.Fresh)
+        icon.texture, icon.color, icon.celebrate = texture, AmmoFill(e), e.change == "out"
+        return icon
     end,
     style = function(e, finished)
         local fill = AmmoFill(e)
@@ -261,7 +264,9 @@ ammoRing = CreateProgressRing({
         else
             label = shards and "Low on shards" or "Low ammo"
         end
-        return { fill = fill, rank = fill, label = label, labelColor = fill, flash = Flashing(e) }
+        local s = Fresh("ammo:style") -- (refilled each frame: see ns.Fresh)
+        s.fill, s.rank, s.label, s.labelColor, s.flash = fill, fill, label, fill, Flashing(e)
+        return s
     end,
 })
 

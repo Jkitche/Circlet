@@ -1,5 +1,6 @@
 -- Circlet: Fishing ring: the bobber's time, bobbing while you wait.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, SafeCall, SpellName =
     ns.db, ns.IsSecret, ns.CreateLiveRing, ns.SafeCall, ns.SpellName
@@ -38,7 +39,8 @@ local f -- the line: { start, finish, seed, tugs, endedAt, how, loot, lootUntil,
 
 local function State(left, total, loot, how, doneAt, waiting, finish)
     local c = db.fishColors
-    local st = { title = "Fishing", icon = db.fishIcon and ICON or nil, color = c.fill }
+    local st = Fresh("fish") -- (refilled each frame: see ns.Fresh)
+    st.title, st.icon, st.color = "Fishing", db.fishIcon and ICON or nil, c.fill
     if how then
         st.hold = db.fishHold or 4
         if loot and loot.name then

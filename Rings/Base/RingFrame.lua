@@ -74,11 +74,11 @@ end
 local function TextSizesKey(key)
     local roles = TEXT_ROLES[GroupOf(key)]
     if not roles then return "" end
-    local t = {}
-    for i, r in ipairs(roles) do
-        t[i] = tostring(db[key .. r.id .. "Size"] or "")
+    local out = "" -- (no table: this runs every frame)
+    for _, r in ipairs(roles) do
+        out = out .. tostring(db[key .. r.id .. "Size"] or "") .. ","
     end
-    return table.concat(t, ",")
+    return out
 end
 
 -- Recomputes the ring's geometry and redraws its track and border, but only when a

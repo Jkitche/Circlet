@@ -51,12 +51,13 @@ local function RegisterRing(def)
     return def
 end
 
+local NO_ALIASES = {}
 -- A ring's definition by key, or by any of its slash names ("taxi" -> flight).
 local function FindRing(name)
     if not name then return nil end
     if BY_KEY[name] then return BY_KEY[name] end
     for _, def in ipairs(RINGS) do
-        for _, alias in ipairs(def.slash or {}) do
+        for _, alias in ipairs(def.slash or NO_ALIASES) do
             if alias == name then return def end
         end
     end

@@ -1,6 +1,7 @@
 -- Circlet: Crafting effects: an animation of its own for each crafting profession, on the
 -- crafting ring.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, SafeCall, Clean = ns.db, ns.SafeCall, ns.Clean
 
@@ -224,21 +225,21 @@ local function Context(st, geom, now)
     local frac = Clamp(st.frac or 0)
     local x, y = ns.RingPoint(geom, frac)
     local d = math.sqrt(x * x + y * y)
-    return {
-        now = now,
-        t = now - (st.fxStart or now),
-        frac = frac,
-        x = x,
-        y = y,
-        ox = d > 0 and x / d or 0,
-        oy = d > 0 and y / d or 1,
-        R = geom.R,
-        T = math.max(3, geom.T),
-        ri = math.max(4, geom.R - geom.T / 2),
-        geom = geom,
-        k = 1,
-        ended = st.fxEndAt ~= nil,
-    }
+    local c = Fresh("craftFx") -- (refilled each frame: see ns.Fresh)
+    c.now = now
+    c.t = now - (st.fxStart or now)
+    c.frac = frac
+    c.x = x
+    c.y = y
+    c.ox = d > 0 and x / d or 0
+    c.oy = d > 0 and y / d or 1
+    c.R = geom.R
+    c.T = math.max(3, geom.T)
+    c.ri = math.max(4, geom.R - geom.T / 2)
+    c.geom = geom
+    c.k = 1
+    c.ended = st.fxEndAt ~= nil
+    return c
 end
 
 -- For the files loaded after this one.

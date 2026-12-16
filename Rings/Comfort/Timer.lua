@@ -1,5 +1,6 @@
 -- Circlet: Timer ring: a countdown you start yourself, with /circ timer 5m Tea.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, Print, CreateLiveRing, FormatTime = ns.db, ns.Print, ns.CreateLiveRing, ns.FormatTime
 
@@ -126,7 +127,8 @@ end
 
 local function State(left, total, label, done, doneAt)
     local c = db.timerColors
-    local st = { title = label or "Timer", icon = db.timerIcon and ICON or nil, frac = 0 }
+    local st = Fresh("timer") -- (refilled each frame: see ns.Fresh)
+    st.title, st.icon, st.frac = label or "Timer", db.timerIcon and ICON or nil, 0
     if done then
         st.value, st.label, st.labelColor, st.color = "0:00", "Time's up!", c.done, c.done
         st.frac, st.doneAt, st.hold = 1, doneAt, db.timerHold or 8
@@ -138,8 +140,9 @@ local function State(left, total, label, done, doneAt)
     if warn then
         -- Pulse twice a second, brightening toward white.
         local p = 0.5 + 0.5 * math.sin(GetTime() * 2 * math.pi * 2)
-        col =
-            { r = col.r + (1 - col.r) * p * 0.5, g = col.g + (1 - col.g) * p * 0.5, b = col.b + (1 - col.b) * p * 0.5 }
+        local pc = Fresh("timer:pulse")
+        pc.r, pc.g, pc.b = col.r + (1 - col.r) * p * 0.5, col.g + (1 - col.g) * p * 0.5, col.b + (1 - col.b) * p * 0.5
+        col = pc
     end
     st.value = left < 60 and tostring(math.ceil(left)) or Short(left)
     st.label = warn and "almost done" or "remaining"

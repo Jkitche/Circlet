@@ -127,6 +127,9 @@ end
 -- washing it out. The gate goes in the texture's alpha (it may be hidden) and nothing else
 -- touches that; the pulse goes in the frame's alpha. (Putting the pulse in the texture's
 -- vertex color instead showed the glow whatever the gate said.)
+-- The threshold glows' colors (shared: not made each frame).
+local EXECUTE_COLOR, LOW_COLOR, FULL_MANA_COLOR = { 1, 0.35, 0.08 }, { 1, 0.08, 0.05 }, { 0.55, 0.75, 1 }
+
 local function DrawThreshold(fx, name, frame, r, gate, color, alpha)
     local f = fx.frames[name]
     if not f then
@@ -150,7 +153,7 @@ end
 local function DrawExecute(key, fx, st, frame, geom, d, now)
     local gate = HealthUnder(st, 0.20) -- may be hidden: not tested here, only passed on
     local pulse = 0.5 + 0.5 * math.abs(math.sin(now * 5))
-    DrawThreshold(fx, "execute", frame, geom.R + geom.T * 0.3, gate, { 1, 0.35, 0.08 }, 0.3 + 0.5 * pulse)
+    DrawThreshold(fx, "execute", frame, geom.R + geom.T * 0.3, gate, EXECUTE_COLOR, 0.3 + 0.5 * pulse)
 end
 
 local function DrawLowHealth(key, fx, st, frame, geom, d, now)
@@ -162,7 +165,7 @@ local function DrawLowHealth(key, fx, st, frame, geom, d, now)
         0.6 * math.exp(-((ph - 0.22) / 0.07) ^ 2),
         math.exp(-((ph - 1.0) / 0.07) ^ 2)
     )
-    DrawThreshold(fx, "low", frame, geom.R + geom.T * 0.3, gate, { 1, 0.08, 0.05 }, 0.25 + 0.6 * beat)
+    DrawThreshold(fx, "low", frame, geom.R + geom.T * 0.3, gate, LOW_COLOR, 0.25 + 0.6 * beat)
 end
 
 local function DrawDeath(key, fx, st, frame, geom, d, now)
@@ -678,7 +681,7 @@ local function DrawFullMana(key, fx, st, frame, g2, now)
         local ok, v = pcall(UnitPowerPercent, st.unit, 0, false, Curve(0.995, 0, 1))
         if ok then gate = v end
     end
-    DrawThreshold(fx, "fullMana", frame, g2.R, gate, { 0.55, 0.75, 1 }, 0.35 + 0.25 * math.sin(now * 1.5))
+    DrawThreshold(fx, "fullMana", frame, g2.R, gate, FULL_MANA_COLOR, 0.35 + 0.25 * math.sin(now * 1.5))
 end
 
 -- For the files loaded after this one.

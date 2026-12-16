@@ -22,21 +22,54 @@ local XP_SEGMENTS = 72
 -- The empty part of a ring.
 local TRACK = { r = 0.07, g = 0.07, b = 0.09 }
 
--- One layer of a ring: XP_SEGMENTS line segments on parent, all one color.
--- count: how many segments (default XP_SEGMENTS); rings that draw a custom number of
--- notches (the crafting ring, one per item) need more.
-local function NewRingLayer(drawLayer, subLevel, c, a, parent, count)
-    local lines = {}
-    for i = 1, count or XP_SEGMENTS do
-        local line = parent:CreateLine(nil, drawLayer, nil, subLevel)
-        if line.SetSnapToPixelGrid then
-            line:SetSnapToPixelGrid(false)
-            line:SetTexelSnappingBias(0)
-        end
-        line:SetColorTexture(c.r, c.g, c.b, a)
-        lines[i] = line
+-- One layer of a ring: up to XP_SEGMENTS line segments on parent, all one color.
+-- count: how many segments it can have (default XP_SEGMENTS); rings that draw a custom
+-- number of notches (the crafting ring, one per item) need more.
+--
+-- Only the first segment is made up front; DrawArc makes the rest the first time they're
+-- drawn (most effect layers never play, and most rings never use their extra segments, so
+-- this saves tens of thousands of lines). The first segment remembers the color and blend
+-- the layer was last given, and later segments start with them, so code that recolors
+-- every segment before it's all been made still gets its way.
+local function MakeLine(lines)
+    local s = lines.spec
+    local line = s.parent:CreateLine(nil, s.layer, nil, s.sub)
+    if line.SetSnapToPixelGrid then
+        line:SetSnapToPixelGrid(false)
+        line:SetTexelSnappingBias(0)
     end
+    line:SetColorTexture(s.r, s.g, s.b, s.a)
+    if s.blend and line.SetBlendMode then line:SetBlendMode(s.blend) end
+    return line
+end
+
+local function NewRingLayer(drawLayer, subLevel, c, a, parent, count)
+    local spec = { parent = parent, layer = drawLayer, sub = subLevel, r = c.r, g = c.g, b = c.b, a = a }
+    local lines = { spec = spec, cap = count or XP_SEGMENTS }
+    local first = MakeLine(lines)
+    local setColor, setBlend = first.SetColorTexture, first.SetBlendMode
+    first.SetColorTexture = function(self, r, g, b, alpha)
+        spec.r, spec.g, spec.b, spec.a = r, g, b, alpha
+        return setColor(self, r, g, b, alpha)
+    end
+    if setBlend then
+        first.SetBlendMode = function(self, mode, ...)
+            spec.blend = mode
+            return setBlend(self, mode, ...)
+        end
+    end
+    lines[1] = first
     return lines
+end
+
+-- Makes sure a layer has its first n segments (no more than it can have); returns how many it has.
+local function EnsureLines(lines, n)
+    if not lines.spec then return #lines end -- (a plain list of lines)
+    n = math.min(n, lines.cap)
+    for i = #lines + 1, n do
+        lines[i] = MakeLine(lines)
+    end
+    return #lines
 end
 
 -- frac 0 = the start of the ring (12 o'clock for a full ring), increasing clockwise.
@@ -68,7 +101,8 @@ local function DrawArc(lines, from, to, frame, geom, noOverlap, shade)
     local sweep = geom.sweep or 1
     local full = from <= 0 and to >= 1 and not notched and sweep >= 1
     local per = notched and math.max(1, math.ceil(N / notches)) or 1 -- segments per notch
-    local total = notched and math.min(#lines, notches * per) or N
+    local total = notched and math.min(lines.cap or #lines, notches * per) or N
+    total = math.min(total, EnsureLines(lines, total))
     -- Gap between notches, as a fraction of the circle (never more than a third of a notch).
     -- geom.gapPx overrides the width (the border uses a narrower gap than its band).
     local gap = 0
@@ -183,16 +217,7 @@ local function DrawTrack(frame, bg, geom, width)
     local b = width or BorderWidth(frame.sqKey)
     if b > 0 then
         if not border then
-            border = {}
-            for i = 1, #bg do
-                local line = frame:CreateLine(nil, "BACKGROUND", nil, -8)
-                if line.SetSnapToPixelGrid then
-                    line:SetSnapToPixelGrid(false)
-                    line:SetTexelSnappingBias(0)
-                end
-                line:SetColorTexture(BORDER_COLOR.r, BORDER_COLOR.g, BORDER_COLOR.b, BORDER_COLOR.a)
-                border[i] = line
-            end
+            border = NewRingLayer("BACKGROUND", -8, BORDER_COLOR, BORDER_COLOR.a, frame, bg.cap or #bg)
             frame.sqBorder = border
         end
         local outer = {
@@ -233,6 +258,7 @@ ns.RING_STYLE_NAMES = RING_STYLE_NAMES
 ns.RING_STYLE_ORDER = RING_STYLE_ORDER
 ns.RingThickness = RingThickness
 ns.NewRingLayer = NewRingLayer
+ns.EnsureLines = EnsureLines
 ns.DrawArc = DrawArc
 ns.RingPoint = RingPoint
 ns.DrawTrack = DrawTrack

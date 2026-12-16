@@ -1,5 +1,6 @@
 -- Circlet: Crafting ring: progress through a batch of crafts ("Create All", x10...).
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing = ns.db, ns.IsSecret, ns.CreateLiveRing
 local SafeCall = ns.SafeCall
@@ -93,13 +94,10 @@ local function State(name, done, total, castFrac, finished, stopped, icon, lost,
             value = "..."
         end
     end
-    local st = {
-        title = name or "Crafting",
-        value = value,
-        color = c.fill,
-        icon = db.craftIcon and icon or nil,
-        notches = total,
-    } -- segmented style: one notch per item
+    local st = Fresh("craft") -- (refilled each frame: see ns.Fresh)
+    st.title, st.value, st.color = name or "Crafting", value, c.fill
+    st.icon = db.craftIcon and icon or nil
+    st.notches = total -- segmented style: one notch per item
     if finished then
         st.frac, st.color = 1, c.done
         st.doneAt = lostAt -- when the batch finished (the icon bursts)
@@ -131,6 +129,10 @@ local function WithFx(st, prof, start, madeAt, endAt, done)
 end
 
 local previewKind -- the profession the options' preview shows (nil: each in turn)
+
+-- A preview's moment `sec` into its cycle (at tt now), on the real clock, rounded so it
+-- holds still from frame to frame.
+local function SampleAt(now, tt, sec) return math.floor((now - (tt - sec)) * 20 + 0.5) / 20 end
 
 local craftRing = CreateLiveRing({
     key = "craft",
@@ -176,12 +178,11 @@ local craftRing = CreateLiveRing({
         end
         local name, icon, now = pick.recipe, pick.icon, GetTime()
         -- Times on the real clock, rounded so they hold still from frame to frame.
-        local function At(sec) return math.floor((now - (tt - sec)) * 20 + 0.5) / 20 end
-        local start = At(0)
-        local madeAt = p >= 1 and At(math.min(math.floor(p), total) * castTime) or nil
+        local start = SampleAt(now, tt, 0)
+        local madeAt = p >= 1 and SampleAt(now, tt, math.min(math.floor(p), total) * castTime) or nil
         local stopAt = 2.6
         if cycle % 3 == 2 and p >= stopAt then
-            local at = At(stopAt * castTime)
+            local at = SampleAt(now, tt, stopAt * castTime)
             return WithFx(
                 State(name, 2, total, 0, false, true, icon, stopAt % 1, at),
                 pick.kind,
@@ -192,7 +193,7 @@ local craftRing = CreateLiveRing({
             )
         end
         if p >= total then
-            local at = At(total * castTime)
+            local at = SampleAt(now, tt, total * castTime)
             return WithFx(State(name, total, total, 0, true, false, icon, nil, at), pick.kind, start, madeAt, at, true)
         end
         return WithFx(State(name, math.floor(p), total, p % 1, false, false, icon), pick.kind, start, madeAt)

@@ -1,5 +1,7 @@
 -- Circlet: Quest ring: objective progress, the "!" animation and the turn-in alert.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
+local LABEL_GREY = { r = 0.8, g = 0.8, b = 0.8 } -- (shared: not made each frame)
 
 local CreateProgressRing, IsSecret, RingHolder, db = ns.CreateProgressRing, ns.IsSecret, ns.RingHolder, ns.db
 
@@ -139,9 +141,15 @@ local questRing = CreateProgressRing({
     style = function(e, finished)
         local c, done = db.questColors.progress, db.questColors.complete
         local complete = e.to >= e.max
-        if e.turnIn then return { fill = done, rank = done, label = "Ready to turn in", labelColor = done } end
-        if complete and finished then return { fill = done, rank = done, label = "Complete!", labelColor = done } end
-        return { fill = complete and done or c, rank = c, label = e.title, labelColor = { r = 0.8, g = 0.8, b = 0.8 } }
+        local s = Fresh("quest:style") -- (refilled each frame: see ns.Fresh)
+        if e.turnIn then
+            s.fill, s.rank, s.label, s.labelColor = done, done, "Ready to turn in", done
+        elseif complete and finished then
+            s.fill, s.rank, s.label, s.labelColor = done, done, "Complete!", done
+        else
+            s.fill, s.rank, s.label, s.labelColor = complete and done or c, c, e.title, LABEL_GREY
+        end
+        return s
     end,
     onFinish = function(e, frame, geom)
         if db.questCompleteFx and e.to >= e.max then

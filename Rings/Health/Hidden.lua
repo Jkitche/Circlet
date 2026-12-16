@@ -69,15 +69,21 @@ local function CurvesWork() return C_CurveUtil and type(C_CurveUtil.CreateCurve)
 
 -- A fill gate (each segment's alpha from where it sits round the ring) for a hidden value,
 -- or nil if this client can't do it. pct(curve) runs the hidden percentage through a curve.
+local gates = setmetatable({}, { __mode = "k" }) -- by reader: made once, not every frame
 local function Gate(pct)
     if not CurvesWork() then return nil end
     local okC, cv = pcall(StepCurve, 0.5)
     if not okC or not pcall(pct, cv) then return nil end
-    return function(pos)
-        local ok, v = pcall(pct, StepCurve(pos))
-        if ok then return v end
-        return 0
+    local gate = gates[pct]
+    if not gate then
+        gate = function(pos)
+            local ok, v = pcall(pct, StepCurve(pos))
+            if ok then return v end
+            return 0
+        end
+        gates[pct] = gate
     end
+    return gate
 end
 
 -- For the effects (Rings/Health/Fx/): the percent scale and whether curves work here.

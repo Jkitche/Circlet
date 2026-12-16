@@ -1,5 +1,6 @@
 -- Circlet: Shot timer ring: time to your next Auto Shot (or wand shot, or throw).
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.CleanNumber
 
@@ -67,7 +68,8 @@ end
 local function State(elapsed, speed, auto, moving, icon)
     local c = db.shotColors
     local left = speed - elapsed
-    local st = { title = "Shot", icon = icon, hold = 0.4, label = "" }
+    local st = Fresh("shot") -- (refilled each frame: see ns.Fresh)
+    st.title, st.icon, st.hold, st.label = "Shot", icon, 0.4, ""
     if left <= 0.05 then
         st.frac, st.value, st.color = 1, "Ready", c.ready
         if auto and moving and db.shotAim then

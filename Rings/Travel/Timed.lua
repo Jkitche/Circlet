@@ -1,5 +1,6 @@
 -- Circlet: Timed quest ring: counts down escort and other timed quests.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, FormatTime = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.FormatTime
 local SafeCall = ns.SafeCall
@@ -56,18 +57,18 @@ local function Warn(left, total) return left <= (db.timedWarn or 60) or (total a
 local function State(title, left, total, more)
     local warn = Warn(left, total)
     local c = warn and db.timedColors.warn or db.timedColors.fill
-    return {
-        title = title,
-        value = FormatTime(left),
-        label = more > 0 and ("+" .. more .. " more timed") or (left > 0 and "remaining" or "Time's up"),
-        labelColor = warn and db.timedColors.warn or nil,
-        frac = total and total > 0 and math.max(0, math.min(1, left / total)) or 1,
-        color = c,
-        hold = left <= 0 and (db.timedHold or 3) or 0,
-        timed = true,
-        timedWarn = warn,
-        timesUp = left <= 0,
-    }
+    local st = Fresh("timed") -- (refilled each frame: see ns.Fresh)
+    st.title = title
+    st.value = FormatTime(left)
+    st.label = more > 0 and ("+" .. more .. " more timed") or (left > 0 and "remaining" or "Time's up")
+    st.labelColor = warn and db.timedColors.warn or nil
+    st.frac = total and total > 0 and math.max(0, math.min(1, left / total)) or 1
+    st.color = c
+    st.hold = left <= 0 and (db.timedHold or 3) or 0
+    st.timed = true
+    st.timedWarn = warn
+    st.timesUp = left <= 0
+    return st
 end
 
 ---------------------------------------------------------------------------
@@ -184,14 +185,26 @@ local function DrawSand(st, frame, geom)
     end
 end
 
+-- The quest log is read once a second (each read makes a table per quest), counting the
+-- time down in between; soonest to run out first.
+local scanned, scannedAt = {}, -math.huge
+local function Soonest(a, b) return a.left < b.left end
+ns.Listen({ "QUEST_LOG_UPDATE" }, function() scannedAt = -math.huge end) -- (a change: read it afresh)
+local function TimedQuests(now)
+    if now - scannedAt >= 1 or now < scannedAt then
+        scanned, scannedAt = ReadTimedQuests(), now
+        table.sort(scanned, Soonest)
+    end
+    return scanned, now - scannedAt
+end
+
 local timedRing = CreateLiveRing({
     key = "timed",
-    read = function()
-        local list = ReadTimedQuests()
+    read = function(now)
+        local list, age = TimedQuests(now or GetTime())
         if #list == 0 then return nil end
-        table.sort(list, function(a, b) return a.left < b.left end)
         local q = list[1]
-        return State(q.title, q.left, q.total, #list - 1)
+        return State(q.title, math.max(0, q.left - age), q.total, #list - 1)
     end,
     sample = function(t)
         -- 2:30 escort counting down fast, into the warning range.

@@ -1,5 +1,6 @@
 -- Circlet: Swing timer ring: time to your next melee swing.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, CreateLiveRing, SafeCall, Clean, CleanNumber = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.CleanNumber
 
@@ -96,11 +97,14 @@ end
 
 local function WeaponIcon() return SafeCall(GetInventoryItemTexture, "player", 16) or "Interface\\Icons\\INV_Sword_04" end
 
+local SAMPLE_HOWS = { "Hit", "Crit", "Glancing", "Dodged", "Hit", "Parried" } -- (previews)
+
 local function State(elapsed, speed, how, icon)
     local c = db.swingColors
     local left = speed - elapsed
     local missed = how and MISSED[how]
-    local st = { title = "Swing", icon = icon, hold = 0.4 }
+    local st = Fresh("swing") -- (refilled each frame: see ns.Fresh)
+    st.title, st.icon, st.hold = "Swing", icon, 0.4
     if left > 0.05 then
         st.frac = math.min(1, elapsed / speed)
         st.value = string.format("%.1f", left)
@@ -134,7 +138,7 @@ local swingRing = CreateLiveRing({
         return State(now - last, speed, db.swingResult and result or nil, WeaponIcon())
     end,
     sample = function(t)
-        local hows = { "Hit", "Crit", "Glancing", "Dodged", "Hit", "Parried" }
+        local hows = SAMPLE_HOWS
         local n = math.floor(t / SAMPLE_SPEED)
         local elapsed = t - n * SAMPLE_SPEED
         return State(

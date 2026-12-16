@@ -29,7 +29,7 @@ local function Rank(ranks, n)
     return i, ranks[i][2], math.max(0, math.min(1, frac))
 end
 
-local function Color(r, g, b) return { r = r, g = g, b = b } end
+local Color, Fresh = ns.RGB, ns.Fresh -- (shared colors; one state table per ring, refilled each frame)
 
 local function Comma(n)
     local s = tostring(math.floor(n))
@@ -52,12 +52,12 @@ local jumpAt, jumpRankAt = -math.huge, -math.huge
 
 local function JumpState(n, rankUp)
     local i, name, frac = Rank(JUMP_RANKS, n)
-    return {
-        title = "Jumps", value = Comma(n), label = rankUp and "Rank up!" or name,
-        frac = frac, color = Color(0.55, 0.85, 1.0), hold = 2,
-        labelColor = rankUp and Color(1, 0.85, 0.2) or nil, doneAt = rankUp and jumpRankAt or nil,
-        icon = "Interface\\Icons\\Ability_Rogue_Sprint",
-    }
+    local st = Fresh("jump")
+    st.title, st.value, st.label = "Jumps", Comma(n), rankUp and "Rank up!" or name
+    st.frac, st.color, st.hold = frac, Color(0.55, 0.85, 1.0), 2
+    st.labelColor, st.doneAt = rankUp and Color(1, 0.85, 0.2) or nil, rankUp and jumpRankAt or nil
+    st.icon = "Interface\\Icons\\Ability_Rogue_Sprint"
+    return st
 end
 
 local jumpRing = CreateLiveRing({
@@ -97,12 +97,12 @@ local MRGL = { "Mrgllglglgl!", "Mrrrggk!", "Mglrmglmglmgl!", "Rwlrwlrwlrwl!" }
 local mrglWord = MRGL[1]
 
 local function MurlocState(frac, mrgl)
-    return {
-        title = "???", value = "", label = mrgl and mrglWord or "", frac = frac,
-        color = mrgl and Color(0.35, 0.85, 0.55) or Color(0.25, 0.55, 0.65), hold = mrgl and 3 or 0.5,
-        labelColor = Color(0.45, 1, 0.6), doneAt = mrgl and mrglAt or nil,
-        icon = "Interface\\Icons\\INV_Misc_Head_Murloc_01",
-    }
+    local st = Fresh("murloc")
+    st.title, st.value, st.label, st.frac = "???", "", mrgl and mrglWord or "", frac
+    st.color, st.hold = mrgl and Color(0.35, 0.85, 0.55) or Color(0.25, 0.55, 0.65), mrgl and 3 or 0.5
+    st.labelColor, st.doneAt = Color(0.45, 1, 0.6), mrgl and mrglAt or nil
+    st.icon = "Interface\\Icons\\INV_Misc_Head_Murloc_01"
+    return st
 end
 
 local murlocRing = CreateLiveRing({
@@ -166,8 +166,10 @@ local function FallState(secs)
     local frac = math.min(1, secs / FALL_LETHAL)
     local color = frac < 0.35 and Color(0.4, 0.85, 0.4) or (frac < 0.7 and Color(1, 0.8, 0.2) or Color(1, 0.2, 0.15))
     local label = frac < 0.25 and "Falling..." or (frac < 0.5 and "This is fine" or (frac < 0.8 and "Uh oh" or "Brace!"))
-    return { title = "Falling", value = string.format("%.1fs", secs), label = label, frac = frac, color = color,
-             icon = "Interface\\Icons\\Spell_Magic_FeatherFall" }
+    local st = Fresh("fall")
+    st.title, st.value, st.label, st.frac, st.color = "Falling", string.format("%.1fs", secs), label, frac, color
+    st.icon = "Interface\\Icons\\Spell_Magic_FeatherFall"
+    return st
 end
 
 local fallRing = CreateLiveRing({
@@ -244,13 +246,13 @@ end
 local function RegretState(sinceHearth, quests)
     local frac = math.min(1, sinceHearth / HEARTH_COOLDOWN)
     local left = math.max(0, HEARTH_COOLDOWN - sinceHearth)
-    return {
-        title = "Regret", value = string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60)),
-        label = quests > 0 and "wah wah wahhh" or "Regret loading...",
-        labelColor = quests > 0 and Color(1, 0.45, 0.35) or nil,
-        frac = frac, color = Color(0.55, 0.45, 0.85), hold = 1,
-        icon = "Interface\\Icons\\INV_Misc_Rune_01",
-    }
+    local st = Fresh("regret")
+    st.title, st.value = "Regret", string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))
+    st.label = quests > 0 and "wah wah wahhh" or "Regret loading..."
+    st.labelColor = quests > 0 and Color(1, 0.45, 0.35) or nil
+    st.frac, st.color, st.hold = frac, Color(0.55, 0.45, 0.85), 1
+    st.icon = "Interface\\Icons\\INV_Misc_Rune_01"
+    return st
 end
 
 local regretRing = CreateLiveRing({
@@ -288,12 +290,13 @@ local dancing, danceLast, partnerAt = false, nil, -math.huge
 local function DanceState(secs, partner)
     local _, name, frac = Rank(DANCE_RANKS, secs)
     local m = math.floor(secs / 60)
-    return {
-        title = "Dancing", value = m > 0 and string.format("%dm %02ds", m, math.floor(secs % 60)) or string.format("%ds", math.floor(secs)),
-        label = partner and "Dance partner!" or name, labelColor = partner and Color(1, 0.6, 0.9) or nil,
-        frac = frac, color = Color(1, 0.4, 0.8), hold = 1.5, doneAt = partner and partnerAt or nil,
-        icon = "Interface\\Icons\\Spell_Holy_Rapture",
-    }
+    local st = Fresh("dance")
+    st.title = "Dancing"
+    st.value = m > 0 and string.format("%dm %02ds", m, math.floor(secs % 60)) or string.format("%ds", math.floor(secs))
+    st.label, st.labelColor = partner and "Dance partner!" or name, partner and Color(1, 0.6, 0.9) or nil
+    st.frac, st.color, st.hold, st.doneAt = frac, Color(1, 0.4, 0.8), 1.5, partner and partnerAt or nil
+    st.icon = "Interface\\Icons\\Spell_Holy_Rapture"
+    return st
 end
 
 local danceRing = CreateLiveRing({
@@ -345,11 +348,11 @@ end
 local function RepairState(total)
     -- Creeps toward full and never gets there: halfway at 100 gold.
     local frac = 1 - 1 / (1 + total / 1000000)
-    return {
-        title = "Repairs", value = Money(total), label = "Your wallet weeps",
-        frac = math.min(0.97, frac), color = Color(0.85, 0.7, 0.3), hold = 1,
-        icon = "Interface\\Icons\\Trade_BlackSmithing",
-    }
+    local st = Fresh("repair")
+    st.title, st.value, st.label = "Repairs", Money(total), "Your wallet weeps"
+    st.frac, st.color, st.hold = math.min(0.97, frac), Color(0.85, 0.7, 0.3), 1
+    st.icon = "Interface\\Icons\\Trade_BlackSmithing"
+    return st
 end
 
 local repairRing = CreateLiveRing({

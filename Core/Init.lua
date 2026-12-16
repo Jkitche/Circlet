@@ -48,6 +48,36 @@ end
 
 local function Copy(v) return type(v) == "table" and CopyTable(v) or v end
 
+-- The same table every time for one id, emptied: for state a ring builds every frame, so
+-- it isn't left as garbage a frame later. Call it only once that state is being returned
+-- (a live ring keeps drawing the last one it got while it fades out). Ids are a ring's key
+-- plus what the table is for ("hp:power"): two things drawn at once never share one.
+local fresh = {}
+local function Fresh(id)
+    local t = fresh[id]
+    if not t then
+        t = {}
+        fresh[id] = t
+        return t
+    end
+    for k in pairs(t) do
+        t[k] = nil
+    end
+    return t
+end
+
+-- One shared {r, g, b} per color (never changed by whoever gets it), for colors made on the fly.
+local colors = {}
+local function RGB(r, g, b)
+    local k = r .. ":" .. g .. ":" .. b
+    local c = colors[k]
+    if not c then
+        c = { r = r, g = g, b = b }
+        colors[k] = c
+    end
+    return c
+end
+
 -- 0:42, 12:05 or 1:02:05.
 local function FormatTime(seconds)
     seconds = math.max(0, math.floor(seconds + 0.5))
@@ -104,6 +134,8 @@ ns.Clean = Clean
 ns.CleanNumber = CleanNumber
 ns.SafeCall = SafeCall
 ns.Copy = Copy
+ns.Fresh = Fresh
+ns.RGB = RGB
 ns.FormatTime = FormatTime
 ns.SpellName = SpellName
 ns.SpellIcon = SpellIcon

@@ -1,5 +1,6 @@
 -- Circlet: Ready check ring: time left to answer a ready check, and who's ready.
 local ADDON_NAME, ns = ...
+local Fresh = ns.Fresh
 
 local db, IsSecret, CreateLiveRing, FormatTime = ns.db, ns.IsSecret, ns.CreateLiveRing, ns.FormatTime
 local SafeCall, Clean = ns.SafeCall, ns.Clean
@@ -80,31 +81,38 @@ local function State(c)
             label = table.concat(parts, ", ")
         end
         local color = all and col.ready or col.notready
-        return {
-            title = "Ready check",
-            value = ready .. "/" .. total,
-            label = label,
-            labelColor = color,
-            frac = 1,
-            color = color,
-            icon = all and ICONS.ready or ICONS.notready,
-            iconColor = color,
-            hold = db.readyHold or 3,
-        }
+        local st = Fresh("ready") -- (refilled each frame: see ns.Fresh)
+        st.title = "Ready check"
+        st.value = ready .. "/" .. total
+        st.label = label
+        st.labelColor = color
+        st.frac = 1
+        st.color = color
+        st.icon = all and ICONS.ready or ICONS.notready
+        st.iconColor = color
+        st.hold = db.readyHold or 3
+        return st
     end
     local color = notready > 0 and col.notready or col.waiting
     local label = c.youWaiting and "Are you ready?" or (ready .. "/" .. total .. " ready")
-    return {
-        title = c.initiator and ("Ready check: " .. c.initiator) or "Ready check",
-        value = c.left >= 60 and FormatTime(c.left) or tostring(math.ceil(c.left)),
-        label = label,
-        labelColor = c.youWaiting and col.ready or (notready > 0 and col.notready or nil),
-        frac = c.total > 0 and math.max(0, math.min(1, c.left / c.total)) or 0,
-        color = color,
-        icon = notready > 0 and ICONS.notready or ICONS.waiting,
-        iconColor = color,
-        hold = 0.2,
-    }
+    local st = Fresh("ready") -- (refilled each frame: see ns.Fresh)
+    st.title = c.initiator and ("Ready check: " .. c.initiator) or "Ready check"
+    st.value = c.left >= 60 and FormatTime(c.left) or tostring(math.ceil(c.left))
+    st.label = label
+    st.labelColor = c.youWaiting and col.ready or (notready > 0 and col.notready or nil)
+    st.frac = c.total > 0 and math.max(0, math.min(1, c.left / c.total)) or 0
+    st.color = color
+    st.icon = notready > 0 and ICONS.notready or ICONS.waiting
+    st.iconColor = color
+    st.hold = 0.2
+    return st
+end
+
+-- The check's counts for State (the same table each frame, refilled).
+local function Counts(ended, ready, notready, waiting)
+    local c = Fresh("ready:counts")
+    c.ended, c.ready, c.notready, c.waiting = ended or nil, ready, notready, waiting
+    return c
 end
 
 local readyRing = CreateLiveRing({
@@ -121,39 +129,28 @@ local readyRing = CreateLiveRing({
                 check = nil
                 return nil
             end
-            return State({ ended = true, ready = ready, notready = notready, waiting = waiting })
+            return State(Counts(true, ready, notready, waiting))
         end
         local left = Num(SafeCall(GetReadyCheckTimeLeft))
         if not left then left = math.max(0, check.started + check.total - now) end
         if left <= 0 and now > check.started + check.total + 3 then
             check.endedAt = now -- the game never said it finished
         end
-        return State({
-            ready = ready,
-            notready = notready,
-            waiting = waiting,
-            left = left,
-            total = check.total,
-            initiator = check.initiator,
-            youWaiting = check.you and check.status[check.you] == "waiting",
-        })
+        local c = Counts(false, ready, notready, waiting)
+        c.left, c.total, c.initiator = left, check.total, check.initiator
+        c.youWaiting = check.you and check.status[check.you] == "waiting"
+        return State(c)
     end,
     sample = function(t)
         -- Five of you: answers come in, one says not ready, then the result.
         local cycle = t % 16
-        if cycle >= 12 then return State({ ended = true, ready = 4, notready = 1, waiting = 0 }) end
+        if cycle >= 12 then return State(Counts(true, 4, 1, 0)) end
         local ready = math.min(5, 1 + math.floor(cycle / 2))
         local notready = cycle >= 9 and 1 or 0
         if notready > 0 then ready = 4 end
-        return State({
-            ready = ready,
-            notready = notready,
-            waiting = 5 - ready - notready,
-            left = 35 - cycle * 2.5,
-            total = 35,
-            initiator = "Thrall",
-            youWaiting = cycle < 2,
-        })
+        local c = Counts(false, ready, notready, 5 - ready - notready)
+        c.left, c.total, c.initiator, c.youWaiting = 35 - cycle * 2.5, 35, "Thrall", cycle < 2
+        return State(c)
     end,
 })
 

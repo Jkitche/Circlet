@@ -640,7 +640,8 @@ local function DrawGatherFx(st, frame, geom)
     local draw = st and st.gatherFx and DRAW[st.gatherFx]
     if not draw or not geom or geom.R <= 0 then return HideAll() end
     if not fx then Build(frame) end
-    used = { bits = 0, sparks = 0 }
+    used = used or {} -- (refilled, not made anew, each frame)
+    used.bits, used.sparks, used.cut, used.glint, used.tool = 0, 0, nil, nil, nil
     draw(st, frame, geom, GetTime(), math.max(0.4, geom.R / 50)) -- sizes and speeds follow the ring's size
     if not used.cut then
         for _, l in ipairs(fx.cut) do
