@@ -4,7 +4,7 @@ you, stunned: You / 3.0 / Stunned | fx glow,star
 you, polymorphed: You / 6.0 / Polymorphed | fx glow,swirl
 you, silenced: You / 2.0 / Silenced / shh | fx glow,shhBar,shhDisc
 you, feared and rooted: You / 5.0 +1 / Feared | fx glow,wisp
-you, rooted: You / 4.0 / Rooted | fx glow,leaf
+you, rooted: You / 4.0 / Rooted | fx glow,thorn,vineA,vineB
 you, disarmed: You / 5.0 / Disarmed | fx disarmBar,disarmDisc,disarmSword,glow
 you, pacified (other): You / 5.0 / Pacified | fx glow
 hidden: You / Controlled | fx glow | countdown true

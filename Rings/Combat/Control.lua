@@ -138,6 +138,21 @@ local function Fx(frame)
         t:Show()
         return t
     end
+    function fx.Line(name, layer, sub)
+        local l = fx.t[name]
+        if not l then
+            l = frame:CreateLine(nil, layer or "OVERLAY", nil, sub or 4)
+            if l.SetSnapToPixelGrid then
+                l:SetSnapToPixelGrid(false)
+                l:SetTexelSnappingBias(0)
+            end
+            l:SetColorTexture(1, 1, 1, 1)
+            fx.t[name] = l
+        end
+        l.used = true
+        l:Show()
+        return l
+    end
     frame.ccFx = fx
     return fx
 end
@@ -208,14 +223,55 @@ local function DrawKind(kind, frame, geom, now, hidden)
             w:SetAlpha(0.7 * (1 - u))
         end
     elseif kind == "root" then
-        -- Vines: leaves all round the band, swaying a little.
-        for i = 1, 14 do
-            local a = i * (2 * math.pi / 14) + math.sin(now * 1.5 + i) * 0.03
-            local leaf = fx.Tex("leaf" .. i, DISC, "OVERLAY", 4)
-            At(leaf, frame, math.cos(a) * R, math.sin(a) * R, T * 0.9, T * 1.8)
-            if leaf.SetRotation then leaf:SetRotation(a + (i % 2 == 0 and 0.5 or -0.5)) end
-            leaf:SetVertexColor(0.25 + 0.1 * (i % 3), 0.6, 0.2)
-            leaf:SetAlpha(0.9)
+        -- Vines: two strands braided round the band, weaving over and under each other, with
+        -- thorns. They creep up both sides from the bottom as the root takes hold, then sway.
+        if fx.rootFrom == nil then fx.rootFrom = now end
+        local grow = math.min(1, (now - fx.rootFrom) / 0.7)
+        local SEG, TWISTS = 96, 7
+        local amp, sway = T * 0.75, math.sin(now * 1.3) * 0.25
+        local thick = math.max(1.5, T * 0.35)
+        local function P(strand, u)
+            local a = -math.pi / 2 + u * 2 * math.pi
+            local w = math.sin(u * TWISTS * 2 * math.pi + sway + strand * math.pi)
+            local r = R + amp * w
+            return math.cos(a) * r, math.sin(a) * r, w
+        end
+        for strand = 0, 1 do
+            local name = strand == 0 and "vineA" or "vineB"
+            -- One woody brown strand, one dark green, so they read against the ring's own green.
+            local cr, cg, cb = 0.36, 0.25, 0.12
+            if strand == 1 then cr, cg, cb = 0.16, 0.40, 0.10 end
+            for i = 1, SEG do
+                local u0, u1 = (i - 1) / SEG, i / SEG
+                -- How far up from the bottom this piece is (0 at the bottom, 1 at the top).
+                local up = math.min(u0, 1 - u1) * 2
+                if up <= grow then
+                    local x0, y0, w0 = P(strand, u0)
+                    local x1, y1, w1 = P(strand, u1)
+                    -- In front where this strand swings outward, behind where it swings in.
+                    local l = fx.Line(name .. i, "OVERLAY", (w0 + w1) > 0 and 5 or 3)
+                    l:SetDrawLayer("OVERLAY", (w0 + w1) > 0 and 5 or 3)
+                    l:SetThickness(thick)
+                    l:SetStartPoint("CENTER", frame, x0, y0)
+                    l:SetEndPoint("CENTER", frame, x1, y1)
+                    l:SetVertexColor(cr, cg, cb, 1)
+                end
+            end
+        end
+        -- Thorns on each strand's outer crests, pointing outward.
+        for i = 1, TWISTS * 2 do
+            local strand = i % 2
+            local u = (math.ceil(i / 2) - 1 + (strand == 0 and 0.25 or 0.75)) / TWISTS
+            local up = math.min(u, 1 - u) * 2
+            if up <= grow then
+                local x, y = P(strand, u)
+                local a = -math.pi / 2 + u * 2 * math.pi + 0.6
+                local l = fx.Line("thorn" .. i, "OVERLAY", 6)
+                l:SetThickness(math.max(1, thick * 0.55))
+                l:SetStartPoint("CENTER", frame, x, y)
+                l:SetEndPoint("CENTER", frame, x + math.cos(a) * T * 0.8, y + math.sin(a) * T * 0.8)
+                l:SetVertexColor(0.62, 0.52, 0.30, 1)
+            end
         end
     elseif kind == "disarm" then
         -- A broken-sword badge at the top.
@@ -237,6 +293,7 @@ local function DrawKind(kind, frame, geom, now, hidden)
     glow:SetVertexColor(k.color.r, k.color.g, k.color.b)
     local pulse = (hidden or kind == "generic") and (0.35 + 0.25 * math.sin(now * 5)) or 0.3
     glow:SetAlpha(pulse)
+    if kind ~= "root" then fx.rootFrom = nil end
     for _, t in pairs(fx.t) do
         if not t.used then t:Hide() end
     end
@@ -362,7 +419,7 @@ ns.RegisterRing({
                 "Comes up while you or your target can't act: stunned, polymorphed or sapped, silenced, feared, rooted "
                     .. "or disarmed. It drains over the control's time, shows its spell and what it is, and puts an effect "
                     .. "round the ring for each kind: stars for a stun, a pink swirl for a polymorph, a muted badge for a "
-                    .. "silence, shadowy wisps for a fear, vines for a root, a broken sword for a disarm. In combat the game "
+                    .. "silence, shadowy wisps for a fear, braided, thorny vines for a root, a broken sword for a disarm. In combat the game "
                     .. "may hide which kind it is; then it shows \"Controlled\" with a red pulse and the game's own countdown.",
                 MergeTop(
                     TopRow("cc", "crowd control ring", function() ccRing.Preview(21) end,
