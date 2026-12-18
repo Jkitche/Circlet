@@ -163,6 +163,84 @@ local function At(t, frame, x, y, w, h)
     t:SetSize(w, h or w)
 end
 
+-- The game's own spell effects (its .m2 models, by file ID), shown in a model scene over the
+-- ring and framed to fit it, seen from above at a slant. Returns false where the client can't,
+-- so the drawn effect can stand in.
+local GAME_MODEL = {
+    root = 166042, -- spells/entanglingroots_state.m2, the roots Entangling Roots wraps round you
+}
+local PITCH, FOV = 0.95, 0.6
+local function GameModel(fx, frame, geom, kind, now)
+    local id = GAME_MODEL[kind]
+    if not id or fx.sceneFailed then return false end
+    local scene = fx.scene
+    if not scene then
+        local ok, sc = pcall(CreateFrame, "ModelScene", nil, frame)
+        if not ok or not sc or not sc.CreateActor then
+            fx.sceneFailed = true
+            return false
+        end
+        scene = sc
+        if scene.SetCameraFieldOfView then scene:SetCameraFieldOfView(FOV) end
+        if scene.SetLightVisible then
+            scene:SetLightVisible(true)
+            scene:SetLightType(0)
+            scene:SetLightDirection(0.3, 0.3, -1)
+            scene:SetLightAmbientColor(0.75, 0.75, 0.75)
+            scene:SetLightDiffuseColor(0.9, 0.9, 0.85)
+        end
+        local okA, actor = pcall(scene.CreateActor, scene)
+        if not okA or not actor then
+            scene:Hide()
+            fx.sceneFailed = true
+            return false
+        end
+        scene.actor = actor
+        fx.scene = scene
+    end
+    local actor = scene.actor
+    if scene.model ~= id then
+        if actor.SetUseCenterForOrigin then actor:SetUseCenterForOrigin(true, true, false) end
+        local ok, done = pcall(actor.SetModelByFileID, actor, id)
+        if not ok or done == false then
+            scene:Hide()
+            fx.sceneFailed = true
+            return false
+        end
+        actor:SetPosition(0, 0, 0)
+        scene.model, scene.fitted = id, nil
+    end
+    local R, T = geom.R or 40, geom.T or 8
+    local size = (R + T) * 2.5
+    scene:ClearAllPoints()
+    scene:SetPoint("CENTER", frame, "CENTER", 0, -T * 0.4)
+    scene:SetSize(size, size)
+    scene:SetFrameLevel(frame:GetFrameLevel() + 3)
+    -- Fit the camera to the model once it has loaded: far enough back that its bounding sphere
+    -- fills the scene, looking down at it at a slant.
+    if not scene.fitted and (not actor.IsLoaded or actor:IsLoaded()) then
+        local lo, hi = actor.GetActiveBoundingBox and actor:GetActiveBoundingBox()
+        if type(lo) == "table" and type(hi) == "table" and lo.x and hi.x then
+            local dx, dy, dz = hi.x - lo.x, hi.y - lo.y, hi.z - lo.z
+            local r = math.max(0.1, 0.5 * math.sqrt(dx * dx + dy * dy + dz * dz))
+            scene.fitted = { r = r, cz = (lo.z + hi.z) / 2 }
+        else
+            scene.fitted = { r = 1.2, cz = 0.4 }
+        end
+    end
+    local fit = scene.fitted or { r = 1.2, cz = 0.4 }
+    local dist = fit.r / math.tan(FOV / 2) * 1.05
+    local yaw = math.pi -- looking along +x from behind; a slow turn keeps it alive
+    local fx_, fy_, fz_ = math.cos(-PITCH) * math.cos(yaw), math.cos(-PITCH) * math.sin(yaw), math.sin(-PITCH)
+    scene:SetCameraPosition(-fx_ * dist, -fy_ * dist, fit.cz - fz_ * dist)
+    scene:SetCameraOrientationByYawPitchRoll(yaw, PITCH, 0)
+    if actor.SetYaw then actor:SetYaw(now * 0.15) end
+    scene.used = true
+    scene:Show()
+    return true
+end
+ns.CC_GAME_MODEL = GAME_MODEL -- tests
+
 local function DrawKind(kind, frame, geom, now, hidden)
     local fx = Fx(frame)
     for _, t in pairs(fx.t) do t.used = false end
@@ -222,6 +300,9 @@ local function DrawKind(kind, frame, geom, now, hidden)
             w:SetVertexColor(0.5, 0.25, 0.7)
             w:SetAlpha(0.7 * (1 - u))
         end
+    elseif kind == "root" and db.ccEffects ~= false and GameModel(fx, frame, geom, "root", now) then
+        -- The game's own Entangling Roots, wrapped round the ring.
+        fx.rootFrom = nil
     elseif kind == "root" then
         -- Vines: two strands braided round the band, weaving over and under each other, with
         -- thorns. They creep up both sides from the bottom as the root takes hold, then sway.
@@ -294,6 +375,10 @@ local function DrawKind(kind, frame, geom, now, hidden)
     local pulse = (hidden or kind == "generic") and (0.35 + 0.25 * math.sin(now * 5)) or 0.3
     glow:SetAlpha(pulse)
     if kind ~= "root" then fx.rootFrom = nil end
+    if fx.scene then
+        if not fx.scene.used then fx.scene:Hide() end
+        fx.scene.used = false
+    end
     for _, t in pairs(fx.t) do
         if not t.used then t:Hide() end
     end
@@ -351,6 +436,7 @@ local ccRing = CreateLiveRing({
             DrawKind(st.cc, frame, geom or {}, now, st.ccHidden)
         elseif frame.ccFx then
             for _, t in pairs(frame.ccFx.t) do t:Hide() end
+            if frame.ccFx.scene then frame.ccFx.scene:Hide() end
             if frame.ccFx.shh then
                 frame.ccFx.shh:SetText("")
                 frame.ccFx.shh:Hide()
@@ -363,6 +449,13 @@ ns.ccRing = ccRing
 
 -- /circ ccdebug: what the game says about you and your target right now.
 ns.RegisterCommand({ "ccdebug" }, function()
+    for _, f in ipairs({ ccRing and ccRing.frame }) do
+        local sc = f and f.ccFx and f.ccFx.scene
+        if sc and sc.fitted then
+            print(string.format("|cff66ccffCirclet|r roots model %s, size %.2f, %s", tostring(sc.model), sc.fitted.r,
+                sc:IsShown() and "showing" or "not showing"))
+        end
+    end
     local L = C_LossOfControl
     for _, unit in ipairs({ "player", "target" }) do
         local n = L and L.GetActiveLossOfControlDataCountByUnit and SafeCall(L.GetActiveLossOfControlDataCountByUnit, unit)

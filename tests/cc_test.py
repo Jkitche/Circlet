@@ -3,7 +3,20 @@ from lupa import LuaRuntime
 lua = LuaRuntime(unpack_returned_tuples=True)
 lua.execute(open('mock.lua').read())
 lua.execute('''
-local cf = CreateFrame; CreateFrame = function(k, n, p, t) local f = cf(k, n, p, t); f._parent = p; if n then _G[n] = f end return f end
+local cf = CreateFrame; CreateFrame = function(k, n, p, t) local f = cf(k, n, p, t); f._parent = p; if n then _G[n] = f end
+  if k == "ModelScene" and not NO_SCENE then
+    SCENE = f
+    f.CreateActor = function() local a = { _shown = true }
+      function a:SetModelByFileID(id) self.id = id return true end
+      function a:IsLoaded() return true end
+      function a:GetActiveBoundingBox() return { x = -1, y = -1, z = 0 }, { x = 1, y = 1, z = 1.5 } end
+      function a:SetUseCenterForOrigin() end function a:SetPosition() end function a:SetYaw() end
+      f._actor = a return a end
+    f.SetCameraPosition = function(me, x, y, z) me._cam = { x, y, z } end
+    f.SetCameraOrientationByYawPitchRoll = function() end
+  end
+  return f end
+function Scene() if not SCENE or SCENE._shown == false then return "no model" end return "model " .. tostring(SCENE._actor and SCENE._actor.id) end
 -- Loss of control: LOC[unit] = { { locType, displayText, iconTexture, timeRemaining, duration } ... }; HIDE hides the entries.
 LOC, HIDE = {}, false
 local function Secret(v) return { secret = true, v = v } end
@@ -38,9 +51,13 @@ LOC.player = { { "STUN", "Stunned", 132298, 3, 4 } }; Advance(0.5); P("you, stun
 LOC.player = { { "CONFUSE", "Polymorphed", 136071, 6, 8 } }; Advance(0.5); P("you, polymorphed: " .. C() .. " | fx " .. FxOn())
 LOC.player = { { "SILENCE", "Silenced", 136164, 2, 3 } }; Advance(0.5); P("you, silenced: " .. C() .. " | fx " .. FxOn())
 LOC.player = { { "FEAR", "Feared", 136183, 5, 8 }, { "ROOT", "Rooted", 1, 2, 3 } }; Advance(0.5); P("you, feared and rooted: " .. C() .. " | fx " .. FxOn())
-LOC.player = { { "ROOT", "Rooted", 136100, 4, 8 } }; Advance(0.5); P("you, rooted: " .. C() .. " | fx " .. FxOn())
-LOC.player = { { "DISARM", "Disarmed", 132343, 5, 10 } }; Advance(0.5); P("you, disarmed: " .. C() .. " | fx " .. FxOn())
+LOC.player = { { "ROOT", "Rooted", 136100, 4, 8 } }; Advance(0.5); P("you, rooted: " .. C() .. " | fx " .. FxOn() .. " | " .. Scene())
+local cam = SCENE and SCENE._cam; P("camera above and behind: " .. tostring(cam and cam[1] > 0 and cam[3] > 0))
+LOC.player = { { "DISARM", "Disarmed", 132343, 5, 10 } }; Advance(0.5); P("you, disarmed: " .. C() .. " | fx " .. FxOn() .. " | " .. Scene())
 LOC.player = { { "PACIFY", "Pacified", 1, 5, 10 } }; Advance(0.5); P("you, pacified (other): " .. C() .. " | fx " .. FxOn())
+local f0 = Ring("cc"); f0.ccFx.scene:Hide(); f0.ccFx.scene = nil; f0.ccFx.sceneFailed = true
+LOC.player = { { "ROOT", "Rooted", 136100, 4, 8 } }; Advance(1); P("rooted, no model scenes: " .. C() .. " | fx " .. FxOn())
+f0.ccFx.sceneFailed = nil
 -- Hidden (combat): "Controlled", full, the game's own countdown.
 HIDE = true; LOC.player = { { "STUN", "Stunned", 132298, 3, 4 } }; Advance(0.5)
 local f = Ring("cc"); P("hidden: " .. C() .. " | fx " .. FxOn() .. " | countdown " .. tostring(f and f.ccCd and f.ccCd._shown ~= false))
