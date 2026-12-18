@@ -52,12 +52,9 @@ LOC.player = { { "CONFUSE", "Polymorphed", 136071, 6, 8 } }; Advance(0.5); P("yo
 LOC.player = { { "SILENCE", "Silenced", 136164, 2, 3 } }; Advance(0.5); P("you, silenced: " .. C() .. " | fx " .. FxOn())
 LOC.player = { { "FEAR", "Feared", 136183, 5, 8 }, { "ROOT", "Rooted", 1, 2, 3 } }; Advance(0.5); P("you, feared and rooted: " .. C() .. " | fx " .. FxOn())
 LOC.player = { { "ROOT", "Rooted", 136100, 4, 8 } }; Advance(0.5); P("you, rooted: " .. C() .. " | fx " .. FxOn() .. " | " .. Scene())
-local cam = SCENE and SCENE._cam; P("camera above and behind: " .. tostring(cam and cam[1] > 0 and cam[3] > 0))
+local cam = SCENE and SCENE._cam; P("no roots model: " .. tostring(SCENE == nil))
 LOC.player = { { "DISARM", "Disarmed", 132343, 5, 10 } }; Advance(0.5); P("you, disarmed: " .. C() .. " | fx " .. FxOn() .. " | " .. Scene())
 LOC.player = { { "PACIFY", "Pacified", 1, 5, 10 } }; Advance(0.5); P("you, pacified (other): " .. C() .. " | fx " .. FxOn())
-local f0 = Ring("cc"); f0.ccFx.scene:Hide(); f0.ccFx.scene = nil; f0.ccFx.sceneFailed = true
-LOC.player = { { "ROOT", "Rooted", 136100, 4, 8 } }; Advance(1); P("rooted, no model scenes: " .. C() .. " | fx " .. FxOn())
-f0.ccFx.sceneFailed = nil
 -- Hidden (combat): "Controlled", full, the game's own countdown.
 HIDE = true; LOC.player = { { "STUN", "Stunned", 132298, 3, 4 } }; Advance(0.5)
 local f = Ring("cc"); P("hidden: " .. C() .. " | fx " .. FxOn() .. " | countdown " .. tostring(f and f.ccCd and f.ccCd._shown ~= false))
