@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Crowd control ring** (new; Combat > Crowd control). Shows when you or your target is stunned,
+  polymorphed, silenced, feared, rooted or disarmed: what it is, the time left, and an effect for
+  each kind (stars circling a stun, pink swirls for polymorph, a "shh" for silence, shaking wisps
+  for fear, vines for a root, a crossed-out sword for disarm). Watch you, your target, or both
+  (you come first). Where the game hides the details in combat, it shows "Controlled" with the
+  game's own countdown. `/circ cc` previews it; `/circ ccdebug` shows what the game reports.
 - **Honor ring** (new; Progress > Honor). Your progress to the next PvP rank, with the rank's name
   for your faction (Sergeant / Corporal ...) and its insignia. Pops up on honor gains ("+45 honor",
   with this week's total) and when the weekly rank change comes in. Horde red or Alliance blue by

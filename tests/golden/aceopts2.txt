@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=105 execute=234 range=574 select=169 toggle=432
+counts: color=105 execute=239 range=587 select=173 toggle=439
 general (General)
 progress (Progress)
   xp (XP)
@@ -22,6 +22,7 @@ combat (Combat & casting)
   shot (Shot timer)
   regen (Mana regen)
   ammo (Ammo)
+  cc (Crowd control)
 class (Classes)
   totem (Totems)
   imbue (Weapon imbue)

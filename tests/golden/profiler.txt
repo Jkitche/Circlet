@@ -1,10 +1,10 @@
 summary: Memory: N held by Circlet  ·  all add-ons and the UI: N
 Time: open the profiler to measure it (this game client doesn't report it).
-ring scripts before: 51
+ring scripts before: 52
 on: true
 rows: 3
 parts: Breath(ring) Other(events) XP(ring)
-wrapped while on: 51
+wrapped while on: 52
 off: false prof=nil
 scripts not put back: 0
 collect: number number

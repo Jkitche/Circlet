@@ -1,4 +1,4 @@
-rings found: 48
+rings found: 49
 quest editing t=0.5
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Screecher Feather / +1 / 4 / 8 / Feathers for Grek
@@ -33,12 +33,12 @@ quest editing t=0.5
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -48,6 +48,7 @@ quest editing t=0.5
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 quest editing t=4
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Raptor Thieves
@@ -82,12 +83,12 @@ quest editing t=4
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -97,6 +98,7 @@ quest editing t=4
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 quest t=8
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -131,12 +133,12 @@ quest t=8
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -146,6 +148,7 @@ quest t=8
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 quest+skill
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -180,12 +183,12 @@ quest+skill
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -195,6 +198,7 @@ quest+skill
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 skill cycled
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Raptor Thieves
@@ -229,12 +233,12 @@ skill cycled
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -244,6 +248,7 @@ skill cycled
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 all four
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,237 XP / +22.0% / 62.0% / Rested 25%
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Complete!
@@ -278,12 +283,12 @@ all four
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -293,6 +298,7 @@ all four
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 xp gain during edit (should keep sample)
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,240 XP / +22.0% / 62.0% / Normal
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -327,12 +333,12 @@ xp gain during edit (should keep sample)
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -342,6 +348,7 @@ xp gain during edit (should keep sample)
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 xpX, xpFromTop: 540 310
 after right-click: 0 40
 after /circ edit (all off)
@@ -378,12 +385,12 @@ after /circ edit (all off)
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -393,6 +400,7 @@ after /circ edit (all off)
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 t+4 after edit off (xp queued gain should play)
   #1 shown=true a=0.67 strata=LOW mouse=false | Level 16 / +200 XP / +20.0% / 50.0% / Normal
   #2 shown=false a=0.00 strata=LOW mouse=false | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -427,12 +435,12 @@ t+4 after edit off (xp queued gain should play)
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -442,6 +450,7 @@ t+4 after edit off (xp queued gain should play)
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 settled
   #1 shown=false a=0.00 strata=LOW mouse=false | Level 16 / +200 XP / +20.0% / 50.0% / Normal
   #2 shown=false a=0.00 strata=LOW mouse=false | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -476,12 +485,12 @@ settled
   #31 shown=false a=0.00 strata=LOW mouse=nil | 
   #32 shown=false a=0.00 strata=LOW mouse=nil | 
   #33 shown=false a=0.00 strata=LOW mouse=nil | 
-  #34 shown=false a=0.00 strata=LOW mouse=true | 
+  #34 shown=false a=0.00 strata=LOW mouse=nil | 
   #35 shown=false a=0.00 strata=LOW mouse=true | 
   #36 shown=false a=0.00 strata=LOW mouse=true | 
   #37 shown=false a=0.00 strata=LOW mouse=true | 
   #38 shown=false a=0.00 strata=LOW mouse=true | 
-  #39 shown=false a=0.00 strata=LOW mouse=nil | 
+  #39 shown=false a=0.00 strata=LOW mouse=true | 
   #40 shown=false a=0.00 strata=LOW mouse=nil | 
   #41 shown=false a=0.00 strata=LOW mouse=nil | 
   #42 shown=false a=0.00 strata=LOW mouse=nil | 
@@ -491,6 +500,7 @@ settled
   #46 shown=false a=0.00 strata=LOW mouse=nil | 
   #47 shown=false a=0.00 strata=LOW mouse=nil | 
   #48 shown=false a=0.00 strata=LOW mouse=nil | 
+  #49 shown=false a=0.00 strata=LOW mouse=nil | 
 all on again
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,240 XP / +22.0% / 62.0% / Rested 25%
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Screecher Feather / +2 / 5 / 8 / Feathers for Grek
@@ -522,24 +532,25 @@ all on again
   #28 shown=true a=1.00 strata=TOOLTIP mouse=true | Fireball / 1.0 / Casting
   #29 shown=true a=1.00 strata=TOOLTIP mouse=true | Swing / 1.1 / Hit
   #30 shown=true a=1.00 strata=TOOLTIP mouse=true | Shot / 1.3
-  #31 shown=true a=1.00 strata=TOOLTIP mouse=true | Fireball / 1.0 / Defias Conjurer
-  #32 shown=true a=1.00 strata=TOOLTIP mouse=true | |cffa336edIronfoe|r / 54 / Need or Greed?  +1
-  #33 shown=true a=1.00 strata=TOOLTIP mouse=true | Ready check: Thrall / 32 / Are you ready?
-  #34 shown=true a=1.00 strata=TOOLTIP mouse=true | The Defias Brotherhood / 1 / 3 / Defias Thug slain 9/12
-  #35 shown=true a=1.00 strata=TOOLTIP mouse=true | Feathers for Grek / 1 / 1 / Ready to turn in
-  #36 shown=true a=1.00 strata=TOOLTIP mouse=true | 
+  #31 shown=true a=1.00 strata=TOOLTIP mouse=true | You / 3.0 / Stunned
+  #32 shown=true a=1.00 strata=TOOLTIP mouse=true | Fireball / 1.0 / Defias Conjurer
+  #33 shown=true a=1.00 strata=TOOLTIP mouse=true | |cffa336edIronfoe|r / 54 / Need or Greed?  +1
+  #34 shown=true a=1.00 strata=TOOLTIP mouse=true | Ready check: Thrall / 32 / Are you ready?
+  #35 shown=true a=1.00 strata=TOOLTIP mouse=true | The Defias Brotherhood / 1 / 3 / Defias Thug slain 9/12
+  #36 shown=true a=1.00 strata=TOOLTIP mouse=true | Feathers for Grek / 1 / 1 / Ready to turn in
   #37 shown=true a=1.00 strata=TOOLTIP mouse=true | 
   #38 shown=true a=1.00 strata=TOOLTIP mouse=true | 
-  #39 shown=true a=1.00 strata=TOOLTIP mouse=true | 1:34
-  #40 shown=true a=1.00 strata=TOOLTIP mouse=true | 7
-  #41 shown=true a=1.00 strata=TOOLTIP mouse=true | 39
-  #42 shown=true a=1.00 strata=TOOLTIP mouse=true | 1:49
-  #43 shown=true a=1.00 strata=TOOLTIP mouse=true | Soulstone / 25m / Thrall
-  #44 shown=true a=1.00 strata=TOOLTIP mouse=true | Rockbiter / 3:52
-  #45 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90%
-  #46 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90% / Defias Bandit
-  #47 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90%
-  #48 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90% / Wolf
+  #39 shown=true a=1.00 strata=TOOLTIP mouse=true | 
+  #40 shown=true a=1.00 strata=TOOLTIP mouse=true | 1:34
+  #41 shown=true a=1.00 strata=TOOLTIP mouse=true | 7
+  #42 shown=true a=1.00 strata=TOOLTIP mouse=true | 39
+  #43 shown=true a=1.00 strata=TOOLTIP mouse=true | 1:49
+  #44 shown=true a=1.00 strata=TOOLTIP mouse=true | Soulstone / 25m / Thrall
+  #45 shown=true a=1.00 strata=TOOLTIP mouse=true | Rockbiter / 3:52
+  #46 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90%
+  #47 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90% / Defias Bandit
+  #48 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90%
+  #49 shown=true a=1.00 strata=TOOLTIP mouse=true | 95% / 90% / Wolf
 after Esc
   #1 shown=true a=0.67 strata=LOW mouse=false | Level 16 / 62.0% / Normal
   #2 shown=true a=0.50 strata=LOW mouse=false | Screecher Feather / +2 / 5 / 8 / Feathers for Grek
@@ -571,24 +582,25 @@ after Esc
   #28 shown=true a=1.00 strata=LOW mouse=false | Fireball / 1.0 / Casting
   #29 shown=true a=0.87 strata=LOW mouse=false | Swing / 1.1 / Hit
   #30 shown=true a=0.87 strata=LOW mouse=false | Shot / 1.3
-  #31 shown=true a=0.60 strata=LOW mouse=false | Fireball / 1.0 / Defias Conjurer
-  #32 shown=true a=1.00 strata=LOW mouse=false | |cffa336edIronfoe|r / 54 / Need or Greed?  +1
-  #33 shown=true a=0.60 strata=LOW mouse=false | Ready check: Thrall / 32 / Are you ready?
-  #34 shown=true a=0.60 strata=LOW mouse=true | The Defias Brotherhood / 1 / 3 / Defias Thug slain 9/12
-  #35 shown=true a=0.60 strata=LOW mouse=true | Feathers for Grek / 1 / 1 / Ready to turn in
-  #36 shown=true a=0.60 strata=LOW mouse=true | 
+  #31 shown=true a=0.87 strata=LOW mouse=false | You / 3.0 / Stunned
+  #32 shown=true a=0.60 strata=LOW mouse=false | Fireball / 1.0 / Defias Conjurer
+  #33 shown=true a=1.00 strata=LOW mouse=false | |cffa336edIronfoe|r / 54 / Need or Greed?  +1
+  #34 shown=true a=0.60 strata=LOW mouse=false | Ready check: Thrall / 32 / Are you ready?
+  #35 shown=true a=0.60 strata=LOW mouse=true | The Defias Brotherhood / 1 / 3 / Defias Thug slain 9/12
+  #36 shown=true a=0.60 strata=LOW mouse=true | Feathers for Grek / 1 / 1 / Ready to turn in
   #37 shown=true a=0.60 strata=LOW mouse=true | 
   #38 shown=true a=0.60 strata=LOW mouse=true | 
-  #39 shown=true a=0.60 strata=LOW mouse=false | 1:34
-  #40 shown=true a=0.60 strata=LOW mouse=false | 7
-  #41 shown=true a=0.60 strata=LOW mouse=false | 39
-  #42 shown=true a=0.60 strata=LOW mouse=false | 1:49
-  #43 shown=true a=1.00 strata=LOW mouse=false | Soulstone / 25m / Thrall
-  #44 shown=true a=1.00 strata=LOW mouse=false | Rockbiter / 3:52
-  #45 shown=true a=1.00 strata=LOW mouse=false | 95% / 90%
-  #46 shown=true a=1.00 strata=LOW mouse=false | 95% / 90% / Defias Bandit
-  #47 shown=true a=1.00 strata=LOW mouse=false | 95% / 90%
-  #48 shown=true a=1.00 strata=LOW mouse=false | 95% / 90% / Wolf
+  #39 shown=true a=0.60 strata=LOW mouse=true | 
+  #40 shown=true a=0.60 strata=LOW mouse=false | 1:34
+  #41 shown=true a=0.60 strata=LOW mouse=false | 7
+  #42 shown=true a=0.60 strata=LOW mouse=false | 39
+  #43 shown=true a=0.60 strata=LOW mouse=false | 1:49
+  #44 shown=true a=1.00 strata=LOW mouse=false | Soulstone / 25m / Thrall
+  #45 shown=true a=1.00 strata=LOW mouse=false | Rockbiter / 3:52
+  #46 shown=true a=1.00 strata=LOW mouse=false | 95% / 90%
+  #47 shown=true a=1.00 strata=LOW mouse=false | 95% / 90% / Defias Bandit
+  #48 shown=true a=1.00 strata=LOW mouse=false | 95% / 90%
+  #49 shown=true a=1.00 strata=LOW mouse=false | 95% / 90% / Wolf
 edit bar at 0,180
 dragged: saved 400,700, at 400,700
 opened again: at 400,700
@@ -597,4 +609,4 @@ bar: Circlet: editing Quest, XP rings
 bar: Circlet: editing 4 rings
 bar: Circlet: moving all rings
 ERRORS: {}
-UNDEF: ['ALL_FS', 'ALL_LINES', 'AcceptResurrect', 'BackdropTemplateMixin', 'C_AddOns', 'C_Item', 'C_Spell', 'C_TradeSkillUI', 'C_UnitAuras', 'CastingBarFrame', 'CircletDB', 'CircletProfiles', 'CreateColor', 'DEFAULT_CHAT_FRAME', 'DONE', 'DoCraft', 'DoEmote', 'DoTradeSkill', 'ERR_ZONE_EXPLORED', 'ERR_ZONE_EXPLORED_XP', 'FACTION_ALLIANCE', 'FACTION_HORDE', 'FACTION_STANDING_LABEL5', 'FACTION_STANDING_LABEL6', 'GetAddOnMetadata', 'GetCreatureDifficultyColor', 'GetInventoryItemID', 'GetItemCount', 'GetMirrorTimerInfo', 'GetPVPRankInfo', 'GetPVPRankProgress', 'GetPVPThisWeekStats', 'GetPetExperience', 'GetQuestDifficultyColor', 'GetQuestTimers', 'GetSpellInfo', 'GetText', 'GetWeaponEnchantInfo', 'INVSLOT_AMMO', 'INVSLOT_RANGED', 'ITEM_QUALITY_COLORS', 'IsFalling', 'JumpOrAscendStart', 'LOCALIZED_CLASS_NAMES_MALE', 'LOOT_ITEM_SELF', 'LOOT_ITEM_SELF_MULTIPLE', 'LibStub', 'MIRRORTIMER_NUMTIMERS', 'MainMenuExpBar', 'MainStatusTrackingBarContainer', 'Menu', 'MirrorTimer1', 'MirrorTimer2', 'MirrorTimer3', 'MirrorTimerContainer', 'NameplateLevelFrameMixin', 'PetFrame', 'PlayerCastingBarFrame', 'PlayerFrame', 'PlayerRestIcon', 'PlayerRestLoop', 'QuestLogTitleButton_OnClick', 'QuestTimerFrame', 'REST', 'ReputationWatchBar', 'RetrieveCorpse', 'RollOnLoot', 'SECONDARY_SKILLS', 'SecondaryStatusTrackingBarContainer', 'TRADE_SKILLS', 'TakeTaxiNode', 'TargetFrame', 'TargetFrameSpellBar', 'TargetFrameToT', 'TotemFrame', 'UNIT_SKINNABLE_BOLTS', 'UNIT_SKINNABLE_HERB', 'UNIT_SKINNABLE_LEATHER', 'UNIT_SKINNABLE_ROCK', 'UnitAttackSpeed', 'UnitBuff', 'UnitFactionGroup', 'UnitHealthPercent', 'UnitOnTaxi', 'UnitPVPRank', 'debugprofilestop', 'debugstack', 'issecretvalue']
+UNDEF: ['ALL_FS', 'ALL_LINES', 'AcceptResurrect', 'BackdropTemplateMixin', 'C_AddOns', 'C_Item', 'C_LossOfControl', 'C_Spell', 'C_TradeSkillUI', 'C_UnitAuras', 'CastingBarFrame', 'CircletDB', 'CircletProfiles', 'CreateColor', 'DEFAULT_CHAT_FRAME', 'DONE', 'DoCraft', 'DoEmote', 'DoTradeSkill', 'ERR_ZONE_EXPLORED', 'ERR_ZONE_EXPLORED_XP', 'FACTION_ALLIANCE', 'FACTION_HORDE', 'FACTION_STANDING_LABEL5', 'FACTION_STANDING_LABEL6', 'GetAddOnMetadata', 'GetCreatureDifficultyColor', 'GetInventoryItemID', 'GetItemCount', 'GetMirrorTimerInfo', 'GetPVPRankInfo', 'GetPVPRankProgress', 'GetPVPThisWeekStats', 'GetPetExperience', 'GetQuestDifficultyColor', 'GetQuestTimers', 'GetSpellInfo', 'GetText', 'GetWeaponEnchantInfo', 'INVSLOT_AMMO', 'INVSLOT_RANGED', 'ITEM_QUALITY_COLORS', 'IsFalling', 'JumpOrAscendStart', 'LOCALIZED_CLASS_NAMES_MALE', 'LOOT_ITEM_SELF', 'LOOT_ITEM_SELF_MULTIPLE', 'LibStub', 'MIRRORTIMER_NUMTIMERS', 'MainMenuExpBar', 'MainStatusTrackingBarContainer', 'Menu', 'MirrorTimer1', 'MirrorTimer2', 'MirrorTimer3', 'MirrorTimerContainer', 'NameplateLevelFrameMixin', 'PetFrame', 'PlayerCastingBarFrame', 'PlayerFrame', 'PlayerRestIcon', 'PlayerRestLoop', 'QuestLogTitleButton_OnClick', 'QuestTimerFrame', 'REST', 'ReputationWatchBar', 'RetrieveCorpse', 'RollOnLoot', 'SECONDARY_SKILLS', 'SecondaryStatusTrackingBarContainer', 'TRADE_SKILLS', 'TakeTaxiNode', 'TargetFrame', 'TargetFrameSpellBar', 'TargetFrameToT', 'TotemFrame', 'UNIT_SKINNABLE_BOLTS', 'UNIT_SKINNABLE_HERB', 'UNIT_SKINNABLE_LEATHER', 'UNIT_SKINNABLE_ROCK', 'UnitAttackSpeed', 'UnitBuff', 'UnitFactionGroup', 'UnitHealthPercent', 'UnitOnTaxi', 'UnitPVPRank', 'debugprofilestop', 'debugstack', 'issecretvalue']

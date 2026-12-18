@@ -25,11 +25,12 @@
   [x] Shot timer ring  <Show>
   [x] Mana regen ring  <Show>
   [x] Ammo ring  <Show>
+  [x] Crowd control ring  <Show>
   == Class
   [x] Pet ring  <Show>
-  == Group
-  [x] Loot roll ring  <Show>
-  [x] Ready check ring  <Show>
+        | == Group
+        | [x] Loot roll ring  <Show>
+        | [x] Ready check ring  <Show>
         | == Travel and survival
         | [x] Flight ring  <Show>
         | [x] Hearthstone ring  <Show>
@@ -78,11 +79,12 @@ clicked clock on, pet off, Show loot -> editing: loot clock=true pet=false
   [x] Shot timer ring  <Show>
   [x] Mana regen ring  <Show>
   [x] Ammo ring  <Show>
+  [x] Crowd control ring  <Show>
   == Class
   [ ] Pet ring  <Show>
-  == Group
-  [x] Loot roll ring  <Hide>
-  [x] Ready check ring  <Show>
+        | == Group
+        | [x] Loot roll ring  <Hide>
+        | [x] Ready check ring  <Show>
         | == Travel and survival
         | [x] Flight ring  <Show>
         | [x] Hearthstone ring  <Show>
@@ -145,7 +147,7 @@ hide XP bar: true
   footer: [Skip setup] [Back] [Next]
 segmented + larger: xp segmented 168, cast segmented 120, pin segmented
 back to keep: xp smooth 140, cast smooth 100, pin segmented
-show all -> editing: rep,honor,quest,xp,skill,weapon,ammo,flight,timed,corpse,breath,food,camp,hearth,clock,timer,craft,playerHp,targetHp,totHp,petHp,gather,fish,cast,swing,shot,targetCast,loot,ready,regen,pin
+show all -> editing: rep,honor,quest,xp,skill,weapon,ammo,flight,timed,corpse,breath,food,camp,hearth,clock,timer,craft,playerHp,targetHp,totHp,petHp,gather,fish,cc,cast,swing,shot,targetCast,loot,ready,regen,pin
 back -> step 2, editing: ''
 --- step 4
   Welcome to Circlet
@@ -157,14 +159,15 @@ back -> step 2, editing: ''
   (You can come back any time: /circ setup, or Setup on the options window's General tab. Each ring's own page has many more options.)
   footer: [Skip setup] [Back] [Finish]
 finished: open=false setupDone=true seen loot=true
-arrange -> editing: rep,honor,quest,xp,skill,weapon,ammo,flight,timed,corpse,breath,food,camp,hearth,clock,timer,craft,playerHp,targetHp,totHp,petHp,gather,fish,cast,swing,shot,targetCast,loot,ready,regen,pin
+arrange -> editing: rep,honor,quest,xp,skill,weapon,ammo,flight,timed,corpse,breath,food,camp,hearth,clock,timer,craft,playerHp,targetHp,totHp,petHp,gather,fish,cc,cast,swing,shot,targetCast,loot,ready,regen,pin
 after /circ edit: editing ''
 after a reload, open: false
 /circ setup, open: true
 --- /circ new (all seen: the newest release anyway)
   New in Circlet 1.6.0
-  1 new thing
+  2 new things
   (Added since you last played. Tick what you want; Show puts it on screen.)
+  [x] Crowd control ring  <Show>
   [x] Honor ring  <Show>
   footer: [Full setup] [Done]
 done, open: false
@@ -173,8 +176,9 @@ ERRORS: {}
 existing player, 3s after login: open=true setupDone=true
 --- new in
   New in Circlet 1.6.0
-  36 new things
+  37 new things
   (Added since you last played. Tick what you want; Show puts it on screen.)
+  [x] Crowd control ring  <Show>
   [x] Honor ring  <Show>
   [ ] Dance ring  <Show>
   [ ] Fall-damage anxiety ring  <Show>
@@ -245,6 +249,7 @@ next login, open: false
   [x] Shot timer ring  <Show>
   [x] Mana regen ring  <Show>
   [x] Ammo ring  <Show>
+  [x] Crowd control ring  <Show>
   == Class
   [x] Pet ring  <Show>
   == Group

@@ -71,6 +71,7 @@ Rings\Combat\CastSchools.lua
 Rings\Combat\Cast.lua
 Rings\Combat\Swing.lua
 Rings\Combat\Shot.lua
+Rings\Combat\Control.lua
 Rings\Combat\TargetCast\Progress.lua
 Rings\Combat\TargetCast\Sweep.lua
 Rings\Combat\TargetCast\Ring.lua

@@ -69,6 +69,8 @@ around the minimap. Most rings come with an animation of their own.
   or throw, with how the last swing went and a warning to hold still through Auto Shot's aim.
 - **Mana regen**: the five-second rule, a spark charging up until your regen starts again.
 - **Ammo and soul shards**: a warning as you run low, or a countdown on every shot.
+- **Crowd control**: stunned, polymorphed, silenced, feared, rooted or disarmed, on you or your
+  target, with the time left and an effect for each.
 
 ## Classes
 

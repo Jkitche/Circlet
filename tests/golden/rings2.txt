@@ -85,6 +85,7 @@ edit all:
    Fireball / 1.0 / Casting @x=0
    Swing / 1.1 / Hit @x=0
    Shot / 1.3 @x=0
+   You / 3.0 / Stunned @x=0
    Fireball / 1.0 / Defias Conjurer @x=0
    |cffa336edIronfoe|r / 54 / Need or Greed?  +1 @x=0
    Ready check: Thrall / 32 / Are you ready? @x=0
