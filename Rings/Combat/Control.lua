@@ -163,19 +163,22 @@ local function At(t, frame, x, y, w, h)
     t:SetSize(w, h or w)
 end
 
--- The game's own spell effects (its .m2 models, by file ID), shown in a model scene over the
--- ring and framed to fit it, seen from above at a slant. Returns false where the client can't,
+-- The game's own spell effects (its .m2 models, by file ID), shown in a model scene behind the
+-- ring and framed to fit it, seen from nearly straight above so a ground effect like roots
+-- reads as a circle round the ring (a model scene can't be masked, so the view does the job). Returns false where the client can't,
 -- so the drawn effect can stand in.
 local GAME_MODEL = {
     root = 166042, -- spells/entanglingroots_state.m2, the roots Entangling Roots wraps round you
 }
-local PITCH, FOV = 0.95, 0.6
+local PITCH, FOV = 1.4, 0.6
 local function GameModel(fx, frame, geom, kind, now)
     local id = GAME_MODEL[kind]
     if not id or fx.sceneFailed then return false end
     local scene = fx.scene
     if not scene then
-        local ok, sc = pcall(CreateFrame, "ModelScene", nil, frame)
+        -- On the ring's parent, one level below the ring, so it draws behind it; it goes when
+        -- the ring does.
+        local ok, sc = pcall(CreateFrame, "ModelScene", nil, frame:GetParent() or UIParent)
         if not ok or not sc or not sc.CreateActor then
             fx.sceneFailed = true
             return false
@@ -197,6 +200,7 @@ local function GameModel(fx, frame, geom, kind, now)
         end
         scene.actor = actor
         fx.scene = scene
+        frame:HookScript("OnHide", function() scene:Hide() end)
     end
     local actor = scene.actor
     if scene.model ~= id then
@@ -213,23 +217,27 @@ local function GameModel(fx, frame, geom, kind, now)
     local R, T = geom.R or 40, geom.T or 8
     local size = (R + T) * 2.5
     scene:ClearAllPoints()
-    scene:SetPoint("CENTER", frame, "CENTER", 0, -T * 0.4)
+    scene:SetPoint("CENTER", frame, "CENTER", 0, 0)
     scene:SetSize(size, size)
-    scene:SetFrameLevel(frame:GetFrameLevel() + 3)
+    if scene.SetFrameStrata then scene:SetFrameStrata(frame:GetFrameStrata()) end
+    if frame:GetFrameLevel() < 2 then frame:SetFrameLevel(2) end
+    scene:SetFrameLevel(frame:GetFrameLevel() - 1)
     -- Fit the camera to the model once it has loaded: far enough back that its bounding sphere
     -- fills the scene, looking down at it at a slant.
     if not scene.fitted and (not actor.IsLoaded or actor:IsLoaded()) then
         local lo, hi = actor.GetActiveBoundingBox and actor:GetActiveBoundingBox()
         if type(lo) == "table" and type(hi) == "table" and lo.x and hi.x then
-            local dx, dy, dz = hi.x - lo.x, hi.y - lo.y, hi.z - lo.z
-            local r = math.max(0.1, 0.5 * math.sqrt(dx * dx + dy * dy + dz * dz))
+            -- Its spread across the ground, seen from above.
+            local r = math.max(0.1, 0.5 * math.max(hi.x - lo.x, hi.y - lo.y))
             scene.fitted = { r = r, cz = (lo.z + hi.z) / 2 }
         else
             scene.fitted = { r = 1.2, cz = 0.4 }
         end
     end
     local fit = scene.fitted or { r = 1.2, cz = 0.4 }
-    local dist = fit.r / math.tan(FOV / 2) * 1.05
+    -- The roots' edge just outside the ring's band: the scene is 2.5 (R + T) across, so the
+    -- band's outer edge is 0.8 of its half-width.
+    local dist = fit.r / math.tan(FOV / 2) / 0.88
     local yaw = math.pi -- looking along +x from behind; a slow turn keeps it alive
     local fx_, fy_, fz_ = math.cos(-PITCH) * math.cos(yaw), math.cos(-PITCH) * math.sin(yaw), math.sin(-PITCH)
     scene:SetCameraPosition(-fx_ * dist, -fy_ * dist, fit.cz - fz_ * dist)
