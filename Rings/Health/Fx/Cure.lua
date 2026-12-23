@@ -16,12 +16,20 @@ local GlowOn = FX.GlowOn
 local FILTER = "HARMFUL|RAID|INCLUDE_NAME_PLATE_ONLY" -- (see Rings/Health/Auras.lua)
 local STYLE_PRESERVE = 3 -- Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset
 local PREVIEW = { 0.2, 0.6, 1 }
-local UNIT = { playerHp = "player", targetHp = "target" }
+local UNIT = {
+    playerHp = "player",
+    targetHp = "target",
+    party1 = "party1",
+    party2 = "party2",
+    party3 = "party3",
+    party4 = "party4",
+}
 
 local function InCombat() return InCombatLockdown and InCombatLockdown() end
 
-local targetGen = 0 -- bumped on each target change
+local targetGen, partyGen = 0, 0 -- bumped on each target change, and when the party changes
 ns.Listen({ "PLAYER_TARGET_CHANGED" }, function() targetGen = targetGen + 1 end)
+ns.Listen({ "GROUP_ROSTER_UPDATE" }, function() partyGen = partyGen + 1 end)
 
 local function NoMouse(f)
     if f.EnableMouse then pcall(f.EnableMouse, f, false) end
@@ -108,9 +116,10 @@ local function DrawCure(key, fx, st, frame, geom, d, now)
     if w.holder:GetFrameLevel() ~= level then w.holder:SetFrameLevel(level) end
     local r = geom.R + geom.T * 0.55
     local c = unit and Container(w, frame, unit)
-    -- A new target: the container's pointed at it afresh (see Rings/Health/Auras.lua).
-    if c and unit == "target" and w.gen ~= targetGen then
-        w.gen = targetGen
+    -- A new target (or someone else in that party spot): the container's pointed at it afresh (see Rings/Health/Auras.lua).
+    local gen = unit == "target" and targetGen or (unit ~= "player" and partyGen) or nil
+    if c and gen and w.gen ~= gen then
+        w.gen = gen
         pcall(c.SetEnabled, c, false)
         pcall(c.SetUnit, c, unit)
         pcall(c.SetEnabled, c, true)

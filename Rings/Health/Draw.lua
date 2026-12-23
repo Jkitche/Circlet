@@ -1,4 +1,4 @@
--- Circlet: Health rings: floating damage and healing numbers, drawing a ring each frame, and the four rings.
+-- Circlet: Health rings: floating damage and healing numbers, drawing a ring each frame, and the rings.
 local _, ns = ...
 
 local db, CreateLiveRing, SafeCall, Clean, Fresh = ns.db, ns.CreateLiveRing, ns.SafeCall, ns.Clean, ns.Fresh
@@ -202,6 +202,7 @@ local function DrawVitals(key, st, frame, geom)
         end
         if ns.HideVitalsFx then ns.HideVitalsFx(v, frame) end
         if ns.HideVitalsAuras then ns.HideVitalsAuras(v) end
+        ns.HideNameLine(v)
         return
     end
     local b = ns.BorderWidthOf(key)
@@ -319,7 +320,8 @@ local function DrawVitals(key, st, frame, geom)
     DrawCombat(key, v, st, geom, d, now)
     if ns.DrawVitalsFx then ns.DrawVitalsFx(key, v, st, frame, geom, d, now) end
     if ns.DrawVitalsAuras then ns.DrawVitalsAuras(key, v, st, frame, geom, d) end
-    if st.name ~= nil then
+    ns.DrawNameLine(key, v, st, frame, geom, d)
+    if st.name ~= nil and not db[key .. "NameLine"] then -- (on the line instead)
         v.name:SetTextColor(1, 0.82, 0.25)
         if st.level and not db[key .. "Level"] then
             Put(v.name, "%s |cffbbbbbb%d|r", st.name, st.level)
@@ -332,7 +334,22 @@ local function DrawVitals(key, st, frame, geom)
 end
 
 ---------------------------------------------------------------- the rings
-local SAMPLE_NAMES = { playerHp = nil, targetHp = "Defias Bandit", petHp = "Wolf" }
+local SAMPLE_NAMES = {
+    playerHp = nil,
+    targetHp = "Defias Bandit",
+    petHp = "Wolf",
+    party1 = "Tank",
+    party2 = "Healer",
+    party3 = "Mage",
+    party4 = "Rogue",
+}
+-- The sample party: a class each (its color and power), and how far along the sample it starts.
+local SAMPLE_PARTY = {
+    party1 = { class = "WARRIOR", token = "RAGE", at = 0 },
+    party2 = { class = "PRIEST", token = "MANA", at = 3.2 },
+    party3 = { class = "MAGE", token = "MANA", at = 6.4 },
+    party4 = { class = "ROGUE", token = "ENERGY", at = 9.6 },
+}
 
 -- Edit mode / previews: health and mana drifting up and down, a target that's a warrior now
 -- and then (rage).
@@ -340,7 +357,8 @@ local SAMPLE_NAMES = { playerHp = nil, targetHp = "Defias Bandit", petHp = "Wolf
 local SAMPLE_HP = { 0.95, 0.78, 0.81, 0.52, 0.86, 0.3, 0.64, 0.98 }
 local SAMPLE_PW = { 0.9, 0.72, 0.74, 0.45, 0.6, 0.88, 0.5, 0.95 }
 local function Sample(key, t)
-    local i = math.floor(t / 1.6)
+    local member = SAMPLE_PARTY[key]
+    local i = math.floor((t + (member and member.at or 0)) / 1.6)
     local hpTarget = SAMPLE_HP[i % #SAMPLE_HP + 1]
     local pwTarget = SAMPLE_PW[i % #SAMPLE_PW + 1]
     local now = GetTime()
@@ -354,11 +372,16 @@ local function Sample(key, t)
     local hpf, pwf = hpTrack.shown, pwTrack.shown
     local mana = math.floor(t / 12.8) % 2 == 0
     local token = mana and "MANA" or "RAGE"
+    if member then
+        token, mana = member.token, member.token == "MANA"
+    end
     -- (The same tables each frame, refilled: see ns.Fresh.)
     local st = Fresh(key .. ":sample")
     st.color = db[key .. "ColorMode"] == "class"
             and (key == "targetHp" and REACTION.hostile or db[key .. "Colors"].health)
         or db[key .. "Colors"].health
+    local cc = member and db[key .. "ColorMode"] == "class" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[member.class]
+    if cc then st.color = cc end
     st.frac, st.hpFrac, st.hold, st.vitals, st.hpTrack = hpf, hpTarget, 0.5, key, hpTrack
     local text = Fresh(key .. ":sampleText")
     text.pct = string.format("%d%%", math.floor(hpTarget * 100 + 0.5))
@@ -370,7 +393,8 @@ local function Sample(key, t)
         p.text = mana and string.format("%d%%", math.floor(pwTarget * 100 + 0.5)) or tostring(math.floor(pwTarget * 100))
         st.power = p
     end
-    if db[key .. "Name"] then
+    if member then st.class = member.class end
+    if db[key .. "Name"] or db[key .. "NameLine"] then
         st.name = SAMPLE_NAMES[key] or Clean(SafeCall(UnitName, "player")) or "You"
         if key == "targetHp" then
             st.level = 18
@@ -378,17 +402,21 @@ local function Sample(key, t)
             st.level = 20
         elseif key == "petHp" then
             st.level = 19
+        elseif member then
+            st.level = 20
         end
     end
     return st
 end
 
 local rings = {}
-local function MakeRing(key, unit)
+-- wanted: optional, returns false while the ring shouldn't show whatever its unit.
+local function MakeRing(key, unit, wanted)
     rings[key] = CreateLiveRing({
         key = key,
         watchEvery = 0.2,
         read = function()
+            if wanted and not wanted() then return nil end
             if not Clean(SafeCall(UnitExists, unit)) then return nil end
             local st = UnitState(key, unit)
             if not Wanted(key, st) then return nil end
@@ -402,7 +430,12 @@ local function MakeRing(key, unit)
             { id = "PowerText", name = "Power", desc = "The mana, rage or energy under the health." },
             { id = "LevelText", name = "Level", desc = "The level on its badge at the bottom left." },
             { id = "FloatText", name = "Damage & healing", desc = "The numbers floating up off the ring." },
-            key ~= "totHp" and key ~= "petHp" and {
+            (key == "playerHp" or key == "targetHp" or SAMPLE_PARTY[key]) and {
+                id = "LineText",
+                name = "Name line",
+                desc = "The name on the line under the ring.",
+            } or nil,
+            (key == "playerHp" or key == "targetHp") and {
                 id = "AuraText",
                 name = "Buff stacks",
                 desc = "The stack counts on the buff and debuff icons.",
@@ -418,10 +451,20 @@ local targetRing = MakeRing("targetHp", "target")
 local totRing = MakeRing("totHp", "targettarget")
 local petRing = MakeRing("petHp", "pet")
 
+-- The party: four rings on one set of settings (party<Setting>; see the ring groups in
+-- Core/Settings.lua), each keyed by its unit. In a raid party1-4 are the rest of your own
+-- subgroup: hidden there unless partyInRaid is on.
+local function PartyWanted() return db.partyInRaid or not Clean(SafeCall(IsInRaid)) end
+local partyRings = {}
+for i = 1, 4 do
+    partyRings[i] = MakeRing("party" .. i, "party" .. i, PartyWanted)
+end
+
 -- For the files loaded after this one.
 H.playerRing = playerRing
 H.targetRing = targetRing
 H.totRing = totRing
 H.petRing = petRing
+H.partyRings = partyRings
 H.floats = floats
 H.AddFloat = AddFloat

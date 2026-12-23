@@ -1,0 +1,48 @@
+== solo
+  1: (hidden) | ring at - | button shown false at - size 100 unit party1 L=nil R=nil pass=nil driver=nil
+  2: (hidden) | ring at - | button shown false at - size 100 unit party2 L=nil R=nil pass=nil driver=nil
+  3: (hidden) | ring at - | button shown false at - size 100 unit party3 L=nil R=nil pass=nil driver=nil
+  4: (hidden) | ring at - | button shown false at - size 100 unit party4 L=nil R=nil pass=nil driver=nil
+== two members
+  1: health 58 segs, power 36 segs | - / 80% / 50% | ring at -600.0,-240.0 | button shown true at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=nil
+  2: health 36 segs, power 36 segs | - / 50% / 50% | ring at -600.0,-342.0 | button shown true at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
+  3: (hidden) | ring at - | button shown false at - size 100 unit party3 L=nil R=nil pass=nil driver=nil
+  4: (hidden) | ring at - | button shown false at - size 100 unit party4 L=nil R=nil pass=nil driver=nil
+== combat, hidden values, Cy joins mid-fight
+  1: health 58 segs (gated), power 36 segs (gated) | - / 80% (hidden) / 50% (hidden) | ring at -600.0,-240.0 | button shown true at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=[group:raid] hide; [@party1,exists] show; hide
+  2: health 36 segs (gated), power 36 segs (gated) | - / 50% (hidden) / 50% (hidden) | ring at -600.0,-342.0 | button shown true at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=[group:raid] hide; [@party2,exists] show; hide
+  3: health 22 segs (gated), power 36 segs (gated) | - / 30% (hidden) / 50% (hidden) | ring at -600.0,-444.0 | button shown false at -600,-444.0 size 80 unit party3 L=target R=togglemenu pass=none driver=[group:raid] hide; [@party3,exists] show; hide
+  4: (hidden) | ring at - | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=[group:raid] hide; [@party4,exists] show; hide
+== Ann offline, Bo dead, Cy far
+  1: health 58 segs, power 36 segs | - / Offline / 50% | ring at -600.0,-240.0 | button shown true at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=nil
+  2: health 1 segs, power 36 segs | - / Dead / 50% | ring at -600.0,-342.0 | button shown true at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
+  3: health 22 segs, power 36 segs | - / 30% / 50% | ring at -600.0,-444.0 | button shown true at -600,-444.0 size 80 unit party3 L=target R=togglemenu pass=none driver=nil
+  4: (hidden) | ring at - | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=nil
+  Cy holder alpha 0.40, Ann 1.00
+== raid
+  1: (hidden) | ring at - | button shown false at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=nil
+  2: (hidden) | ring at - | button shown false at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
+  3: (hidden) | ring at - | button shown false at -600,-444.0 size 80 unit party3 L=target R=togglemenu pass=none driver=nil
+  4: (hidden) | ring at - | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=nil
+in raid, allowed: health 58 segs, power 36 segs | - / 80% / 50%
+up: -600.0,-240.0  -600.0,-138.0  -600.0,-36.0 | buttons -600,-240.0  -600,-36.0
+right: -600.0,-240.0  -498.0,-240.0  -396.0,-240.0 | buttons -600,-240.0  -396,-240.0
+left: -600.0,-240.0  -702.0,-240.0  -804.0,-240.0 | buttons -600,-240.0  -804,-240.0
+down: -600.0,-240.0  -600.0,-342.0  -600.0,-444.0 | buttons -600,-240.0  -600,-444.0
+drag 3rd to 100,300 (right): shared -104,300 third 100
+reset: -600,200
+click off: L=nil pass=LeftButton
+== edit mode, solo
+  1: health 69 segs, power 65 segs | - / 95% / 90 | ring at -600.0,-240.0 | button shown false at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=nil
+  2: health 59 segs, power 54 segs | - / 81% / 74% | ring at -600.0,-342.0 | button shown false at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
+  3: health 62 segs, power 44 segs | - / 86% / 60% | ring at -600.0,-444.0 | button shown false at -600,-444.0 size 80 unit party3 L=target R=togglemenu pass=none driver=nil
+  4: health 47 segs, power 36 segs | - / 64% / 50 | ring at -600.0,-546.0 | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=nil
+preview: health 47 segs, power 36 segs | - / 64% / 50
+after: (hidden)
+warrior, far, out of combat: calls 8, alpha 0.40
+in combat: calls 0, alpha 1.00
+after: calls 8, alpha 0.40
+off: frame alpha 1, member alpha 1 mouse true, classic 1 mouse true
+on, in combat: frame alpha 0, member alpha 1 mouse true, classic 0 mouse true
+after combat: frame alpha 0, member alpha 1 mouse false, classic 0 mouse false
+off again: frame alpha 1, member alpha 1 mouse true, classic 1 mouse true

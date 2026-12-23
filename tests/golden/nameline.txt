@@ -1,0 +1,20 @@
+rounded: shown true text 'Panacea' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+pointed: shown true text 'Panacea' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+flat: shown true text 'Panacea' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+chevron: shown true text 'Panacea' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+left, chevron: shown true text 'Panacea' from -42.8 wide 69.2 hit -70,0 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+left, thin, gold name: shown true text 'Panacea' from -40.4 wide 71.6 hit -70,0 | ring says health 51 segs, power 44 segs | - / 70% / 60%
+off: health 51 segs, power 44 segs | Panacea / 70% / 60% line shown false hit 0,0
+preview: Healer / health 59 segs, power 54 segs | - / 81% / 74%
+offline, no level badge: shown true text 'Panacea 30' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / Offline / 60%
+  name color 0.5 0.5 0.5
+line off, target: health 51 segs, power 44 segs | Defias Bandit / 70% / 60% line nil
+arc, target: 'Defias Bandit' from -55.7, debuffs 4, buffs 2, icons over button true, hit -110,0 | health 51 segs, power 44 segs | - / 70% / 60%
+arc, you: 'Jaina' from 55.7, debuffs 1, buffs 7, icons over button true, hit 0,-110 | health 65 segs, power 18 segs | - / 90% / 25%
+on line, target: 'Defias Bandit' from -55.7, debuffs 4, buffs 2, icons over button true, hit -110,0 | health 51 segs, power 44 segs | - / 70% / 60%
+on line, you: 'Jaina' from 55.7, debuffs 1, buffs 7, icons over button true, hit 0,-110 | health 65 segs, power 18 segs | - / 90% / 25%
+combat, 7 debuffs: 'Defias Bandit' from -55.7, debuffs 7, buffs 2, icons over button true, hit -110,0 | health 51 segs, power 44 segs | - / 70% / 60%
+you, left: 'Jaina' from -55.7, debuffs 1, buffs 7, icons over button true, hit 0,-110 | health 65 segs, power 18 segs | - / 90% / 25%
+line off: back on the arc, first buff at -53,-72
+edit: Defias Bandit
+  sample icon at -74,-11

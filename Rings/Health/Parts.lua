@@ -454,8 +454,8 @@ local function HealthText(key, st, fs, fs2, split)
         fs:SetText("")
         return
     end
-    if st.dead then
-        fs:SetText(st.dead)
+    if st.offline or st.dead then
+        fs:SetText(st.offline and "Offline" or st.dead)
         return
     end
     if st.hpText then

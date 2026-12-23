@@ -8,6 +8,7 @@ local db, SafeCall, Clean = ns.db, ns.SafeCall, ns.Clean
 -- debuffs on the inner row, buffs on a row outside it. <key>AuraShow picks both / buffs /
 -- debuffs, <key>AuraMine only the ones you cast, <key>AuraMax how many of each kind,
 -- <key>AuraSize the icons' size (%), <key>AuraTime the game's countdown numbers on them,
+-- <key>AuraOnLine puts them in rows over the name on the name line instead (NameLine.lua),
 -- <key>AuraGap the px between icons in a row, <key>AuraRowGap the px between the two rows.
 --
 -- In combat the game hands addons each aura as one hidden value: not even its icon can be
@@ -33,6 +34,7 @@ local KINDS = { "debuffs", "buffs" }
 -- INCLUDE_NAME_PLATE_ONLY: without it the game leaves out every aura it flags as one for
 -- nameplates only, which is most of an enemy's buffs (its own nameplates always ask for them).
 local FILTER = { debuffs = "HARMFUL|INCLUDE_NAME_PLATE_ONLY", buffs = "HELPFUL|INCLUDE_NAME_PLATE_ONLY" }
+local atan2 = math.atan2 or math.atan
 local INNER_GAP = 4 -- px between the buttons inside a container's row (all but one clipped)
 local STYLE_PRESERVE = 3 -- Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset
 
@@ -128,7 +130,9 @@ local function Holder(v, frame)
     if v.auras then return v.auras end
     local h = CreateFrame("Frame", nil, frame)
     h:SetAllPoints(frame)
-    h:SetFrameLevel(frame:GetFrameLevel() + 7)
+    -- Over the ring's button (Menus.lua, level 50): on the name line the icons lie on the button,
+    -- and their tooltips would never get the mouse from under it. (Clicks go through to it.)
+    h:SetFrameLevel(math.max(frame:GetFrameLevel() + 7, 60))
     v.auras = { holder = h, icons = {}, spots = { debuffs = {}, buffs = {} } }
     ns.vitalsAuraHolders = ns.vitalsAuraHolders or {}
     table.insert(ns.vitalsAuraHolders, v.auras)
@@ -410,8 +414,35 @@ end
 -- Rows of things to place: each { size, items = { show(i, x, y), ... } }.
 local function IconSize(geom, set) return math.max(10, math.floor(geom.R * 0.34 * set.pct + 0.5)) end
 
+-- Rows over the name, on the name line (NameLine.lua): each kind from the ring outward, wrapping
+-- to another line of icons at the line's end, the next kind above it. Places are handed on as the
+-- angle and radius the arc uses, so the icons slide the same way (angles kept clear of the wrap
+-- from +180 to -180 degrees on the left).
+local function OnLine(set, rows, s, dir, from, tip, y)
+    local step = s + set.gap
+    local per = math.max(1, math.floor((tip - from + set.gap) / step))
+    for _, row in ipairs(rows) do
+        local shown = row.open or row.n
+        for i = 1, row.slots do
+            if i > shown then
+                row.hide(i)
+            else
+                local col, line = (i - 1) % per, math.floor((i - 1) / per)
+                local cx, cy = dir * (from + s / 2 + col * step), y + s / 2 + line * step
+                local a = atan2(cy, cx)
+                if dir < 0 and a < 0 then a = a + 2 * math.pi end
+                row.place(i, a, math.sqrt(cx * cx + cy * cy), s)
+            end
+        end
+        y = y + math.ceil(shown / per) * step - set.gap + set.rowGap
+    end
+    return s
+end
+
 local function Arc(key, A, frame, geom, d, set, rows, s)
     s = s or IconSize(geom, set)
+    local dir, from, tip, y = ns.AurasOnLine(key, geom, d or 0)
+    if dir then return OnLine(set, rows, s, dir, from, tip, y) end
     local center = math.rad(DIR_ANGLE[db[key .. "AuraDir"]] or 270)
     -- Clear of the band and the badges sitting on it.
     local r = geom.R + math.max(geom.T / 2, (d or 0) / 2) + 3 + s / 2

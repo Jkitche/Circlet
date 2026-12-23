@@ -15,6 +15,7 @@ local db = ns.db
 --   targetCast  the cast bar under the target frame
 --   swing / shot  WoW Forever's own swing timer bars (melee / ranged)
 --   playerHp / targetHp / totHp / petHp  the player / target / target of target / pet frames (health & power rings)
+--   party  the party frames, classic and raid-style
 -- They're faded out (alpha 0, mouse off) rather than hidden, so the game's own layout and
 -- show/hide logic carry on untouched; turning the option off brings them straight back.
 -- Frame names cover both the modern and the classic interface; whichever exist are used.
@@ -35,7 +36,8 @@ end
 local function Suppress(frame, on)
     if not frame then return end
     if on then
-        if frame:GetAlpha() ~= 0 then frame:SetAlpha(0) end
+        -- (The game can hide a frame's alpha from addons: then it's just set.)
+        if ns.Clean(frame:GetAlpha()) ~= 0 then frame:SetAlpha(0) end
         if not hidden[frame] then
             hidden[frame] = true
             frame.circletMouse = frame.IsMouseEnabled and frame:IsMouseEnabled()
@@ -45,6 +47,23 @@ local function Suppress(frame, on)
         hidden[frame] = nil
         frame:SetAlpha(1)
         if frame.circletMouse then SetMouse(frame, true) end
+    end
+end
+
+-- A button inside a frame that's already faded out: only its mouse is turned off. Its own alpha
+-- is left to the game (raid-style members fade with range, by a value hidden from addons).
+-- Tried again each time, as the mouse can't be changed in combat.
+local mouseOff = {} -- frame -> true while its mouse is off because of us
+local function SuppressMouse(frame, on)
+    if type(frame) ~= "table" or not frame.IsMouseEnabled then return end
+    if on then
+        if ns.Clean(frame:IsMouseEnabled()) then
+            mouseOff[frame] = true
+            SetMouse(frame, false)
+        end
+    elseif mouseOff[frame] then
+        SetMouse(frame, true)
+        if ns.Clean(frame:IsMouseEnabled()) then mouseOff[frame] = nil end
     end
 end
 
@@ -107,6 +126,22 @@ local function UpdateCastBar()
     end
 end
 
+-- The game's party frames, both kinds: the row of small portraits and the raid-style ones. The
+-- members are buttons of their own, so each has its mouse turned off too.
+local function UpdatePartyFrames()
+    local on = db.partyHideDefault and true or false
+    local party = G("PartyFrame")
+    Suppress(party, on)
+    Suppress(G("CompactPartyFrame"), on)
+    for i = 1, 4 do
+        SuppressMouse(party and party["MemberFrame" .. i], on)
+        Suppress(G("PartyMemberFrame" .. i), on)
+    end
+    for i = 1, 5 do
+        SuppressMouse(G("CompactPartyFrameMember" .. i), on)
+    end
+end
+
 local function UpdateOthers()
     local breath = db.breathHideDefault and true or false
     Suppress(G("MirrorTimerContainer"), breath)
@@ -121,6 +156,7 @@ local function UpdateOthers()
     Suppress(G("TargetFrame"), db.targetHpHideDefault and true or false)
     Suppress(G("TargetFrameToT"), db.totHpHideDefault and true or false)
     Suppress(G("PetFrame"), db.petHpHideDefault and true or false)
+    UpdatePartyFrames()
 end
 
 -- WoW Forever's own swing timer bars (its showSwingTimer option). Their frames aren't

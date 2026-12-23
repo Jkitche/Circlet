@@ -67,6 +67,19 @@ ns.Listen({ "UNIT_PET" }, function(_, unit)
     if unit == "player" then FreshStart("petHp") end
 end)
 
+-- Someone else in a party spot (joined, left, everyone shuffled up): that ring starts afresh.
+local partyGuids = {}
+ns.Listen({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }, function()
+    for i = 1, 4 do
+        local unit = "party" .. i
+        local guid = Clean(SafeCall(UnitGUID, unit))
+        if guid ~= partyGuids[unit] then
+            partyGuids[unit] = guid
+            FreshStart(unit)
+        end
+    end
+end)
+
 ns.Listen({ "PLAYER_TARGET_CHANGED", "UNIT_PORTRAIT_UPDATE", "PLAYER_ENTERING_WORLD" }, function(event, unit)
     if event == "UNIT_PORTRAIT_UPDATE" then
         if unit == "player" then
@@ -75,6 +88,8 @@ ns.Listen({ "PLAYER_TARGET_CHANGED", "UNIT_PORTRAIT_UPDATE", "PLAYER_ENTERING_WO
             portraitDirty.targetHp = true
         elseif unit == "pet" then
             portraitDirty.petHp = true
+        elseif partyGuids[unit] then
+            portraitDirty[unit] = true
         end
     else
         portraitDirty.targetHp = true
@@ -88,6 +103,11 @@ end)
 ns.PreviewPlayerHpRing = function() playerRing.Preview(12) end
 ns.PreviewTotHpRing = function() totRing.Preview(12) end
 ns.PreviewPetHpRing = function() petRing.Preview(12) end
+ns.PreviewPartyRings = function()
+    for _, ring in ipairs(H.partyRings) do
+        ring.Preview(12)
+    end
+end
 
 -- /circ masktest: how this client applies masks (which way SetRotation turns them, what the
 -- corner texture coordinates do), as white squares masked by Textures/HalfPlane, each labelled
@@ -166,7 +186,7 @@ ns.RegisterCommand({ "hpdebug" }, function()
         issecretvalue = issecretvalue ~= nil,
         percentScale = H.percentScale,
     }
-    for unit, key in pairs({ player = "playerHp", target = "targetHp", targettarget = "totHp", pet = "petHp" }) do
+    for unit, key in pairs({ player = "playerHp", target = "targetHp", targettarget = "totHp", pet = "petHp", party1 = "party1" }) do
         if Clean(SafeCall(UnitExists, unit)) then
             local tr = tracks[key .. ":hp"] or {}
             local u = {

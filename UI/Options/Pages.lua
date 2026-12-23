@@ -31,7 +31,7 @@ local FOLDERS = {
         order = 3,
         name = "Health rings",
         text = "Health and power round a ring, with portraits, badges, buffs and effects: yours, your "
-            .. "target's, its target's and your pet's.",
+            .. "target's, its target's, your pet's and your party's.",
     },
     combat = {
         order = 3.5,

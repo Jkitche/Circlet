@@ -318,7 +318,17 @@ local easeNow = {}
 
 -- When the game says a value changed (it doesn't say how).
 local changes = {} -- "playerHp:hp" -> GetTime() the game last said that value changed
-local UNIT_KEY = { player = "playerHp", target = "targetHp", pet = "petHp" }
+local UNIT_KEY = {
+    player = "playerHp",
+    target = "targetHp",
+    pet = "petHp",
+    party1 = "party1", -- (the party rings' keys are their units)
+    party2 = "party2",
+    party3 = "party3",
+    party4 = "party4",
+}
+local PARTY = { party1 = true, party2 = true, party3 = true, party4 = true }
+local OFFLINE = { r = 0.5, g = 0.5, b = 0.5 }
 -- Units the game sends no health / power / portrait events for.
 local NO_EVENTS = { targettarget = true }
 
@@ -356,6 +366,9 @@ local function UnitState(key, unit)
     st.hpTrack, st.hpChanged = hpTrack, NO_EVENTS[unit] and math.floor(GetTime() * 5) or changes[key .. ":hp"]
     local dead = Clean(SafeCall(UnitIsDeadOrGhost, unit))
     if dead then st.dead = Clean(SafeCall(UnitIsGhost, unit)) and "Ghost" or "Dead" end
+    if PARTY[unit] and Clean(SafeCall(UnitIsConnected, unit)) == false then
+        st.offline, st.color = true, OFFLINE
+    end
     if Readable(hp, hpMax) and hpMax > 0 then
         local frac = dead and 0 or math.max(0, math.min(1, hp / hpMax))
         st.hpFrac = frac
@@ -434,7 +447,7 @@ local function UnitState(key, unit)
     end
 
     -- Name (target ring, or if asked for).
-    if db[key .. "Name"] then
+    if db[key .. "Name"] or db[key .. "NameLine"] then
         local name = SafeCall(UnitName, unit)
         st.name = name -- may be hidden: handed to the font string as it is
         local level = CleanNumber(SafeCall(UnitLevel, unit))

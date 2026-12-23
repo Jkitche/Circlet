@@ -8,6 +8,7 @@ local playerRing = H.playerRing
 local targetRing = H.targetRing
 local totRing = H.totRing
 local petRing = H.petRing
+local partyRings = H.partyRings
 
 ---------------------------------------------------------------------------
 -- Registration (see Core/Registry.lua)
@@ -103,7 +104,7 @@ local FX_TEXT = {
     FullMana = { "Full mana shine", "A soft shine on the mana band while it's full." },
     Range = {
         "Out of range",
-        "The ring dims while your target is out of range: of your class's main attacks for an enemy (a hunter's Auto Shot or Raptor Strike), of your heals and buffs for a friend (or 28 yards, for classes with none).",
+        "The ring dims while your target is out of range: of your class's main attacks for an enemy (a hunter's Auto Shot or Raptor Strike), of your heals and buffs for a friend (or 28 yards, out of combat only, for classes with none).",
     },
     Tapped = {
         "Tagged by others",
@@ -160,6 +161,60 @@ local FX_TEXT = {
     },
 }
 
+-- The options box for a ring's name line (NameLine.lua). colorsName: what "class color" is called
+-- for it (a target can be a creature).
+local LINE_ENDS = { rounded = "Rounded", pointed = "Pointed", flat = "Flat", chevron = "Chevron" }
+local LINE_END_ORDER = { "rounded", "pointed", "flat", "chevron" }
+local LINE_COLOR_ORDER = { "class", "custom" }
+local function NameLineBox(O, key, colorsName)
+    local modes = { class = colorsName or "Class color", custom = "Custom" }
+    local function Off() return not db[key .. "NameLine"] end
+    local args = {
+        on = O.Toggle(
+            1,
+            key .. "NameLine",
+            "Name line",
+            "A line running off the bottom of the ring with the name on it. It's part of the ring for clicks and "
+                .. "tooltips. The name then leaves the middle of the ring."
+        ),
+        side = O.Select(
+            2,
+            key .. "LineSide",
+            "Side",
+            { left = "Left", right = "Right" },
+            { "left", "right" },
+            "Which way the line runs from the bottom of the ring."
+        ),
+        ending = O.Select(3, key .. "LineEnd", "End", LINE_ENDS, LINE_END_ORDER, "The shape of the line's far end."),
+        textMode = O.Select(
+            4,
+            key .. "TextColor",
+            "Name color",
+            modes,
+            LINE_COLOR_ORDER,
+            "The name in its " .. modes.class:lower() .. ", or in one you pick."
+        ),
+        text = O.Color(5, key .. "Colors", "Text", "Custom name color", "The name's color, with Name color on Custom."),
+        lineMode = O.Select(
+            6,
+            key .. "LineColor",
+            "Line color",
+            modes,
+            LINE_COLOR_ORDER,
+            "The line in the " .. modes.class:lower() .. ", or in one you pick."
+        ),
+        line = O.Color(7, key .. "Colors", "Line", "Custom line color", "The line's color, with Line color on Custom."),
+        length = O.Range(8, key .. "LineLength", "Length", 20, 250, 5, "How far the line runs past the ring's edge."),
+        thickness = O.Range(9, key .. "LineThickness", "Thickness", 2, 24, 1, "How thick the line is."),
+    }
+    for name, o in pairs(args) do
+        if name ~= "on" then o.disabled = Off end
+    end
+    args.text.disabled = function() return Off() or db[key .. "TextColor"] ~= "custom" end
+    args.line.disabled = function() return Off() or db[key .. "LineColor"] ~= "custom" end
+    return O.Box(2.06, "Name line", args)
+end
+
 local function Register(spec)
     local key = spec.key
     local defaults = {
@@ -174,10 +229,10 @@ local function Register(spec)
         [key .. "Trail"] = true,
         [key .. "BigHit"] = spec.bigHit and true or false,
         [key .. "Menu"] = true, -- right-click menu
-        [key .. "Tooltip"] = (key == "playerHp" or key == "targetHp") and true or nil, -- the unit's tooltip on hover
+        [key .. "Tooltip"] = (key == "playerHp" or key == "targetHp" or key == "party") and true or nil, -- the unit's tooltip on hover
         [key .. "ValueTip"] = true, -- over the health or power band: its values (Menus.lua)
         -- (and <key>Fx<Name> for each effect it has: added below)
-        [key .. "ClickTarget"] = (key == "playerHp") and true or nil, -- your ring: left-click targets you
+        [key .. "ClickTarget"] = spec.click and true or nil, -- left-click targets the unit (yours, the party's)
         [key .. "BigHitSize"] = 15,
         [key .. "HealthTextSize"] = 100, -- text sizes, % of the usual size for the ring
         [key .. "PowerTextSize"] = 100,
@@ -200,7 +255,7 @@ local function Register(spec)
         [key .. "AuraTime"] = spec.auras ~= nil and true or nil,
         [key .. "AuraTextSize"] = spec.auras ~= nil and 100 or nil,
         [key .. "Level"] = spec.level and true or false, -- level badge, bottom left
-        [key .. "Elite"] = (spec.level and key ~= "playerHp" and key ~= "petHp") and true or nil, -- wings on it for elites
+        [key .. "Elite"] = (spec.level and not spec.noElite) and true or nil, -- wings on it for elites
         [key .. "CombatIcon"] = spec.combat and true or nil, -- in-combat badge (your ring)
         [key .. "Portrait"] = false, -- the unit's portrait filling the middle
         [key .. "PortraitAlpha"] = 70,
@@ -216,6 +271,24 @@ local function Register(spec)
         [key .. "Border"] = 2,
         [key .. "Colors"] = Colors(),
     }
+    -- The name line (NameLine.lua).
+    local line = spec.line
+    if line then
+        defaults[key .. "NameLine"] = line.on
+        defaults[key .. "LineSide"] = line.side -- "left" or "right"
+        defaults[key .. "LineEnd"] = "rounded" -- or "pointed", "flat", "chevron"
+        defaults[key .. "LineLength"] = line.length -- px past the ring's edge
+        defaults[key .. "LineThickness"] = line.thickness
+        defaults[key .. "TextColor"] = "class" -- or "custom": <key>Colors.Text
+        defaults[key .. "LineColor"] = "class" -- or "custom": <key>Colors.Line
+        defaults[key .. "Colors"].Text = { r = 1, g = 0.82, b = 0.25 }
+        defaults[key .. "Colors"].Line = { r = 0.6, g = 0.6, b = 0.65 }
+        -- The buffs and debuffs over the name on it, not round the ring.
+        if spec.auras ~= nil then defaults[key .. "AuraOnLine"] = false end
+    end
+    for k, v in pairs(spec.extra or {}) do
+        defaults[key .. k] = v
+    end
     -- Its badges where they've always been.
     for badge, b in pairs(Badges.badges) do
         if b[key] then defaults[key .. "Pos" .. badge] = b[key] end
@@ -232,6 +305,7 @@ local function Register(spec)
         since = spec.since or "1.5.0",
         class = spec.class,
         ring = spec.ring,
+        edit = spec.edit,
         alwaysInCombat = true,
         preview = spec.preview,
         slash = spec.slash,
@@ -261,14 +335,8 @@ local function Register(spec)
                             general = Box(2, "General", {
                                 enabled = Toggle(1, key .. "Enabled", "Show " .. spec.what, spec.toggleDesc),
                                 show = Select(2, key .. "Show", "Show", SHOW_NAMES, SHOW_ORDER, spec.showDesc),
-                                clickTarget = key == "playerHp"
-                                        and Toggle(
-                                            8.4,
-                                            key .. "ClickTarget",
-                                            "Click to target yourself",
-                                            "Left-click your ring to target yourself, as on your player frame. Off: left clicks "
-                                                .. "go through to the world. In combat it stays where the ring was when the fight started."
-                                        )
+                                clickTarget = spec.click
+                                        and Toggle(8.4, key .. "ClickTarget", spec.click[1], spec.click[2])
                                     or nil,
                                 menu = Toggle(
                                     8.5,
@@ -277,8 +345,9 @@ local function Register(spec)
                                     "Right-click the ring for the game's own menu for "
                                         .. spec.menuWho
                                         .. ", as on its "
-                                        .. "frame (Set Focus, raid marks, whisper, inspect...). Left clicks still go through to "
-                                        .. "the world. In combat it stays where the ring was when the fight started."
+                                        .. "frame (Set Focus, raid marks, whisper, inspect...). "
+                                        .. (spec.click and "" or "Left clicks still go through to the world. ")
+                                        .. "In combat it stays where the ring was when the fight started."
                                 ),
                                 tooltip = Toggle(
                                     8.6,
@@ -361,7 +430,7 @@ local function Register(spec)
                                         "Level badge",
                                         "The level on a small disc on the ring"
                                             .. (
-                                                (key == "playerHp" or key == "petHp") and "."
+                                                spec.noElite and "."
                                                 or ", in the game's difficulty "
                                                     .. 'colors ("??" when it\'s too high to tell). The name then leaves its level off.'
                                             ),
@@ -411,7 +480,7 @@ local function Register(spec)
                                     end
                                 end
                                 if n == 0 then return nil end
-                                if key ~= "playerHp" and key ~= "petHp" and spec.level then
+                                if spec.level and not spec.noElite then
                                     local t = Toggle(
                                         90,
                                         key .. "Elite",
@@ -503,8 +572,8 @@ local function Register(spec)
                                     -- (the badges have their own box)
                                     if fxOn[name] and fxOn[name][key] and not Badges.badges[name] then
                                         n = n + 1
-                                        args["fx" .. name] =
-                                            Toggle(i, key .. "Fx" .. name, FX_TEXT[name][1], FX_TEXT[name][2])
+                                        local text = spec.fxText and spec.fxText[name] or FX_TEXT[name][2]
+                                        args["fx" .. name] = Toggle(i, key .. "Fx" .. name, FX_TEXT[name][1], text)
                                         if name == "Fall" then
                                             args.fxFallPreview = Execute(
                                                 i + 0.5,
@@ -552,6 +621,14 @@ local function Register(spec)
                                                     .. " buffs and debuffs round the ring, with the time left as "
                                                     .. "a sweep and stack counts: debuffs on the inner row (bordered in their type's "
                                                     .. "color), buffs outside them."
+                                            ),
+                                            onLine = Toggle(
+                                                1.5,
+                                                key .. "AuraOnLine",
+                                                "On the name line",
+                                                "Put them in rows over the name on the name line, as wide as the line, instead "
+                                                    .. "of round the ring: debuffs nearest the name, buffs above. Needs the name "
+                                                    .. "line on."
                                             ),
                                             dir = Select(
                                                 2,
@@ -646,6 +723,10 @@ local function Register(spec)
                                         for name, a in pairs(args) do
                                             if name ~= "on" then a.disabled = Off end
                                         end
+                                        args.onLine.disabled = function() return Off() or not db[key .. "NameLine"] end
+                                        args.dir.disabled = function() -- (the line has its own side)
+                                            return Off() or (db[key .. "NameLine"] and db[key .. "AuraOnLine"])
+                                        end
                                         return Box(2.35, "Buffs & debuffs", args)
                                     end)()
                                 or nil,
@@ -682,9 +763,14 @@ local function Register(spec)
                         }
                     )
                 )
+                if line then tab.args.nameLine = NameLineBox(O, key, spec.colorsName) end
+                for name, box in pairs(spec.boxes and spec.boxes(O) or {}) do
+                    tab.args[name] = box
+                end
                 local g = tab.args.bands.args
                 g.powerText.disabled = function() return not db[key .. "Power"] end
                 g.split.disabled = function() return db[key .. "Text"] ~= "both" end
+                g.name.disabled = function() return line and db[key .. "NameLine"] end -- (the name's on the line)
 
                 return tab
             end,
@@ -704,9 +790,17 @@ Register({
     x = -230,
     bigHit = true,
     level = true,
+    noElite = true,
+    click = {
+        "Click to target yourself",
+        "Left-click your ring to target yourself, as on your player frame. Off: left clicks "
+            .. "go through to the world. In combat it stays where the ring was when the fight started.",
+    },
     combat = true,
     float = true,
     auras = false,
+    -- (Toward the middle of the screen, as the target's: outward are the pet and target of target.)
+    line = { on = false, side = "right", length = 110, thickness = 10 },
     menuWho = "yourself",
     preview = ns.PreviewPlayerHpRing,
     slash = { "health", "hp" },
@@ -742,6 +836,8 @@ Register({
     level = true,
     float = true,
     auras = true,
+    line = { on = false, side = "left", length = 110, thickness = 10 },
+    colorsName = "Class / reaction color",
     menuWho = "your target",
     preview = ns.PreviewTargetHpRing,
     slash = { "targethealth", "thp" },
@@ -814,6 +910,7 @@ Register({
     size = 70,
     thickness = 8,
     level = true,
+    noElite = true,
     float = true,
     menuWho = "your pet",
     preview = ns.PreviewPetHpRing,
@@ -834,4 +931,88 @@ Register({
     portraitLabel = "Use pet portrait as center frame",
     portraitDesc = "Your pet's portrait fills the middle of the ring, behind the numbers, and changes when you "
         .. "summon another. In edit mode and previews your own portrait stands in.",
+})
+
+local LAYOUT_NAMES = { down = "Downward", up = "Upward", right = "To the right", left = "To the left" }
+local LAYOUT_ORDER = { "down", "up", "right", "left" }
+
+Register({
+    key = "party",
+    edit = {
+        set = function(on)
+            for _, ring in ipairs(partyRings) do
+                ring.SetEditing(on)
+            end
+        end,
+        get = function() return partyRings[1].IsEditing() end,
+    },
+    title = "Party",
+    order = 12.99,
+    pageOrder = 5,
+    since = "1.6.0",
+    show = "always",
+    name = true,
+    colorMode = "class",
+    x = -600,
+    fromTop = 200,
+    size = 80,
+    thickness = 8,
+    level = true,
+    noElite = true,
+    click = {
+        "Click to target",
+        "Left-click a member's ring to target them, as on their party frame; with a spell waiting for a target, "
+            .. "it's cast on them. Off: left clicks go through to the world. In combat the rings stay clickable "
+            .. "where they were when the fight started.",
+    },
+    menuWho = "that party member",
+    preview = ns.PreviewPartyRings,
+    slash = { "party" },
+    help = "preview the party rings",
+    toggleName = "Party rings",
+    toggleDesc = "A ring for each member of your party: health and power, clickable like their frames.",
+    gameBar = "the game's party frames",
+    pageName = "Party",
+    header = "Party Rings",
+    what = "party rings",
+    intro = "A ring for each of the other four in your party: health round the ring in their class color, and mana, "
+        .. "rage or energy in a thinner band inside it, with the name. Left-click one to target them, right-click "
+        .. "for their menu. The four share these settings and move together: drag any of them.",
+    showDesc = "Whenever you're in a party; when you're in combat or they aren't at full health; or only in combat.",
+    nameLabel = "Show names",
+    nameDesc = "The member's name inside the ring, above the health, when the name line is off.",
+    portraitLabel = "Use portraits as center frames",
+    portraitDesc = "Each member's portrait fills the middle of their ring, behind the numbers. In edit mode and "
+        .. "previews your own portrait stands in.",
+    fxText = {
+        Range = "A ring dims while that member is out of range of your heals and buffs (or 28 yards, out of combat only, for classes with none).",
+        Cure = "A glow round the ring in the debuff's type color (blue magic, green poison, purple curse, brown "
+            .. "disease) while that member has a debuff you can remove.",
+    },
+    extra = {
+        Layout = "down", -- which way the rings go from the first: down, up, right, left
+        Gap = 22, -- px between them
+        InRaid = false, -- show them in a raid too (the rest of your own group)
+    },
+    line = { on = true, side = "right", length = 70, thickness = 8 },
+    boxes = function(O)
+        local party = O.Box(2.05, "Party", {
+            layout = O.Select(
+                1,
+                "partyLayout",
+                "Direction",
+                LAYOUT_NAMES,
+                LAYOUT_ORDER,
+                "Which way the rings line up from the first member's."
+            ),
+            gap = O.Range(2, "partyGap", "Spacing", 0, 120, 2, "Space between the rings, in pixels."),
+            raid = O.Toggle(
+                3,
+                "partyInRaid",
+                "Show in raids",
+                "In a raid, show the rings for the rest of your own raid group. Off: they hide in a raid."
+            ),
+        })
+        return { layout = party }
+    end,
 })

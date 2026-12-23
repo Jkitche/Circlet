@@ -139,7 +139,14 @@ local function JoltOn(key) return ON.Jolt[key] and db[key .. "FxJolt"] end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local UNIT_KEY = { player = "playerHp", target = "targetHp" }
+local UNIT_KEY = {
+    player = "playerHp",
+    target = "targetHp",
+    party1 = "party1",
+    party2 = "party2",
+    party3 = "party3",
+    party4 = "party4",
+}
 
 -- Fall damage. The game doesn't say a hit was from falling, so: watch for a fall (IsFalling,
 -- not flying or swimming) of FALL_MIN seconds or more, and a wound on you within a moment of

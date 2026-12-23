@@ -16,8 +16,11 @@ local petRing = H.petRing
 -- fade and slide freely): out of combat each button follows its ring where it actually is (auto-
 -- arrange included) and shows exactly while the ring does; in combat the game shows and hides it
 -- itself (a state driver: while the unit exists), where it was when combat started. Left clicks
--- pass through to the world, except on your own ring with <key>ClickTarget on, where a left
--- click targets you (type1 = target, as on the player frame); in edit mode the buttons step
+-- pass through to the world, except on rings with <key>ClickTarget on (yours and the party's),
+-- where a left click targets the unit (type1 = target, as on its frame; with a spell waiting for
+-- a target, casts it on them). Someone who joins or comes back in the middle of a fight gets
+-- a clickable ring too: each party button is handed to the game whether its spot's filled or not.
+-- In edit mode the buttons step
 -- aside so the rings can be dragged.
 local MENU_RINGS = {
     { key = "playerHp", unit = "player", ring = playerRing, name = "CircletPlayerHpMenu" },
@@ -25,6 +28,10 @@ local MENU_RINGS = {
     { key = "totHp", unit = "targettarget", ring = totRing, name = "CircletTotHpMenu" },
     { key = "petHp", unit = "pet", ring = petRing, name = "CircletPetHpMenu" },
 }
+for i, ring in ipairs(H.partyRings) do
+    MENU_RINGS[#MENU_RINGS + 1] =
+        { key = "party" .. i, unit = "party" .. i, ring = ring, name = "CircletParty" .. i .. "Menu", party = true }
+end
 local menuDebug = {}
 
 local function MenuButton(m)
@@ -105,10 +112,13 @@ end
 -- Where the ring is: its real center if it has one, else its saved spot.
 local function RingSpot(m)
     local f = m.ring.frame
-    local size = f:GetWidth()
+    -- A party ring that isn't up may never have been drawn, or been moved since: its saved size
+    -- and spot, where it'll appear when someone joins.
+    local placed = not m.party or f:IsVisible()
+    local size = placed and f:GetWidth()
     if not size or size <= 0 then size = tonumber(db[m.key .. "Size"]) or 110 end
     local x, y = f:GetCenter()
-    if x and y then
+    if x and y and placed then
         local k = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
         return "BOTTOMLEFT", x * k, y * k, size * k
     end
@@ -117,12 +127,15 @@ end
 
 local function PlaceMenu(m, b)
     local rel, x, y, size = RingSpot(m)
-    local k = string.format("%s:%.1f:%.1f:%.1f", rel, x, y, size)
+    -- The name line and the name on it are part of the button too.
+    local left, right = ns.NameLineReach(m.key)
+    local k = string.format("%s:%.1f:%.1f:%.1f:%d:%d", rel, x, y, size, left, right)
     if m.spot == k then return end
     m.spot = k
     b:ClearAllPoints()
     b:SetPoint("CENTER", UIParent, rel, x, y)
     b:SetSize(size, size)
+    if b.SetHitRectInsets then b:SetHitRectInsets(-left, -right, 0, 0) end
 end
 
 -- Out of combat: follow the ring, shown while it is.
@@ -158,7 +171,9 @@ local function HandOver()
             SetClicks(m, b)
             PlaceMenu(m, b)
             if RegisterStateDriver then
-                pcall(RegisterStateDriver, b, "visibility", "[@" .. m.unit .. ",exists] show; hide")
+                local when = "[@" .. m.unit .. ",exists] show; hide"
+                if m.party and not db.partyInRaid then when = "[group:raid] hide; " .. when end
+                pcall(RegisterStateDriver, b, "visibility", when)
                 m.driver = true
             end
         end

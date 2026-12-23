@@ -93,6 +93,7 @@ Rings\Health\Auras.lua
 Rings\Health\Hidden.lua
 Rings\Health\Bands.lua
 Rings\Health\Parts.lua
+Rings\Health\NameLine.lua
 Rings\Health\Draw.lua
 Rings\Health\Menus.lua
 Rings\Health\Events.lua

@@ -330,7 +330,8 @@ end
 -- buffs (and resurrects, for a dead one) for a friend. In range if any of them reach (a
 -- hunter's Auto Shot or Raptor Strike, so the dead zone between doesn't count as out); out if
 -- none do. A friend you have no spell for (rogues, warriors...) is checked by the game's follow
--- distance (CheckInteractDistance, 28 yards; readable for friends, even in combat). Left alone
+-- distance (CheckInteractDistance, 28 yards), out of combat only: in a fight that's a protected
+-- function, and just calling it is an error (pcall doesn't stop the game reporting it). Left alone
 -- if nothing can be checked, and never for yourself. The dim is the ring's own fade
 -- (ns.SetRingDim), so it eases and goes with its opacity setting.
 local RANGE_SPELLS = {
@@ -370,7 +371,7 @@ local function InRange(id, unit)
         return v == 1 or v == true
     end
 end
-local rangeAt, rangeOut = -math.huge, nil
+local ranges = {} -- ring key -> { at = when it was last checked, out = out of range then }
 
 -- Whether any of these spells reach the unit: true, false, or nil if none could be checked.
 local function SpellsReach(list, unit)
@@ -394,25 +395,36 @@ local function DrawRange(key, fx, st, frame, geom, d, now)
         local enemy = Clean(SafeCall(UnitCanAttack, "player", unit))
         local friend = not enemy and Clean(SafeCall(UnitCanAssist, "player", unit))
         if (enemy and not st.dead) or friend then
-            if now - rangeAt >= 0.2 then
-                rangeAt = now
+            local seen = ranges[key]
+            if not seen then
+                seen = { at = -math.huge }
+                ranges[key] = seen
+            end
+            if now - seen.at >= 0.2 then
+                seen.at = now
                 local _, class = UnitClass("player")
                 class = Clean(class) or ""
                 local reach = SpellsReach((enemy and RANGE_SPELLS or FRIEND_SPELLS)[class], unit)
-                if reach == nil and friend and CheckInteractDistance then
+                local fighting = (InCombatLockdown and InCombatLockdown())
+                    or Clean(SafeCall(UnitAffectingCombat, "player"))
+                if reach == nil and friend and not fighting and CheckInteractDistance then
                     local v = Clean(SafeCall(CheckInteractDistance, unit, 4))
                     if v ~= nil and not IsSecret(v) then reach = v and true or false end
                 end
-                rangeOut = reach == false
+                seen.out = reach == false
             end
-            out = rangeOut and true or false
+            out = seen.out and true or false
         end
     end
     if ns.SetRingDim then ns.SetRingDim(key, out and 0.4 or 1) end
 end
 ns.VitalsRangeSpells = RANGE_SPELLS -- tests
 ns.VitalsFriendSpells = FRIEND_SPELLS
-ns.Listen({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED" }, function() rangeAt = -math.huge end)
+ns.Listen({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE" }, function()
+    for _, seen in pairs(ranges) do
+        seen.at = -math.huge
+    end
+end)
 
 -- Loot: while a dead target still has loot for you (CanLootUnit, checked twice a second), the
 -- whole ring sparkles: a soft gold sheen over it and star glints twinkling in and out all over

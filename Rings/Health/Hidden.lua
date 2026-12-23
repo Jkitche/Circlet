@@ -112,11 +112,9 @@ local REACTION = {
     friendly = { r = 0.25, g = 0.8, b = 0.3 },
     tapped = { r = 0.5, g = 0.5, b = 0.5 },
 }
-local function HealthColor(key, unit)
-    local c = db[key .. "Colors"]
-    -- Tagged by someone else (the Tapped effect): grey, whatever the color mode.
-    if db[key .. "FxTapped"] and Clean(SafeCall(UnitIsTapDenied, unit)) then return REACTION.tapped end
-    if db[key .. "ColorMode"] ~= "class" then return c.health end
+-- A unit's own color: a player's class color, a creature's by how it feels about you; `default`
+-- if the game won't say. (Shared tables: not for changing.)
+local function UnitColor(unit, default)
     if Clean(SafeCall(UnitIsPlayer, unit)) then
         local _, class = SafeCall(UnitClass, unit)
         class = Clean(class)
@@ -125,8 +123,7 @@ local function HealthColor(key, unit)
                 (C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(class))
                 or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class])
             )
-        if cc then return { r = cc.r, g = cc.g, b = cc.b } end
-        return c.health
+        return cc or default
     end
     if Clean(SafeCall(UnitIsTapDenied, unit)) then return REACTION.tapped end
     local reaction = CleanNumber(SafeCall(UnitReaction, unit, "player"))
@@ -138,7 +135,15 @@ local function HealthColor(key, unit)
         end
         return REACTION.friendly
     end
-    return c.health
+    return default
+end
+
+local function HealthColor(key, unit)
+    local c = db[key .. "Colors"]
+    -- Tagged by someone else (the Tapped effect): grey, whatever the color mode.
+    if db[key .. "FxTapped"] and Clean(SafeCall(UnitIsTapDenied, unit)) then return REACTION.tapped end
+    if db[key .. "ColorMode"] ~= "class" then return c.health end
+    return UnitColor(unit, c.health)
 end
 
 local function PowerColor(key, token)
@@ -168,6 +173,7 @@ H.Gate = Gate
 H.HiddenPercent100 = HiddenPercent100
 H.Short = Short
 H.HealthColor = HealthColor
+H.UnitColor = UnitColor
 H.PowerColor = PowerColor
 H.InCombat = InCombat
 H.REACTION = REACTION

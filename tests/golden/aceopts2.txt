@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=105 execute=239 range=587 select=173 toggle=439
+counts: color=116 execute=245 range=614 select=194 toggle=469
 general (General)
 progress (Progress)
   xp (XP)
@@ -15,6 +15,7 @@ vitals (Health rings)
   targetHp (Target health)
   totHp (Target of target)
   petHp (Pet health)
+  party (Party)
 combat (Combat & casting)
   cast (Casting)
   targetCast (Target casting)

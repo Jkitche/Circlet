@@ -107,6 +107,13 @@ local ON = {
     PvP = { playerHp = true },
     Pending = { playerHp = true },
 }
+-- The party rings: one set of settings ("party", for the options), four rings (party1...).
+local PARTY_KEYS = { "party", "party1", "party2", "party3", "party4" }
+for _, name in ipairs({ "Mark", "Death", "Heal", "Jolt", "Range", "Cure" }) do
+    for _, key in ipairs(PARTY_KEYS) do
+        ON[name][key] = true
+    end
+end
 ns.VITALS_FX = ON
 
 local function On(key, name) return ON[name][key] and db[key .. "Fx" .. name] end
@@ -164,6 +171,9 @@ local BADGES = {
     Leader = { "Group leader", "The leader crown and master looter's bag.", playerHp = "top" },
     PvP = { "PvP flag", "Your faction's crest while you're flagged for PvP.", playerHp = "right" },
 }
+for _, key in ipairs(PARTY_KEYS) do
+    BADGES.Level[key], BADGES.Mark[key] = "bottomleft", "topleft"
+end
 local BADGE_ORDER =
     { "Level", "Combat", "Mark", "Stance", "Skin", "Quest", "Faction", "CC", "Durability", "Leader", "PvP" }
 

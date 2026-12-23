@@ -68,10 +68,19 @@ end
 -- That way every ring helper (layout, dragging, edit mode) works on them unchanged.
 -- Ring groups: several rings that share one set of settings. Ring N's settings are
 -- read as <group>N<Setting> and map onto the shared <group><Setting>, offset per ring:
--- quest rings (pin) stack downward, totem rings (totem) sit side by side.
+-- quest rings (pin) stack downward, totem rings (totem) sit side by side, party rings (party)
+-- go whichever way partyLayout says, partyGap apart.
 local GROUPS = {
     pin = { axis = "FromTop", gap = 12 },
     totem = { axis = "X", gap = 8 },
+    party = { axis = "FromTop", gap = 22, gapKey = "partyGap", layoutKey = "partyLayout" },
+}
+-- A group's layout setting: which way its rings go from the first one.
+local LAYOUTS = {
+    down = { "FromTop", 1 },
+    up = { "FromTop", -1 },
+    right = { "X", 1 },
+    left = { "X", -1 },
 }
 local function GroupKey(k)
     local group, i, field = k:match("^(%l+)(%d+)(%u%a*)$")
@@ -80,14 +89,24 @@ local function GroupKey(k)
     return group, tonumber(i), field, g
 end
 
-local function GroupOffset(group, i, g) return (i - 1) * ((CircletDB[group .. "Size"] or 0) + g.gap) end
+-- How far ring i's `field` is from the group's shared one (0 unless it's the axis they're along).
+local function GroupOffset(group, i, field, g)
+    local axis, dir, gap = g.axis, 1, g.gap
+    local layout = g.layoutKey and LAYOUTS[CircletDB[g.layoutKey]]
+    if layout then
+        axis, dir = layout[1], layout[2]
+    end
+    if field ~= axis then return 0 end
+    if g.gapKey then gap = tonumber(CircletDB[g.gapKey]) or gap end
+    return dir * (i - 1) * ((CircletDB[group .. "Size"] or 0) + gap)
+end
 
 local db = setmetatable({}, {
     __index = function(_, k)
         local group, i, field, g = GroupKey(k)
         if group then
             local v = CircletDB[group .. field]
-            if field == g.axis and v then v = v + GroupOffset(group, i, g) end
+            if v and (field == "X" or field == "FromTop") then v = v + GroupOffset(group, i, field, g) end
             return v
         end
         return CircletDB[k]
@@ -95,7 +114,7 @@ local db = setmetatable({}, {
     __newindex = function(_, k, v)
         local group, i, field, g = GroupKey(k)
         if group then
-            if field == g.axis and v then v = v - GroupOffset(group, i, g) end
+            if v and (field == "X" or field == "FromTop") then v = v - GroupOffset(group, i, field, g) end
             CircletDB[group .. field] = v
             return
         end
