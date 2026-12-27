@@ -1,6 +1,6 @@
 registered: true
 validate: true nil
-counts: color=116 execute=245 range=614 select=194 toggle=469
+counts: color=120 execute=245 range=614 select=195 toggle=479
 general (General)
 progress (Progress)
   xp (XP)

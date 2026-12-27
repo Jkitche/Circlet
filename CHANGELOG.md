@@ -9,16 +9,22 @@
   (you come first). Where the game hides the details in combat, it shows "Controlled" with the
   game's own countdown. `/circ cc` previews it; `/circ ccdebug` shows what the game reports.
 - **Party rings** (new; Health > Party). A ring for each of the other four in your party: health in
-  their class color, power inside it, name, level and raid marker. Left-click a ring to target that
+  their class color, power inside it, name, level, role (shield, cross or sword) and raid marker. Left-click a ring to target that
   member (or cast a waiting spell on them), right-click for their menu, hover for their tooltip, in
-  combat too. They dim out of range and glow for debuffs you can remove. The four share one set of
+  combat too. They turn grey when a member dies, glow gold
+  while someone resurrects them, get an outline when you target them, dim out of range and glow for debuffs you can remove. The four share one set of
   settings and move together: down, up or sideways, any spacing. Hidden in raids unless you say
-  so, and they can hide the game's party frames. `/circ party`. Each name stands on a line running
+  so, and they can hide the game's party frames. "Show self" adds your own ring in the first spot. `/circ party`. Each name stands on a line running
   off the bottom of its ring, to the left or right, with a rounded, pointed, flat or chevron end,
-  and the name and line each in class color or one you pick.
+  and the name and line each in class color or one you pick. "Join to the ring" leaves out the
+  black edge between them. When its owner dies the line cracks and darkens with the ring.
 - **Name line for your own and your target's ring** (off by default; Name line on each one's page):
   the same line, ends and colors as the party rings. With it on, "On the name line" under Buffs &
-  debuffs puts their icons in rows over the name instead of round the ring.
+  debuffs puts their icons in rows over the name instead of round the ring. Your ring gets the
+  party rings' outline too, while you target yourself.
+- **Incoming heals** on your own and the party's rings: while a heal is being cast on someone, the
+  part of the band it should fill shows ahead of their health, with the expected amount. On by
+  default; its switch is under Effects and its color under Colors.
 - **Honor ring** (new; Progress > Honor). Your progress to the next PvP rank, with the rank's name
   for your faction (Sergeant / Corporal ...) and its insignia. Pops up on honor gains ("+45 honor",
   with this week's total) and when the weekly rank change comes in. Horde red or Alliance blue by

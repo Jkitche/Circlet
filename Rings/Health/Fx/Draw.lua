@@ -40,6 +40,7 @@ local DrawLowMana = FX.DrawLowMana
 local DrawLeader = FX.DrawLeader
 local DrawPvP = FX.DrawPvP
 local DrawPending = FX.DrawPending
+local DrawRole = FX.DrawRole
 
 local NONE = {}
 
@@ -88,6 +89,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
     if On(key, "PvP") then DrawPvP(key, fx, st, frame, geom, d, now) end
     if On(key, "Pending") then DrawPending(key, fx, st, frame, geom, d, now) end
     if On(key, "Mark") then DrawMark(key, fx, st, frame, geom, d) end
+    if On(key, "Role") then DrawRole(key, fx, st, frame, geom, d) end
     if On(key, "Range") then
         DrawRange(key, fx, st, frame, geom, d, now)
     elseif ns.SetRingDim then
@@ -178,15 +180,7 @@ fallWatch:SetScript("OnUpdate", function()
     end
 end)
 
-ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag)
-    local key = UNIT_KEY[unit]
-    if not key then return end
-    action, flag = Clean(action), Clean(flag)
-    if unit == "player" and action == "WOUND" then
-        local now = GetTime()
-        woundAt = now
-        if not fallFired and now - landedAt < 0.6 then Splat(FX.fallSecs) end
-    end
+local function MarkHit(key, action, flag)
     if action == "HEAL" then
         Mark(key, "heal")
     elseif action == "WOUND" and (flag == "CRITICAL" or flag == "CRUSHING") then
@@ -198,6 +192,18 @@ ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag)
     elseif action == "PARRY" then
         Mark(key, "parry")
     end
+end
+ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag)
+    local key = UNIT_KEY[unit]
+    if not key then return end
+    action, flag = Clean(action), Clean(flag)
+    if unit == "player" and action == "WOUND" then
+        local now = GetTime()
+        woundAt = now
+        if not fallFired and now - landedAt < 0.6 then Splat(FX.fallSecs) end
+    end
+    MarkHit(key, action, flag)
+    if unit == "player" and db.partyShowSelf then MarkHit("party0", action, flag) end -- (your party ring)
 end)
 
 ns.Listen({ "PLAYER_REGEN_DISABLED" }, function() Mark("playerHp", "flare") end)

@@ -13,7 +13,7 @@ local Step = H.Step
 local HALF_PLANE = H.HALF_PLANE
 local easeNow = H.easeNow
 local changes = H.changes
-local UNIT_KEY = H.UNIT_KEY
+local KeysOf = H.KeysOf
 local portraitDirty = H.portraitDirty
 local floats = H.floats
 local AddFloat = H.AddFloat
@@ -27,25 +27,31 @@ ns.Listen({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "UNIT_MAXHEALTH:pla
 -- Portraits: a new target, or a portrait that changed (gear, shapeshift, a model loading in).
 -- Hidden changes: the game says a value changed (not how): the eased bars take the new value.
 ns.Listen({ "UNIT_HEALTH", "UNIT_MAXHEALTH" }, function(_, unit)
-    local key = UNIT_KEY[unit]
+    local key, self = KeysOf(unit)
     if key then changes[key .. ":hp"] = GetTime() end
+    if self then changes[self .. ":hp"] = GetTime() end
 end)
 ns.Listen({ "UNIT_POWER_UPDATE" }, function(_, unit)
-    local key = UNIT_KEY[unit]
+    local key, self = KeysOf(unit)
     if key then changes[key .. ":pw"] = GetTime() end
+    if self then changes[self .. ":pw"] = GetTime() end
 end)
 -- A new target: its bands start from its own values, not slide over from the last one's.
 -- Critical and crushing hits taken (UNIT_COMBAT: the kind of hit can be read, its size can't):
 -- with hidden values, the big hits.
-ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag, amount)
-    local key = UNIT_KEY[unit]
-    if not key then return end
-    action, flag = Clean(action), Clean(flag)
+local function Hit(key, action, flag, amount)
     AddFloat(key, action, flag, amount)
     if action == "WOUND" and (flag == "CRITICAL" or flag == "CRUSHING") then
         local tr = tracks[key .. ":hp"]
         if not tr or tr.hidden then bigHitAt[key] = GetTime() end -- readable: sized by the loss
     end
+end
+ns.Listen({ "UNIT_COMBAT" }, function(_, unit, action, flag, amount)
+    local key, self = KeysOf(unit)
+    if not key then return end
+    action, flag = Clean(action), Clean(flag)
+    Hit(key, action, flag, amount)
+    if self and db.partyShowSelf then Hit(self, action, flag, amount) end
 end)
 
 local function FreshStart(key)
@@ -83,7 +89,7 @@ end)
 ns.Listen({ "PLAYER_TARGET_CHANGED", "UNIT_PORTRAIT_UPDATE", "PLAYER_ENTERING_WORLD" }, function(event, unit)
     if event == "UNIT_PORTRAIT_UPDATE" then
         if unit == "player" then
-            portraitDirty.playerHp = true
+            portraitDirty.playerHp, portraitDirty.party0 = true, true
         elseif unit == "target" then
             portraitDirty.targetHp = true
         elseif unit == "pet" then
@@ -94,7 +100,7 @@ ns.Listen({ "PLAYER_TARGET_CHANGED", "UNIT_PORTRAIT_UPDATE", "PLAYER_ENTERING_WO
     else
         portraitDirty.targetHp = true
         if event == "PLAYER_ENTERING_WORLD" then
-            portraitDirty.playerHp = true
+            portraitDirty.playerHp, portraitDirty.party0 = true, true
             portraitDirty.petHp = true
         end
     end
@@ -104,6 +110,7 @@ ns.PreviewPlayerHpRing = function() playerRing.Preview(12) end
 ns.PreviewTotHpRing = function() totRing.Preview(12) end
 ns.PreviewPetHpRing = function() petRing.Preview(12) end
 ns.PreviewPartyRings = function()
+    if db.partyShowSelf then H.partySelfRing.Preview(12) end
     for _, ring in ipairs(H.partyRings) do
         ring.Preview(12)
     end

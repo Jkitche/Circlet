@@ -47,7 +47,8 @@ around the minimap. Most rings come with an animation of their own.
   middle, and your portrait or the target's if you like. Bands ease smoothly to new values, and
   can hide the game's own player, target and pet frames.
 - **Your party**, a clickable ring for each member in their class color, dimming out of range, with
-  the name on a line off the bottom of the ring. Your own and your target's rings can have that
+  the name on a line off the bottom of the ring, a role badge, an outline on whoever you target,
+  healing on its way, and your own ring among them if you like. Your own and your target's rings can have that
   line too, with buffs and debuffs over the name.
 - **Level badge** in the game's difficulty colors, with the target frame's elite or rare dragon.
 - **Buffs and debuffs** in an arc round the ring, with time sweeps, stacks, dispel-colored

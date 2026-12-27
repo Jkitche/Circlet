@@ -213,15 +213,29 @@ end
 -- A resurrect: being cast on you (UnitHasIncomingResurrection) or offered (its popup is up).
 -- A summon: C_SummonInfo's time left, or its popup. A soft glow round the ring breathing in and
 -- out, gold for a resurrect, purple for a summon, glints circling it, and the summon's time
--- left under the ring.
+-- left under the ring. A party member's ring has it for a resurrect being cast on them (their
+-- popup and summons can't be seen from here).
 local RES_POPUPS = { "RESURRECT", "RESURRECT_NO_SICKNESS", "RESURRECT_NO_TIMER" }
 
 local function PopupUp(name) return StaticPopup_Visible and Clean(SafeCall(StaticPopup_Visible, name)) and true or false end
 
-local function Waiting()
+-- Is a resurrect being cast on them? The game can leave UnitHasIncomingResurrection set after
+-- they're up again, so it only counts while they're dead; and one left over from before they
+-- died is ignored until the game clears it.
+local leftOver = {}
+local function BeingRaised(key, unit, dead)
+    if not Clean(SafeCall(UnitHasIncomingResurrection, unit)) then
+        leftOver[key] = nil
+        return false
+    end
+    if not dead then leftOver[key] = true end
+    return not leftOver[key]
+end
+
+local function Waiting(dead)
     local left = C_SummonInfo and CleanNumber(SafeCall(C_SummonInfo.GetSummonConfirmTimeLeft))
     if (left and left > 0) or PopupUp("CONFIRM_SUMMON") then return "summon", left end
-    if Clean(SafeCall(UnitHasIncomingResurrection, "player")) then return "res" end
+    if BeingRaised("playerHp", "player", dead) then return "res" end
     for _, name in ipairs(RES_POPUPS) do
         if PopupUp(name) then return "res" end
     end
@@ -232,7 +246,12 @@ local PENDING_COLOR = { res = { 1, 0.85, 0.45 }, summon = { 0.7, 0.4, 1 } }
 
 local function DrawPending(key, fx, st, frame, geom, d, now)
     if not st.unit then return end
-    local what, left = Waiting()
+    local what, left
+    if st.unit == "player" then
+        what, left = Waiting(st.dead)
+    elseif BeingRaised(key, st.unit, st.dead) then
+        what = "res"
+    end
     if not what then return end
     local c = PENDING_COLOR[what]
     local breath = 0.5 + 0.5 * math.sin(now * 2.5)

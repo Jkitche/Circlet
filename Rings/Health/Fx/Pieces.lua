@@ -56,7 +56,11 @@ local FX = ns.HealthFx
 --                         bag beside it
 --   PvP        (you)      your faction's crest at the right while you're flagged for PvP, with
 --                         the time left once it's wearing off
+--   Role       (party)    tank, healer or damage: a badge with a shield, cross or sword
 --   Pending    (you)      a glow round your ring while a resurrect or summon waits for you
+--              (party)    the same while a resurrect is being cast on them
+--   Incoming   (you, party) healing on its way: a pale stretch past the end of the health and
+--                         its amount (Rings/Health/Incoming.lua)
 --
 -- What the game hides from addons in combat shapes some of them. Health and power can be
 -- hidden: thresholds (20%, 30%, full) are checked by running the hidden percentage through
@@ -106,10 +110,12 @@ local ON = {
     Leader = { playerHp = true },
     PvP = { playerHp = true },
     Pending = { playerHp = true },
+    Incoming = { playerHp = true },
+    Role = {}, -- (the party rings, below)
 }
 -- The party rings: one set of settings ("party", for the options), four rings (party1...).
-local PARTY_KEYS = { "party", "party1", "party2", "party3", "party4" }
-for _, name in ipairs({ "Mark", "Death", "Heal", "Jolt", "Range", "Cure" }) do
+local PARTY_KEYS = { "party", "party0", "party1", "party2", "party3", "party4" }
+for _, name in ipairs({ "Mark", "Death", "Heal", "Jolt", "Range", "Cure", "Pending", "Role", "Incoming" }) do
     for _, key in ipairs(PARTY_KEYS) do
         ON[name][key] = true
     end
@@ -170,12 +176,13 @@ local BADGES = {
     Durability = { "Durability", "The anvil when your gear is damaged or broken.", playerHp = "left" },
     Leader = { "Group leader", "The leader crown and master looter's bag.", playerHp = "top" },
     PvP = { "PvP flag", "Your faction's crest while you're flagged for PvP.", playerHp = "right" },
+    Role = { "Role", "The tank, healer or damage badge." },
 }
 for _, key in ipairs(PARTY_KEYS) do
-    BADGES.Level[key], BADGES.Mark[key] = "bottomleft", "topleft"
+    BADGES.Level[key], BADGES.Mark[key], BADGES.Role[key] = "bottomleft", "topleft", "topright"
 end
 local BADGE_ORDER =
-    { "Level", "Combat", "Mark", "Stance", "Skin", "Quest", "Faction", "CC", "Durability", "Leader", "PvP" }
+    { "Level", "Combat", "Mark", "Stance", "Skin", "Quest", "Faction", "CC", "Durability", "Leader", "PvP", "Role" }
 
 -- The spot a badge is at on a ring, and its angle (degrees, 0 = right, counter-clockwise).
 local function BadgeSpot(key, badge)

@@ -81,8 +81,16 @@ local function F(secret) local f = { a = 1, m = true }
 -- The mock can't fail a comparison with a table the way the game does, so make it: any compare errors.
 CompactPartyFrame = F(true); PartyFrame = F(false)
 for i = 1, 5 do _G["CompactPartyFrameMember" .. i] = F(true) end
+-- The target outline ignores its parent's alpha, as a child frame does; the name doesn't.
+local M1 = CompactPartyFrameMember1
+local function R(ignores) local r = F(true) r.ig = ignores
+  function r:IsIgnoringParentAlpha() return self.ig end function r:SetIgnoreParentAlpha(v) self.ig = v end return r end
+M1.selectionHighlight, M1.name, M1.kid = R(true), R(false), R(true)
+function M1:GetRegions() return self.selectionHighlight, self.name end
+function M1:GetChildren() return self.kid end
+local function Out(w) P("  outline " .. w .. ": alpha " .. M1.selectionHighlight.a .. ", ignores parent " .. tostring(M1.selectionHighlight.ig) .. "; name " .. tostring(M1.name.ig) .. ", alpha " .. M1.name.a .. "; child " .. tostring(M1.kid.ig)) end
 for i = 1, 4 do PartyFrame["MemberFrame" .. i] = F(false) end
 local function Show(w) P(w .. ": frame alpha " .. CompactPartyFrame.a .. ", member alpha " .. CompactPartyFrameMember1.a .. " mouse " .. tostring(CompactPartyFrameMember1.m) .. ", classic " .. PartyFrame.a .. " mouse " .. tostring(PartyFrame.MemberFrame2.m)) end
-Advance(0.5); Show("off"); COMBAT = true; CircletDB.partyHideDefault = true; Advance(0.5); Show("on, in combat")
-COMBAT = false; Advance(0.5); Show("after combat"); CircletDB.partyHideDefault = false; Advance(0.5); Show("off again")
+Advance(0.5); Show("off"); COMBAT = true; CircletDB.partyHideDefault = true; Advance(0.5); Show("on, in combat"); Out("in combat")
+COMBAT = false; Advance(0.5); Show("after combat"); Out("after combat"); CircletDB.partyHideDefault = false; Advance(0.5); Show("off again"); Out("off again")
 ''')

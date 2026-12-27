@@ -52,6 +52,25 @@ UnitIsConnected = function(u) return u ~= "party1" end
 CircletDB.partyLevel = false; Fire("GROUP_ROSTER_UPDATE"); Advance(20); Shot("offline, no level badge")
 P("  name color " .. string.format("%.1f %.1f %.1f", unpack(Ring("party1").vit.nameLine.text._tc)))
 
+-- The outline while you target them: on, by a flag the game hides, and off.
+TARGETED = false; local same = UnitIsUnit; UnitIsUnit = function(a, b) if a == "target" then return TARGETED end return same(a, b) end
+RegionMethods.SetAlphaFromBoolean = function(s, b) s._flag = b end
+local function Out(w) Advance(0.4); local v = Ring("party1").vit; local o = v.outline; P("outline, " .. w .. ": " .. tostring(o and o.f._shown or false) .. (o and o.f._flag and " (hidden flag)" or "") .. (o and string.format(", radius %.1f, levels %d < %d < %d", o.geom.R, o.f:GetFrameLevel(), v.nameLine.f:GetFrameLevel(), Ring("party1"):GetFrameLevel()) or "")) end
+Out("not targeted"); TARGETED = true; Out("targeted"); CircletDB.partyTargetOutline = false; Out("option off"); CircletDB.partyTargetOutline = true
+TARGETED = { secret = true, v = true }; Out("hidden"); TARGETED = false; Out("untargeted")
+-- Joined to the ring: the border's painted over between the line's edges, and only there.
+local function Join(w) Advance(0.4); local n, c, lo, hi = Ring("party1").vit.nameLine, 0, 99, -99
+  for _, l in ipairs(n.join or {}) do if l._shown ~= false then c = c + 1; lo, hi = math.min(lo, l._y1), math.max(hi, l._y2) end end
+  P("join, " .. w .. ": " .. c .. " pieces" .. (c > 0 and string.format(", y %.1f to %.1f", lo, hi) or "")) end
+Join("off"); CircletDB.partyLineJoin = true; Join("on"); CircletDB.partyNameLine = false; Join("no line"); CircletDB.partyNameLine = true; Join("line back")
+-- Death: grey, darker and cracked; a ghost's has wisps; nothing with the effect off but the grey.
+UnitIsConnected = function() return true end
+local function Died(w) Advance(1); local n = Ring("party1").vit.nameLine; local c, k = n.cracks, 0
+  for _, q in ipairs(n.wisps or {}) do if q._shown then k = k + 1 end end
+  local v = n.layers[4].body._vc; P("line, " .. w .. ": " .. string.format("%.2f %.2f %.2f", v[1], v[2], v[3]) .. ", cracks " .. tostring(c and c._shown ~= false or false) .. ", wisps " .. k) end
+local u, ghost = UNITS.party1, UnitIsGhost
+Died("alive"); u.dead = true; u.hp = 0; Died("dead"); CircletDB.partyFxDeath = false; Died("effect off"); CircletDB.partyFxDeath = true
+UnitIsGhost = function() return true end; Died("ghost"); UnitIsGhost = ghost; u.dead = nil; u.hp = 500; Died("alive again")
 ''')
 
 # Your ring and your target's, with their buffs and debuffs (a fake of the game's aura containers).
@@ -121,4 +140,19 @@ CircletDB.playerHpLineSide = "left"; CircletDB.playerHpLineEnd = "chevron"; Adva
 COMBAT = false; Fire("PLAYER_REGEN_ENABLED"); Advance(1)
 CircletDB.playerHpNameLine = false; Advance(2); local w = Ring("playerHp").vit.auras.spots.buffs[1].win._pt; P("line off: back on the arc, first buff at " .. string.format("%.0f,%.0f", w[3], w[4]))
 CircletDB.playerHpNameLine = true; NS.SetRingEditing("targetHp", true, true); Advance(2); P("edit: " .. tostring(Ring("targetHp").vit.nameLine.text._text)); local ic = Ring("targetHp").vit.auras.icons[1]; P("  sample icon at " .. string.format("%.0f,%.0f", ic._pt[3], ic._pt[4]))
+-- Targeting yourself outlines your own ring; the target's ring never has one.
+NS.SetRingEditing("targetHp", false, true); SELF = false
+UnitIsUnit = function(a, b) if a == "target" and b == "player" then return SELF end return a == b end
+local function Mine(w) Advance(0.5); local v = Ring("playerHp").vit; local o = v.outline; P("your outline, " .. w .. ": " .. tostring(o and o.f._shown or false) .. ", target ring " .. tostring(Ring("targetHp") and Ring("targetHp").vit.outline ~= nil)) end
+Mine("other target"); SELF = true; Mine("yourself"); CircletDB.playerHpNameLine = false; Mine("no name line")
+CircletDB.playerHpTargetOutline = false; Mine("option off")
+-- The join, on yours and your target's.
+for _, k in ipairs({ "playerHp", "targetHp" }) do
+  CircletDB[k .. "NameLine"] = true
+  for _, on in ipairs({ false, true }) do
+    CircletDB[k .. "LineJoin"] = on; Advance(0.5); local n, c, lo, hi = Ring(k).vit.nameLine, 0, 999, -999
+    for _, l in ipairs(n.join or {}) do if l._shown ~= false then c = c + 1; lo, hi = math.min(lo, l._x1, l._x2), math.max(hi, l._x1, l._x2) end end
+    P(k .. " join " .. tostring(on) .. ", line " .. CircletDB[k .. "LineSide"] .. ": " .. c .. " pieces" .. (c > 0 and string.format(", x %.0f to %.0f", lo, hi) or ""))
+  end
+end
 ''')

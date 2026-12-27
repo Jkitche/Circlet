@@ -192,7 +192,7 @@ local function LayoutEased(pool, frame, g)
         local e = pool[i]
         if not e then
             e = {}
-            e.tex = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+            e.tex = frame:CreateTexture(nil, "ARTWORK", nil, pool.sub or 1)
             e.bar = CreateFrame("StatusBar", nil, frame)
             e.bar:SetStatusBarTexture(WHITE)
             e.bar:SetStatusBarColor(1, 1, 1, 0) -- never seen: it only carries the edge
@@ -244,6 +244,7 @@ local function LayoutEased(pool, frame, g)
         local zero = ea - pc.fa * L -- where 0% sits
         local back = L < 0
         local len = math.max(1, math.abs(L))
+        e.horizontal, e.back, e.len = horizontal, back, len -- (for Incoming.lua)
         local lo = back and (zero - len) or zero -- the bar's low end (left or bottom)
         e.bar:SetOrientation(horizontal and "HORIZONTAL" or "VERTICAL")
         e.bar:SetReverseFill(back)
@@ -327,8 +328,10 @@ local UNIT_KEY = {
     party3 = "party3",
     party4 = "party4",
 }
-local PARTY = { party1 = true, party2 = true, party3 = true, party4 = true }
-local OFFLINE = { r = 0.5, g = 0.5, b = 0.5 }
+-- Your own party ring (party0) hears your events too, alongside your own health ring.
+local function KeysOf(unit) return UNIT_KEY[unit], unit == "player" and "party0" or nil end
+local PARTY = { party0 = true, party1 = true, party2 = true, party3 = true, party4 = true }
+local GREY = { r = 0.5, g = 0.5, b = 0.5 }
 -- Units the game sends no health / power / portrait events for.
 local NO_EVENTS = { targettarget = true }
 
@@ -366,8 +369,8 @@ local function UnitState(key, unit)
     st.hpTrack, st.hpChanged = hpTrack, NO_EVENTS[unit] and math.floor(GetTime() * 5) or changes[key .. ":hp"]
     local dead = Clean(SafeCall(UnitIsDeadOrGhost, unit))
     if dead then st.dead = Clean(SafeCall(UnitIsGhost, unit)) and "Ghost" or "Dead" end
-    if PARTY[unit] and Clean(SafeCall(UnitIsConnected, unit)) == false then
-        st.offline, st.color = true, OFFLINE
+    if PARTY[key] and Clean(SafeCall(UnitIsConnected, unit)) == false then
+        st.offline, st.color = true, GREY
     end
     if Readable(hp, hpMax) and hpMax > 0 then
         local frac = dead and 0 or math.max(0, math.min(1, hp / hpMax))
@@ -446,6 +449,12 @@ local function UnitState(key, unit)
         end
     end
 
+    -- A dead party member: the whole ring grey, rather than an empty band that's easy to miss.
+    if PARTY[key] and dead then
+        st.color, st.frac = GREY, 1
+        if st.power then st.power.color = GREY end
+    end
+
     -- Name (target ring, or if asked for).
     if db[key .. "Name"] or db[key .. "NameLine"] then
         local name = SafeCall(UnitName, unit)
@@ -489,10 +498,12 @@ H.ResetTrack = ResetTrack
 H.Step = Step
 H.DrawEased = DrawEased
 H.HideEased = HideEased
+H.EasedOK = EasedOK
 H.easeNow = easeNow
 H.UnitState = UnitState
 H.Wanted = Wanted
 H.tracks = tracks
 H.HALF_PLANE = HALF_PLANE
 H.changes = changes
+H.KeysOf = KeysOf
 H.UNIT_KEY = UNIT_KEY

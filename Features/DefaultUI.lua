@@ -67,6 +67,57 @@ local function SuppressMouse(frame, on)
     end
 end
 
+-- The parts of a raid-style member that show through a faded-out parent: the outlines for your
+-- target and for aggro, and anything else set to ignore its parent's alpha. They're made to follow
+-- it; the two outlines are faded themselves too. Checked each time: the game can set them again.
+local OUTLINES = { "selectionHighlight", "aggroHighlight" }
+local follows = {} -- region -> true while it follows its parent's alpha because of us
+local outlined = {} -- outline -> true while we've faded it
+
+local function Follow(...)
+    for i = 1, select("#", ...) do
+        local r = select(i, ...)
+        if
+            not (r.IsForbidden and r:IsForbidden())
+            and r.IsIgnoringParentAlpha
+            and ns.Clean(r:IsIgnoringParentAlpha())
+            and pcall(r.SetIgnoreParentAlpha, r, false)
+        then
+            follows[r] = true
+        end
+    end
+end
+
+local function SuppressOutlines(member, on)
+    if not member then return end
+    if on then
+        if member.GetRegions then Follow(member:GetRegions()) end
+        -- (Its child frames can be protected: left alone in combat.)
+        if member.GetChildren and not (InCombatLockdown and InCombatLockdown()) then Follow(member:GetChildren()) end
+    end
+    for _, name in ipairs(OUTLINES) do
+        local t = member[name]
+        if type(t) == "table" and t.SetAlpha then
+            if on then
+                outlined[t] = true
+                if ns.Clean(t:GetAlpha()) ~= 0 then t:SetAlpha(0) end
+            elseif outlined[t] then
+                outlined[t] = nil
+                t:SetAlpha(1)
+            end
+        end
+    end
+end
+
+-- Puts back what Follow changed (once the party frames are shown again, out of combat).
+local function Unfollow()
+    if InCombatLockdown and InCombatLockdown() then return end
+    for r in pairs(follows) do
+        follows[r] = nil
+        pcall(r.SetIgnoreParentAlpha, r, true)
+    end
+end
+
 -- The XP and reputation bars. Classic: their own frames. Modern: the status-tracking
 -- containers above the action bars, each showing one bar at a time; a container is
 -- faded while the bar it shows is one we hide.
@@ -138,8 +189,11 @@ local function UpdatePartyFrames()
         Suppress(G("PartyMemberFrame" .. i), on)
     end
     for i = 1, 5 do
-        SuppressMouse(G("CompactPartyFrameMember" .. i), on)
+        local member = G("CompactPartyFrameMember" .. i)
+        SuppressMouse(member, on)
+        SuppressOutlines(member, on)
     end
+    if not on then Unfollow() end
 end
 
 local function UpdateOthers()

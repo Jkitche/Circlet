@@ -203,6 +203,7 @@ local function DrawVitals(key, st, frame, geom)
         if ns.HideVitalsFx then ns.HideVitalsFx(v, frame) end
         if ns.HideVitalsAuras then ns.HideVitalsAuras(v) end
         ns.HideNameLine(v)
+        ns.HideIncomingHeal(v)
         return
     end
     local b = ns.BorderWidthOf(key)
@@ -314,6 +315,7 @@ local function DrawVitals(key, st, frame, geom)
     v.hp2:SetTextColor(0.8, 0.8, 0.8)
     HealthText(key, st, v.hp, v.hp2, split)
     PowerText(key, p, v.pw)
+    ns.DrawIncomingHeal(key, v, st, frame, geom, room, now)
     -- Badges: about two band-widths across, never tiny.
     local d = math.floor(math.max(14, geom.T * 1.7, geom.R * 0.36) + 0.5)
     DrawLevel(key, v, st, geom, d)
@@ -345,6 +347,7 @@ local SAMPLE_NAMES = {
 }
 -- The sample party: a class each (its color and power), and how far along the sample it starts.
 local SAMPLE_PARTY = {
+    party0 = { at = 12.8 }, -- (you: your own class and power, below)
     party1 = { class = "WARRIOR", token = "RAGE", at = 0 },
     party2 = { class = "PRIEST", token = "MANA", at = 3.2 },
     party3 = { class = "MAGE", token = "MANA", at = 6.4 },
@@ -372,7 +375,13 @@ local function Sample(key, t)
     local hpf, pwf = hpTrack.shown, pwTrack.shown
     local mana = math.floor(t / 12.8) % 2 == 0
     local token = mana and "MANA" or "RAGE"
-    if member then
+    local class = member and member.class
+    if key == "party0" then
+        local _, c = SafeCall(UnitClass, "player")
+        local _, tk = SafeCall(UnitPowerType, "player")
+        class, token = Clean(c), Clean(tk) or "MANA"
+        mana = token == "MANA"
+    elseif member then
         token, mana = member.token, member.token == "MANA"
     end
     -- (The same tables each frame, refilled: see ns.Fresh.)
@@ -380,20 +389,23 @@ local function Sample(key, t)
     st.color = db[key .. "ColorMode"] == "class"
             and (key == "targetHp" and REACTION.hostile or db[key .. "Colors"].health)
         or db[key .. "Colors"].health
-    local cc = member and db[key .. "ColorMode"] == "class" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[member.class]
+    local cc = member and db[key .. "ColorMode"] == "class" and class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if cc then st.color = cc end
     st.frac, st.hpFrac, st.hold, st.vitals, st.hpTrack = hpf, hpTarget, 0.5, key, hpTrack
     local text = Fresh(key .. ":sampleText")
     text.pct = string.format("%d%%", math.floor(hpTarget * 100 + 0.5))
     text.value = ShortAmount(math.floor(hpTarget * 2480))
     st.hpText = text
+    -- A heal on its way while the next step's a gain.
+    local gain = SAMPLE_HP[(i + 1) % #SAMPLE_HP + 1] - hpTarget
+    if gain > 0.05 then st.sampleHeal = gain end
     if db[key .. "Power"] then
         local p = Fresh(key .. ":samplePower")
         p.frac, p.real, p.color, p.token, p.track = pwf, pwTarget, PowerColor(key, token), token, pwTrack
         p.text = mana and string.format("%d%%", math.floor(pwTarget * 100 + 0.5)) or tostring(math.floor(pwTarget * 100))
         st.power = p
     end
-    if member then st.class = member.class end
+    if member then st.class = class end
     if db[key .. "Name"] or db[key .. "NameLine"] then
         st.name = SAMPLE_NAMES[key] or Clean(SafeCall(UnitName, "player")) or "You"
         if key == "targetHp" then
@@ -460,7 +472,15 @@ for i = 1, 4 do
     partyRings[i] = MakeRing("party" .. i, "party" .. i, PartyWanted)
 end
 
+-- You among them, if asked for (partyShowSelf), whenever there's anyone else to be among.
+local partySelfRing = MakeRing(
+    "party0",
+    "player",
+    function() return db.partyShowSelf and Clean(SafeCall(IsInGroup)) and PartyWanted() end
+)
+
 -- For the files loaded after this one.
+H.partySelfRing = partySelfRing
 H.playerRing = playerRing
 H.targetRing = targetRing
 H.totRing = totRing

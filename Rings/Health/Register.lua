@@ -40,6 +40,7 @@ local FX_ORDER = {
     "Death",
     "Flare",
     "Heal",
+    "Incoming",
     "Jolt",
     "Avoid",
     "Fall",
@@ -63,6 +64,7 @@ local FX_ORDER = {
     "Leader",
     "PvP",
     "Pending",
+    "Role",
 }
 local FX_TEXT = {
     Combo = {
@@ -79,6 +81,10 @@ local FX_TEXT = {
     },
     Flare = { "Combat start", "A gold ring bursts outward from yours as combat starts." },
     Heal = { "Heal shimmer", "Green sparkles race up both sides of the ring when a heal lands." },
+    Incoming = {
+        "Incoming heals",
+        "While someone is casting a heal on you, the part of the band it should fill shows ahead of your health, with the expected amount (+450) in the middle. Its color is under Colors.",
+    },
     Jolt = { "Jolt on crits", "The ring jolts when a critical or crushing hit lands." },
     Avoid = {
         "Block, dodge, parry",
@@ -159,6 +165,10 @@ local FX_TEXT = {
         "Resurrect or summon waiting",
         "A glow round your ring while a resurrect (gold) or summon (purple) waits for you to accept it, with the summon's time left.",
     },
+    Role = {
+        "Role",
+        "A badge for the member's role: a shield for the tank, a cross for the healer, a sword for damage. Nothing for a member who hasn't been given one.",
+    },
 }
 
 -- The options box for a ring's name line (NameLine.lua). colorsName: what "class color" is called
@@ -206,6 +216,12 @@ local function NameLineBox(O, key, colorsName)
         line = O.Color(7, key .. "Colors", "Line", "Custom line color", "The line's color, with Line color on Custom."),
         length = O.Range(8, key .. "LineLength", "Length", 20, 250, 5, "How far the line runs past the ring's edge."),
         thickness = O.Range(9, key .. "LineThickness", "Thickness", 2, 24, 1, "How thick the line is."),
+        join = O.Toggle(
+            10,
+            key .. "LineJoin",
+            "Join to the ring",
+            "Leave out the black edge between the ring and the line, so the line runs straight into the ring."
+        ),
     }
     for name, o in pairs(args) do
         if name ~= "on" then o.disabled = Off end
@@ -213,6 +229,14 @@ local function NameLineBox(O, key, colorsName)
     args.text.disabled = function() return Off() or db[key .. "TextColor"] ~= "custom" end
     args.line.disabled = function() return Off() or db[key .. "LineColor"] ~= "custom" end
     return O.Box(2.06, "Name line", args)
+end
+
+-- The target outline's switch and color.
+local function OutlineOptions(O, key, order, name, desc)
+    local on = O.Toggle(order, key .. "TargetOutline", name, desc)
+    local color = O.Color(order + 1, key .. "Colors", "Outline", "Outline color", "The color of that outline.")
+    color.disabled = function() return not db[key .. "TargetOutline"] end
+    return on, color
 end
 
 local function Register(spec)
@@ -271,6 +295,11 @@ local function Register(spec)
         [key .. "Border"] = 2,
         [key .. "Colors"] = Colors(),
     }
+    -- An outline round the ring and name line while it's your target (NameLine.lua).
+    if spec.outline then
+        defaults[key .. "TargetOutline"] = true
+        defaults[key .. "Colors"].Outline = { r = 1, g = 0.9, b = 0.45 }
+    end
     -- The name line (NameLine.lua).
     local line = spec.line
     if line then
@@ -279,6 +308,7 @@ local function Register(spec)
         defaults[key .. "LineEnd"] = "rounded" -- or "pointed", "flat", "chevron"
         defaults[key .. "LineLength"] = line.length -- px past the ring's edge
         defaults[key .. "LineThickness"] = line.thickness
+        defaults[key .. "LineJoin"] = false -- no black edge between it and the ring
         defaults[key .. "TextColor"] = "class" -- or "custom": <key>Colors.Text
         defaults[key .. "LineColor"] = "class" -- or "custom": <key>Colors.Line
         defaults[key .. "Colors"].Text = { r = 1, g = 0.82, b = 0.25 }
@@ -297,6 +327,9 @@ local function Register(spec)
     local fxOn = ns.VITALS_FX or {}
     for _, name in ipairs(FX_ORDER) do
         if fxOn[name] and fxOn[name][key] then defaults[key .. "Fx" .. name] = true end
+    end
+    if defaults[key .. "FxIncoming"] then
+        defaults[key .. "Colors"].Incoming = { r = 0.55, g = 1, b = 0.65 }
     end
     ns.RegisterRing({
         key = key,
@@ -573,7 +606,8 @@ local function Register(spec)
                                     if fxOn[name] and fxOn[name][key] and not Badges.badges[name] then
                                         n = n + 1
                                         local text = spec.fxText and spec.fxText[name] or FX_TEXT[name][2]
-                                        args["fx" .. name] = Toggle(i, key .. "Fx" .. name, FX_TEXT[name][1], text)
+                                        local label = spec.fxLabel and spec.fxLabel[name] or FX_TEXT[name][1]
+                                        args["fx" .. name] = Toggle(i, key .. "Fx" .. name, label, text)
                                         if name == "Fall" then
                                             args.fxFallPreview = Execute(
                                                 i + 0.5,
@@ -758,6 +792,17 @@ local function Register(spec)
                                     "Focus",
                                     "Power band color for focus (hunter pets)."
                                 ),
+                                incoming = fxOn.Incoming
+                                        and fxOn.Incoming[key]
+                                        and Color(
+                                            6,
+                                            key .. "Colors",
+                                            "Incoming",
+                                            "Incoming heals",
+                                            "The part of the health band a heal on its way should fill.",
+                                            { disabled = function() return not db[key .. "FxIncoming"] end }
+                                        )
+                                    or nil,
                             }),
                             size = SizeBox(4, key, spec.what, "Offset from the center of the screen."),
                         }
@@ -801,6 +846,17 @@ Register({
     auras = false,
     -- (Toward the middle of the screen, as the target's: outward are the pet and target of target.)
     line = { on = false, side = "right", length = 110, thickness = 10 },
+    outline = true,
+    boxes = function(O)
+        local on, color = OutlineOptions(
+            O,
+            "playerHp",
+            1,
+            "Outline when targeted",
+            "An outline round your ring and its name line while you're targeting yourself."
+        )
+        return { targeted = O.Box(2.07, "Targeting yourself", { on = on, color = color }) }
+    end,
     menuWho = "yourself",
     preview = ns.PreviewPlayerHpRing,
     slash = { "health", "hp" },
@@ -943,6 +999,7 @@ Register({
             for _, ring in ipairs(partyRings) do
                 ring.SetEditing(on)
             end
+            H.partySelfRing.SetEditing(on and db.partyShowSelf)
         end,
         get = function() return partyRings[1].IsEditing() end,
     },
@@ -984,18 +1041,31 @@ Register({
     portraitLabel = "Use portraits as center frames",
     portraitDesc = "Each member's portrait fills the middle of their ring, behind the numbers. In edit mode and "
         .. "previews your own portrait stands in.",
+    fxLabel = { Pending = "Being resurrected" },
     fxText = {
+        Incoming = "While someone is casting a heal on a member, the part of the band it should fill shows ahead of "
+            .. "their health, with the expected amount (+450) in the middle. Its color is under Colors.",
         Range = "A ring dims while that member is out of range of your heals and buffs (or 28 yards, out of combat only, for classes with none).",
+        Pending = "The same gold glow and circling glints as your own ring's, while someone is resurrecting that member.",
         Cure = "A glow round the ring in the debuff's type color (blue magic, green poison, purple curse, brown "
             .. "disease) while that member has a debuff you can remove.",
     },
     extra = {
         Layout = "down", -- which way the rings go from the first: down, up, right, left
         Gap = 22, -- px between them
+        ShowSelf = false, -- your own ring first among them
         InRaid = false, -- show them in a raid too (the rest of your own group)
     },
+    outline = true,
     line = { on = true, side = "right", length = 70, thickness = 8 },
     boxes = function(O)
+        local outline, outlineColor = OutlineOptions(
+            O,
+            "party",
+            4,
+            "Outline your target",
+            "An outline round the ring and name line of the member you're targeting."
+        )
         local party = O.Box(2.05, "Party", {
             layout = O.Select(
                 1,
@@ -1012,6 +1082,16 @@ Register({
                 "Show in raids",
                 "In a raid, show the rings for the rest of your own raid group. Off: they hide in a raid."
             ),
+            self = O.Toggle(
+                3.5,
+                "partyShowSelf",
+                "Show self",
+                "Your own ring with the party's, in the first spot; the others move along one. It shows while "
+                    .. "you're in a group, whether or not your own health ring is on.",
+                function() H.partySelfRing.SetEditing(partyRings[1].IsEditing() and db.partyShowSelf) end
+            ),
+            outline = outline,
+            outlineColor = outlineColor,
         })
         return { layout = party }
     end,

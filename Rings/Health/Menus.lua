@@ -28,6 +28,14 @@ local MENU_RINGS = {
     { key = "totHp", unit = "targettarget", ring = totRing, name = "CircletTotHpMenu" },
     { key = "petHp", unit = "pet", ring = petRing, name = "CircletPetHpMenu" },
 }
+MENU_RINGS[#MENU_RINGS + 1] = {
+    key = "party0",
+    unit = "player",
+    ring = H.partySelfRing,
+    name = "CircletParty0Menu",
+    party = true,
+    own = true, -- (your own spot among them: only with partyShowSelf, and in a group)
+}
 for i, ring in ipairs(H.partyRings) do
     MENU_RINGS[#MENU_RINGS + 1] =
         { key = "party" .. i, unit = "party" .. i, ring = ring, name = "CircletParty" .. i .. "Menu", party = true }
@@ -78,6 +86,7 @@ end
 
 local function Wants(m)
     return db[m.key .. "Enabled"]
+        and (not m.own or db.partyShowSelf)
         and (db[m.key .. "Menu"] or db[m.key .. "ClickTarget"] or db[m.key .. "Tooltip"] or db[m.key .. "ValueTip"])
         and not m.ring.IsEditing()
 end
@@ -172,6 +181,7 @@ local function HandOver()
             PlaceMenu(m, b)
             if RegisterStateDriver then
                 local when = "[@" .. m.unit .. ",exists] show; hide"
+                if m.own then when = "[group] show; hide" end
                 if m.party and not db.partyInRaid then when = "[group:raid] hide; " .. when end
                 pcall(RegisterStateDriver, b, "visibility", when)
                 m.driver = true

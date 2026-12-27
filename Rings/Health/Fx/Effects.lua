@@ -106,6 +106,33 @@ local function DrawMark(key, fx, st, frame, geom, d)
     At(t, frame, x, y, d * 1.25)
 end
 
+-- A party member's role, as the group finder or "Set Role" gave it; nothing for one without.
+local ROLE_TEX = {
+    TANK = TEX .. "RoleTank",
+    HEALER = TEX .. "RoleHealer",
+    DAMAGER = TEX .. "RoleDamage",
+}
+local SAMPLE_ROLE = { party1 = "TANK", party2 = "HEALER" } -- previews (the rest: damage)
+
+local function DrawRole(key, fx, st, frame, geom, d)
+    local role
+    if st.unit then
+        role = Clean(SafeCall(UnitGroupRolesAssigned, st.unit))
+    else
+        role = SAMPLE_ROLE[key] or "DAMAGER"
+    end
+    local file = role and ROLE_TEX[role]
+    if not file then return end
+    local t = Tex(fx, "role", file, "OVERLAY", 2)
+    if t.file ~= file then
+        t.file = file
+        t:SetTexture(file)
+    end
+    local x, y = Polar(BadgeAngle(key, "Role"), geom.R)
+    t:SetAlpha(1)
+    At(t, frame, x, y, d)
+end
+
 local function DrawAggro(key, fx, st, frame, geom, d, now)
     local on
     if st.unit then
@@ -168,6 +195,22 @@ local function DrawLowHealth(key, fx, st, frame, geom, d, now)
     DrawThreshold(fx, "low", frame, geom.R + geom.T * 0.3, gate, LOW_COLOR, 0.25 + 0.6 * beat)
 end
 
+-- A ghost's wisps, each on its own: every one rises at its own pace, and each time it starts
+-- over it's somewhere new. seed: when they died, so no two ghosts match. Returns how far
+-- through its rise wisp i is (0 to 1), where along the stretch it is (0 to 1), and its size
+-- (0.7 to 1.2). Worked out from the clock, so there's nothing to keep.
+local function Scatter(a, b, c)
+    local x = math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453
+    return x - math.floor(x)
+end
+function FX.Wisp(i, seed, now)
+    seed = seed % 100
+    local t = now * (0.25 + 0.25 * Scatter(i, 0, seed)) + Scatter(i, 1, seed)
+    local life = math.floor(t)
+    local again = life % 997 + 2
+    return t - life, Scatter(i, again, seed), 0.7 + 0.5 * Scatter(i + 50, again, seed)
+end
+
 local function DrawDeath(key, fx, st, frame, geom, d, now)
     if not st.dead then
         fx.deadAt = nil
@@ -182,9 +225,9 @@ local function DrawDeath(key, fx, st, frame, geom, d, now)
         glow:SetAlpha(a * (0.45 + 0.2 * math.sin(now * 1.6)))
         for i = 1, 6 do
             local w = Tex(fx, "wisp" .. i, SOFT, "OVERLAY", 1, true)
-            local u = (now * 0.35 + i / 6) % 1
-            local x, y = Polar(60 + i * 10 + math.sin(now + i) * 8, geom.R)
-            At(w, frame, x + math.sin(now * 2 + i) * geom.T * 0.5, y + u * geom.R * 0.8, geom.T * 1.4 * (1 - u * 0.5))
+            local u, spot, big = FX.Wisp(i, fx.deadAt, now)
+            local x, y = Polar(45 + spot * 90 + math.sin(now + i) * 8, geom.R)
+            At(w, frame, x + math.sin(now * 2 + i) * geom.T * 0.5, y + u * geom.R * 0.8, geom.T * 1.4 * big * (1 - u * 0.5))
             w:SetVertexColor(0.75, 0.9, 1)
             w:SetAlpha(a * math.min(1, u * 5) * (1 - u) * 0.8)
         end
@@ -687,6 +730,7 @@ end
 -- For the files loaded after this one.
 FX.DrawCombo = DrawCombo
 FX.DrawMark = DrawMark
+FX.DrawRole = DrawRole
 FX.DrawAggro = DrawAggro
 FX.DrawExecute = DrawExecute
 FX.DrawLowHealth = DrawLowHealth

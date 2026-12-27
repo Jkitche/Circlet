@@ -15,7 +15,7 @@
   4: (hidden) | ring at - | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=[group:raid] hide; [@party4,exists] show; hide
 == Ann offline, Bo dead, Cy far
   1: health 58 segs, power 36 segs | - / Offline / 50% | ring at -600.0,-240.0 | button shown true at -600,-240.0 size 80 unit party1 L=target R=togglemenu pass=none driver=nil
-  2: health 1 segs, power 36 segs | - / Dead / 50% | ring at -600.0,-342.0 | button shown true at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
+  2: health 72 segs, power 36 segs | - / Dead / 50% | ring at -600.0,-342.0 | button shown true at -600,-342.0 size 80 unit party2 L=target R=togglemenu pass=none driver=nil
   3: health 22 segs, power 36 segs | - / 30% / 50% | ring at -600.0,-444.0 | button shown true at -600,-444.0 size 80 unit party3 L=target R=togglemenu pass=none driver=nil
   4: (hidden) | ring at - | button shown false at -600,-546.0 size 80 unit party4 L=target R=togglemenu pass=none driver=nil
   Cy holder alpha 0.40, Ann 1.00
@@ -44,5 +44,8 @@ in combat: calls 0, alpha 1.00
 after: calls 8, alpha 0.40
 off: frame alpha 1, member alpha 1 mouse true, classic 1 mouse true
 on, in combat: frame alpha 0, member alpha 1 mouse true, classic 0 mouse true
+  outline in combat: alpha 0, ignores parent false; name false, alpha 1; child true
 after combat: frame alpha 0, member alpha 1 mouse false, classic 0 mouse false
+  outline after combat: alpha 0, ignores parent false; name false, alpha 1; child false
 off again: frame alpha 1, member alpha 1 mouse true, classic 1 mouse true
+  outline off again: alpha 1, ignores parent true; name false, alpha 1; child true

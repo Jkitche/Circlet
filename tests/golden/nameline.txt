@@ -8,6 +8,20 @@ off: health 51 segs, power 44 segs | Panacea / 70% / 60% line shown false hit 0,
 preview: Healer / health 59 segs, power 54 segs | - / 81% / 74%
 offline, no level badge: shown true text 'Panacea 30' from 42.8 wide 69.2 hit 0,-70 | ring says health 51 segs, power 44 segs | - / Offline / 60%
   name color 0.5 0.5 0.5
+outline, not targeted: false, radius 43.0, levels 0 < 1 < 2
+outline, targeted: true, radius 43.0, levels 0 < 1 < 2
+outline, option off: false, radius 43.0, levels 0 < 1 < 2
+outline, hidden: true (hidden flag), radius 43.0, levels 0 < 1 < 2
+outline, untargeted: false (hidden flag), radius 43.0, levels 0 < 1 < 2
+join, off: 0 pieces
+join, on: 40 pieces, y -39.8 to -31.8
+join, no line: 0 pieces
+join, line back: 40 pieces, y -39.8 to -31.8
+line, alive: 0.25 0.78 0.92, cracks false, wisps 0
+line, dead: 0.28 0.28 0.28, cracks true, wisps 0
+line, effect off: 0.50 0.50 0.50, cracks false, wisps 0
+line, ghost: 0.50 0.50 0.50, cracks false, wisps 6
+line, alive again: 0.25 0.78 0.92, cracks false, wisps 0
 line off, target: health 51 segs, power 44 segs | Defias Bandit / 70% / 60% line nil
 arc, target: 'Defias Bandit' from -55.7, debuffs 4, buffs 2, icons over button true, hit -110,0 | health 51 segs, power 44 segs | - / 70% / 60%
 arc, you: 'Jaina' from 55.7, debuffs 1, buffs 7, icons over button true, hit 0,-110 | health 65 segs, power 18 segs | - / 90% / 25%
@@ -18,3 +32,11 @@ you, left: 'Jaina' from -55.7, debuffs 1, buffs 7, icons over button true, hit 0
 line off: back on the arc, first buff at -53,-72
 edit: Defias Bandit
   sample icon at -74,-11
+your outline, other target: false, target ring false
+your outline, yourself: true, target ring false
+your outline, no name line: true, target ring false
+your outline, option off: false, target ring false
+playerHp join false, line left: 0 pieces
+playerHp join true, line left: 40 pieces, x -36 to 0
+targetHp join false, line left: 0 pieces
+targetHp join true, line left: 40 pieces, x -36 to 0

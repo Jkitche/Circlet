@@ -19,6 +19,7 @@ local PREVIEW = { 0.2, 0.6, 1 }
 local UNIT = {
     playerHp = "player",
     targetHp = "target",
+    party0 = "player",
     party1 = "party1",
     party2 = "party2",
     party3 = "party3",

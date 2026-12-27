@@ -1,0 +1,26 @@
+solo: you - | (hidden)
+  Ann -, Bo -
+party: you -600,-240 | health 65 segs, power 18 segs | - / 90% / 25%
+  Ann -600,-342, Bo -600,-444
+  button unit player L=target driver=nil
+combat, hidden values: you -600,-240 | health 65 segs (gated), power 18 segs (gated) | - / 90% (hidden) / 25% (hidden)
+  Ann -600,-342, Bo -600,-444
+raid: you - | (hidden)
+  Ann -, Bo -
+off: you - | (hidden)
+  Ann -600,-240, Bo -600,-342
+nothing coming: you arc no, text '' | Ann arc no, text ''
++200, and more than Ann is missing: you arc yes, text '+200' | Ann arc yes, text '+450'
+Ann dead: you arc yes, text '+200' | Ann arc no, text ''
+off for the party: you arc yes, text '+200' | Ann arc no, text ''
+hidden values: you arc no, text '<+200> (hidden)', 24 pieces: hidden 200 of hidden 1000, from the health's end true | Ann arc no, text '<+450> (hidden)', 24 pieces: hidden 450 of hidden 1000, from the health's end true
+Ann's landed: you arc no, text '<+200> (hidden)', 24 pieces: hidden 200 of hidden 1000, from the health's end true | Ann arc no, text '<> (hidden)', 24 pieces: hidden 0 of hidden 1000, from the health's end true
+segmented: you arc no, text '<+200> (hidden)' | Ann arc no, text '<> (hidden)', 24 pieces: hidden 0 of hidden 1000, from the health's end true
+16 s later: you arc no, text '' | Ann arc no, text ''
+alive: glow false
+dead: glow false
+being resurrected: glow true
+back up, flag still set: glow false
+dead again, same old flag: glow false
+flag cleared: glow false
+a new resurrect: glow true
