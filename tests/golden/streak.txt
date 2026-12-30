@@ -1,0 +1,26 @@
+idle: (hidden)
+one kill: (hidden)
+two: [Double Kill | x2 | best 2] fill 71, sparks 14, pop 1.0081632653062116
+10 s later: [Double Kill | x2 | best 2] fill 35, sparks 0, pop 1
+three: [Triple Kill | x3 | best 3] fill 71, sparks 14, pop 1
+critter ignored: [Triple Kill | x3 | best 3] fill 70, sparks 14, pop 1
+a minute in combat: [Triple Kill | x3 | best 3] fill 70, sparks 0, pop 1
+18 s after: [Triple Kill | x3 | best 3] fill 5, sparks 0, pop 1
+ran out: [Streak over | x3 | best 3] fill 0, sparks 0, pop 1
+gone: (hidden)
+someone else's: (hidden)
+pet and me: [Double Kill | x2 | best 3] fill 71, sparks 14, pop 1
+hidden attacker: [Triple Kill | x4 | New best!] fill 71, sparks 14, pop 1
+died: [Streak over | x4 | New best!] fill 0, sparks 0, pop 1
+group's kills: [Double Kill | x2 | best 4] fill 71, sparks 14, pop 1
+62: [Godlike | x62 | New best!] fill 71, sparks 14, pop 1
+no pause: out in combat: [Streak over | x62 | New best!] fill 0, sparks 0, pop 1
+turned off: (hidden)
+preview 2: [Triple Kill | x3 | best 10] fill 65, sparks 14, pop 1
+preview 4: [Killing Spree | x5 | best 10] fill 58, sparks 14, pop 1
+preview 6: [Rampage | x8 | best 10] fill 65, sparks 14, pop 1
+preview 8: [Rampage | x10 | best 10] fill 58, sparks 0, pop 1
+preview 10: [Dominating | x13 | New best!] fill 65, sparks 0, pop 1
+preview 12: [Dominating | x13 | New best!] fill 29, sparks 0, pop 1
+preview 14: [Streak over | x13 | New best!] fill 0, sparks 0, pop 1
+preview 16: [Triple Kill | x3 | best 3] fill 11, sparks 0, pop 1

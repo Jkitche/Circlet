@@ -75,9 +75,11 @@ chat:   /circ tot       - preview the target of target ring
 chat:   /circ pethp     - preview the pet health ring
 chat:   /circ party     - preview the party rings
 chat:   /circ gather    - preview the gathering ring
+chat:   /circ soulstone - preview the soulstone ring
 chat:   /circ fish      - preview the fishing ring
 chat:   /circ cc        - preview the crowd control ring
-chat:   /circ soulstone - preview the soulstone ring
+chat:   /circ dps       - preview the DPS ring
+chat:   /circ streak    - preview the kill streak ring
 chat:   /circ cast      - preview the cast ring
 chat:   /circ imbue     - preview the weapon imbue ring
 chat:   /circ swing     - preview the swing timer ring
@@ -106,6 +108,9 @@ chat:   /circ auratest  - plain aura containers in the middle of the screen, to 
 chat:   /circ masktest  - show how this client applies masks (for bug reports)
 chat:   /circ hpdebug   - what the health rings can see (for bug reports)
 chat:   /circ curvetest - show how this client runs health curves (for bug reports)
+chat:   /circ dpsclear  - clear this character's DPS record
+chat:   /circ dpsdebug  - what the game's damage meter says (for bug reports)
+chat:   /circ streakclear - clear this character's best kill streak
 chat:   /circ discover  - preview the discovered area animation
 chat:   /circ hello     - preview the welcome animation
 chat:   /circ summary   - this session's summary

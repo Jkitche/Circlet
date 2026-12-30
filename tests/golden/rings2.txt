@@ -38,9 +38,11 @@ pet level:
 pet gain, hidden mid-fight:
    100% / 100% @x=0
    100% / 100% / Wolf @x=0
+   DPS / 0 @x=0
 fight over:
    Wolf / +600 / 900 / 10,600 / Level 24 @x=0
    100% / 100% / Wolf @x=0
+   DPS / 0 @x=0
 overlap (pet should be pushed):
    Mining / +3 / 115 / 150 / Profession @x=0
    Wolf / +850 / 5,050 / 9,800 / Level 23 @x=113
@@ -108,4 +110,6 @@ edit all:
    81% / 74% @x=0
    86% / 60% @x=0
    64% / 50 / +843 @x=0
+   DPS / 53 / peak / / 53 @x=0
+   Double Kill / x2 / best 10 @x=0
 ERRORS: {}

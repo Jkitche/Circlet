@@ -1,0 +1,21 @@
+idle: (hidden)
+fight starts, old numbers around: [DPS | 0 |  | ] lap1 0% dots 0
+opener: [DPS | <400> (hidden) | </ 400> (hidden) | peak] lap1 100% dots 0
+settling: [DPS | <100> (hidden) | </ 100> (hidden) | peak] lap1 100% dots 0
+climbs: [DPS | <120> (hidden) | </ 120> (hidden) | peak] lap1 100% dots 0
+drops: 75% of the peak: [DPS | <90> (hidden) | </ 120> (hidden) | peak] lap1 75% dots 0
+over: [New best! | 90 | </ 120> (hidden) | peak] lap1 75% dots 0
+later: (hidden)
+total, half the record: [DPS | <45> (hidden) | </ 90> (hidden) | record] lap1 50% dots 0
+past it: [DPS | <180> (hidden) | </ 180> (hidden) | record] lap1 100% dots 0
+over: [New best! | 180 | / 180 | record] lap1 100% dots 0
+a two-second fight: [DPS | 5,000 | / 5,000 | record] lap1 100% dots 0
+fixed 100, at 250: [DPS | <250> (hidden) | / 100 | ] lap1 100%, lap2 100%, lap3 50%, lap4 0%, lap5 0% dots 2
+499: [DPS | <499> (hidden) | / 100 | ] lap1 100%, lap2 100%, lap3 100%, lap4 100%, lap5 99% dots 4
+3 laps at most: [DPS | <499> (hidden) | / 100 | ] lap1 100%, lap2 100%, lap3 100% dots 3
+total after clearing: [DPS | <50> (hidden) | </ 50> (hidden) | peak] lap1 100% dots 0
+over: [DPS | 50 | </ 50> (hidden) | peak] lap1 100% dots 0
+keep between fights: [DPS | 50 | </ 50> (hidden) | peak] lap1 100% dots 0
+preview live: [DPS | 107 | / 142 | peak] lap1 73% dots 0
+preview total: [DPS | 107 | / 172 | record] lap1 61% dots 0
+preview fixed: [DPS | 216 | / 100 | ] lap1 100%, lap2 100%, lap3 11% dots 2

@@ -35,6 +35,8 @@ local LEARNED = {
     imbueTipLearned = true,
     skinKnown = true,
     honorLast = true, -- the honor ring's rank at last login, per character
+    dpsBest = true, -- the DPS ring's record, per character
+    streakBest = true, -- the longest kill streak, per character
     nonsenseStats = true, -- the Nonsense rings' counts: jumps, dance time, repairs...
 } -- the setup wizard and New in page (Features/Setup/Setup.lua)
 

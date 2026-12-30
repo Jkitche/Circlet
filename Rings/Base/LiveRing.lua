@@ -40,6 +40,10 @@ local LINES = 2 * 72 -- enough segments for MAX_NOTCHES notches (2 per notch pas
 -- cfg.watchEvery: seconds between checks while hidden (default 0.25).
 -- cfg.decorate(st, frame, geom): optional, called every frame once the ring is laid out (st is nil when there's
 -- nothing to draw) so a ring can add effects of its own (the cast ring's resurrection).
+-- cfg.write(st, frame): optional, called after the texts are set, to write ones the game hides
+-- (they can go to a font string, but not through `or` and the like).
+-- cfg.layout(frame, inner): optional, called when the texts are sized and placed, to move them or
+-- place more (inner = the width inside the band).
 -- cfg.centerIcon: draw the state's icon filling the middle of the ring (small rings).
 -- <key>IconBg (rings registered with iconBg): the icon fills the ring's middle behind its
 -- text, at <key>IconBgAlpha % opacity, instead of sitting on the top edge.
@@ -311,6 +315,7 @@ local function CreateLiveRing(cfg)
         local m = frame.markerIsArrow and math.max(16, geom.T * 2.8) or math.max(6, geom.T * 1.6)
         frame.marker:SetSize(m, m)
         frame.markerGlow:SetSize(m * 2, m * 2)
+        if cfg.layout then cfg.layout(frame, inner) end
     end
 
     local function Draw(st)
@@ -377,6 +382,7 @@ local function CreateLiveRing(cfg)
         frame.label:SetText(st.label or "")
         local lc = st.labelColor or LABEL_GREY
         frame.label:SetTextColor(lc.r, lc.g, lc.b)
+        if cfg.write then cfg.write(st, frame) end
         if st.marker then
             local x, y = math.sin(st.marker) * geom.R, math.cos(st.marker) * geom.R
             frame.marker:ClearAllPoints()

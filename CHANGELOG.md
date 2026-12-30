@@ -22,6 +22,15 @@
   the same line, ends and colors as the party rings. With it on, "On the name line" under Buffs &
   debuffs puts their icons in rows over the name instead of round the ring. Your ring gets the
   party rings' outline too, while you target yourself.
+- **DPS ring** (new; Combat > DPS). Your damage per second in the current fight, from the game's own
+  damage meter. A full ring can be this fight's peak (Live), your record on this character (Total,
+  with a button to clear it), or an amount you set (Fixed), where the ring starts another lap over
+  the last each time you pass it, with a dot for each one finished. That max is
+  written under your DPS. One color, a gradient or a rainbow. `/circ dps` previews it.
+- **Kill streak ring** (new; Combat > Kill streak). Kills in a row: each one refills the ring, and the
+  streak ends if it drains (between fights only, unless you turn that off) or you die. Longer streaks
+  earn names, from Double Kill to Godlike, and hotter colors, and your best is kept per character.
+  `/circ streak` previews it.
 - **Incoming heals** on your own and the party's rings: while a heal is being cast on someone, the
   part of the band it should fill shows ahead of their health, with the expected amount. On by
   default; its switch is under Effects and its color under Colors.

@@ -72,6 +72,10 @@ around the minimap. Most rings come with an animation of their own.
 - **Swing timer** and **shot timer**: counts down to your next melee swing, Auto Shot, wand shot
   or throw, with how the last swing went and a warning to hold still through Auto Shot's aim.
 - **Mana regen**: the five-second rule, a spark charging up until your regen starts again.
+- **DPS**: your damage per second against the fight's peak, your record, or a set amount the ring
+  laps round and round, in one color, a gradient or a rainbow.
+- **Kill streak**: kills in a row, with the time left to land the next one, and a name and a hotter
+  color as it grows.
 - **Ammo and soul shards**: a warning as you run low, or a countdown on every shot.
 - **Crowd control**: stunned, polymorphed, silenced, feared, rooted or disarmed, on you or your
   target, with the time left and an effect for each.

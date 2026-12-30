@@ -99,6 +99,8 @@ Rings\Health\Draw.lua
 Rings\Health\Menus.lua
 Rings\Health\Events.lua
 Rings\Health\Register.lua
+Rings\Combat\Dps.lua
+Rings\Combat\Streak.lua
 
 UI\PanelSkin.lua
 UI\Widgets.lua

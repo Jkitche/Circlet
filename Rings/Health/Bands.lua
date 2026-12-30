@@ -245,6 +245,7 @@ local function LayoutEased(pool, frame, g)
         local back = L < 0
         local len = math.max(1, math.abs(L))
         e.horizontal, e.back, e.len = horizontal, back, len -- (for Incoming.lua)
+        e.mid = (pc.fa + pc.fb) / 2 -- where along the fill (for pool.colorAt)
         local lo = back and (zero - len) or zero -- the bar's low end (left or bottom)
         e.bar:SetOrientation(horizontal and "HORIZONTAL" or "VERTICAL")
         e.bar:SetReverseFill(back)
@@ -278,6 +279,8 @@ end
 
 -- Draws a band's eased fill: lays it out when the geometry changes, colors it, and hands the
 -- bars the hidden value (eased; at once when `immediate`) when the game says it changed.
+-- For bands that aren't a percentage (the DPS ring): pool.ranged with pool.lo and pool.hi, the
+-- values (maybe hidden) at the band's start and end; pool.colorAt(pos), its color along the fill.
 local function DrawEased(pool, frame, g, c, value, changedAt, immediate)
     local lk = string.format(
         "%.2f:%.2f:%s:%s:%s:%s",
@@ -294,10 +297,18 @@ local function DrawEased(pool, frame, g, c, value, changedAt, immediate)
         immediate = true
     end
     local feed = immediate or pool.fedFor ~= changedAt or GetTime() - (pool.fedAt or 0) > 1
+    local how = immediate and EASE_NOW or EASE_OUT
     for i = 1, pool.n or 0 do
         local e = pool[i]
-        e.tex:SetVertexColor(c.r, c.g, c.b, 1)
-        if feed then pcall(e.bar.SetValue, e.bar, value, immediate and EASE_NOW or EASE_OUT) end
+        if pool.colorAt then
+            e.tex:SetVertexColor(pool.colorAt(e.mid))
+        else
+            e.tex:SetVertexColor(c.r, c.g, c.b, 1)
+        end
+        if feed then
+            if pool.ranged then pcall(e.bar.SetMinMaxValues, e.bar, pool.lo, pool.hi, how) end
+            pcall(e.bar.SetValue, e.bar, value, how)
+        end
         e.tex:Show()
         e.bar:Show()
     end

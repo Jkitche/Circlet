@@ -30,7 +30,7 @@ local SU = ns.SetupUI
 local GROUPS = {
     { name = "Progress", keys = { "xp", "quest", "pin", "rep", "honor", "skill", "weapon" } },
     { name = "Health", keys = { "playerHp", "targetHp", "totHp", "petHp", "party" } },
-    { name = "Combat", keys = { "cast", "targetCast", "swing", "shot", "regen", "ammo", "cc" } },
+    { name = "Combat", keys = { "cast", "targetCast", "swing", "shot", "regen", "ammo", "cc", "dps", "streak" } },
     { name = "Class", keys = { "totem", "imbue", "soulstone", "pet" } },
     { name = "Group", keys = { "loot", "ready" } },
     { name = "Travel and survival", keys = { "flight", "hearth", "timed", "corpse", "breath" } },

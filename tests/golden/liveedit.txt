@@ -1,4 +1,4 @@
-rings found: 54
+rings found: 56
 quest editing t=0.5
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Screecher Feather / +1 / 4 / 8 / Feathers for Grek
@@ -54,6 +54,8 @@ quest editing t=0.5
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 quest editing t=4
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Raptor Thieves
@@ -109,6 +111,8 @@ quest editing t=4
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 quest t=8
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -164,6 +168,8 @@ quest t=8
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 quest+skill
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -219,6 +225,8 @@ quest+skill
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 skill cycled
   #1 shown=false a=0.00 strata=LOW mouse=nil | 
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Raptor Thieves
@@ -274,6 +282,8 @@ skill cycled
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 all four
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,237 XP / +22.0% / 62.0% / Rested 25%
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Sunscale Screecher slain / +1 / 10 / 10 / Complete!
@@ -329,6 +339,8 @@ all four
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 xp gain during edit (should keep sample)
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,240 XP / +22.0% / 62.0% / Normal
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -384,6 +396,8 @@ xp gain during edit (should keep sample)
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 xpX, xpFromTop: 540 310
 after right-click: 0 40
 after /circ edit (all off)
@@ -441,6 +455,8 @@ after /circ edit (all off)
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 t+4 after edit off (xp queued gain should play)
   #1 shown=true a=0.67 strata=LOW mouse=false | Level 16 / +200 XP / +20.0% / 50.0% / Normal
   #2 shown=false a=0.00 strata=LOW mouse=false | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -496,6 +512,8 @@ t+4 after edit off (xp queued gain should play)
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 settled
   #1 shown=false a=0.00 strata=LOW mouse=false | Level 16 / +200 XP / +20.0% / 50.0% / Normal
   #2 shown=false a=0.00 strata=LOW mouse=false | Raptor Thieves / Done! / 3 / 3 / Ready to turn in
@@ -551,6 +569,8 @@ settled
   #52 shown=false a=0.00 strata=LOW mouse=nil | 
   #53 shown=false a=0.00 strata=LOW mouse=nil | 
   #54 shown=false a=0.00 strata=LOW mouse=nil | 
+  #55 shown=false a=0.00 strata=LOW mouse=nil | 
+  #56 shown=false a=0.00 strata=LOW mouse=nil | 
 all on again
   #1 shown=true a=1.00 strata=TOOLTIP mouse=true | Level 16 / +1,240 XP / +22.0% / 62.0% / Rested 25%
   #2 shown=true a=1.00 strata=TOOLTIP mouse=true | Screecher Feather / +2 / 5 / 8 / Feathers for Grek
@@ -606,6 +626,8 @@ all on again
   #52 shown=true a=1.00 strata=TOOLTIP mouse=true | 86% / 60%
   #53 shown=true a=1.00 strata=TOOLTIP mouse=true | 64% / 50 / +843
   #54 shown=false a=0.00 strata=LOW mouse=false | 
+  #55 shown=true a=1.00 strata=TOOLTIP mouse=true | DPS / 53 / peak / / 53
+  #56 shown=true a=1.00 strata=TOOLTIP mouse=true | Double Kill / x2 / best 10
 after Esc
   #1 shown=true a=0.67 strata=LOW mouse=false | Level 16 / 62.0% / Normal
   #2 shown=true a=0.50 strata=LOW mouse=false | Screecher Feather / +2 / 5 / 8 / Feathers for Grek
@@ -661,6 +683,8 @@ after Esc
   #52 shown=true a=1.00 strata=LOW mouse=false | 86% / 60%
   #53 shown=true a=1.00 strata=LOW mouse=false | 64% / 50 / +843
   #54 shown=false a=0.00 strata=LOW mouse=false | 
+  #55 shown=true a=0.60 strata=LOW mouse=false | DPS / 53 / peak / / 53
+  #56 shown=true a=0.60 strata=LOW mouse=false | Double Kill / x2 / best 10
 edit bar at 0,180
 dragged: saved 400,700, at 400,700
 opened again: at 400,700
