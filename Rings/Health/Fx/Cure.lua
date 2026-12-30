@@ -11,7 +11,9 @@ local GlowOn = FX.GlowOn
 -- can't read a debuff, not even its type, so the glow is one of the game's aura containers
 -- (as for the buff and debuff arcs, Rings/Health/Auras.lua): a group of one, on that filter,
 -- whose single button carries our glow texture, which the game tints in the debuff type's
--- color and shows only while there is one. The container's made out of combat. Where the
+-- color and shows only while there is one. The container's made out of combat. The game can
+-- lock the button and all that's in it (in dungeons, even out of combat), so once made our
+-- texture is never touched again: it fills a frame of ours (sizer), and that's what's resized. Where the
 -- client has no containers, the glow is read out of combat only. Previews glow blue (magic).
 local FILTER = "HARMFUL|RAID|INCLUDE_NAME_PLATE_ONLY" -- (see Rings/Health/Auras.lua)
 local STYLE_PRESERVE = 3 -- Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset
@@ -45,7 +47,11 @@ local function Holder(fx, frame)
     local h = CreateFrame("Frame", nil, frame)
     h:SetAllPoints(frame)
     NoMouse(h)
-    w = { holder = h, glows = {} }
+    local sizer = CreateFrame("Frame", nil, h)
+    sizer:SetPoint("CENTER", frame, "CENTER")
+    sizer:SetSize(1, 1)
+    NoMouse(sizer)
+    w = { holder = h, sizer = sizer }
     fx.cure = w
     return w
 end
@@ -70,8 +76,7 @@ local function Container(w, frame, unit)
             local t = b:CreateTexture(nil, "BACKGROUND")
             t:SetTexture(GLOW)
             t:SetBlendMode("ADD")
-            t:SetPoint("CENTER", frame, "CENTER")
-            if w.size then t:SetSize(w.size, w.size) end
+            t:SetAllPoints(w.sizer)
             if
                 not (
                     b.AddDispelTypeTexture
@@ -85,7 +90,6 @@ local function Container(w, frame, unit)
             then
                 t:SetVertexColor(0.8, 0.1, 0.1)
             end
-            w.glows[#w.glows + 1] = t
         end,
     })
     w.c = added and c or false
@@ -130,10 +134,7 @@ local function DrawCure(key, fx, st, frame, geom, d, now)
         plain:Hide()
         local size = math.floor(2 * r / 0.70 + 0.5) -- as GlowOn sizes it
         if w.size ~= size and not InCombat() then
-            w.size = size
-            for _, t in ipairs(w.glows) do
-                t:SetSize(size, size)
-            end
+            if pcall(w.sizer.SetSize, w.sizer, size, size) then w.size = size end
         end
     else
         local col = unit and ReadableColor(unit) or (not unit and PREVIEW)

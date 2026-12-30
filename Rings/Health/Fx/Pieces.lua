@@ -58,7 +58,7 @@ local FX = ns.HealthFx
 --                         the time left once it's wearing off
 --   Role       (party)    tank, healer or damage: a badge with a shield, cross or sword
 --   Pending    (you)      a glow round your ring while a resurrect or summon waits for you
---              (party)    the same while a resurrect is being cast on them
+--              (party)    the same while they're being resurrected or have a summon waiting
 --   Incoming   (you, party) healing on its way: a pale stretch past the end of the health and
 --                         its amount (Rings/Health/Incoming.lua)
 --

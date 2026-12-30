@@ -31,6 +31,15 @@
   streak ends if it drains (between fights only, unless you turn that off) or you die. Longer streaks
   earn names, from Double Kill to Godlike, and hotter colors, and your best is kept per character.
   `/circ streak` previews it.
+- **Summon effect**: a purple portal swirls round a party member's ring while they have a summon
+  waiting, and closes in a flash when they accept. Yours gets it too, in place of the plain purple
+  glow. `/circ summon` previews it.
+- **Dungeon removal ring** (new; Group > Dungeon removal). Counts down to being teleported out of a
+  dungeon after you leave its group or are removed from it, and turns green if you get to stay.
+  `/circ removal` previews it.
+- **Sway on zeppelins and boats** (new, off by default; General > Effects). The camera rocks gently
+  while one carries you. `/circ sway` tries it anywhere; `/circ ride` says whether Circlet can tell
+  you're aboard.
 - **Incoming heals** on your own and the party's rings: while a heal is being cast on someone, the
   part of the band it should fill shows ahead of their health, with the expected amount. On by
   default; its switch is under Effects and its color under Colors.

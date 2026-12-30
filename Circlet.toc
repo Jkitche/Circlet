@@ -78,6 +78,7 @@ Rings\Combat\TargetCast\Ring.lua
 Rings\Combat\TargetCast\Register.lua
 Rings\Group\LootRoll.lua
 Rings\Group\ReadyCheck.lua
+Rings\Group\Removal.lua
 Rings\Progress\QuestPins.lua
 Rings\Class\Shaman\Totems.lua
 Rings\Class\Warlock\Soulstone.lua
@@ -105,6 +106,7 @@ Rings\Combat\Streak.lua
 UI\PanelSkin.lua
 UI\Widgets.lua
 Features\Discovery.lua
+Features\RideSway.lua
 Features\Welcome.lua
 Features\Summary.lua
 Features\DefaultUI.lua

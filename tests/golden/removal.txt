@@ -1,0 +1,14 @@
+idle: (hidden)
+removed from the group: [Removed in | 60 | The Stockade] fill 71
+half way: [Removed in | 31 | The Stockade] fill 36
+10 s left: [Removed in | 11 | The Stockade] fill 12
+back in a group: [Removal | Safe | You can stay] fill 72
+later: (hidden)
+last second: [Removed in | 1 | The Stockade] fill 1
+teleported out: (hidden)
+reload with 40 s left: [Removed in | 40 | The Stockade] fill 71
+the game stops saying: [Removed in | 30 | The Stockade] fill 53
+over: (hidden)
+turned off: (hidden)
+preview: [Removed in | 45 | The Deadmines] fill 54
+preview 12 s: [Removal | Safe | You can stay] fill 72

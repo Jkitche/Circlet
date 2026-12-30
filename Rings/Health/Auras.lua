@@ -353,8 +353,8 @@ local function SetUpSpot(spot, set, s, hostile)
         pcall(Dress, spot, b, s, set)
     end
     -- Its row starts this far left of the window, so only button k is inside it.
-    c:ClearAllPoints()
-    c:SetPoint("TOPLEFT", spot.win, "TOPLEFT", -(spot.k - 1) * (s + INNER_GAP), 0)
+    Try(c, "ClearAllPoints")
+    Try(c, "SetPoint", "TOPLEFT", spot.win, "TOPLEFT", -(spot.k - 1) * (s + INNER_GAP), 0)
     spot.win:SetSize(s, s)
 end
 

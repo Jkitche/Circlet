@@ -94,6 +94,7 @@ around the minimap. Most rings come with an animation of their own.
 - **Loot rolls**: the time left to roll, with two dice rattling while you decide and tumbling
   when you roll.
 - **Ready checks**: time left to answer, and how many are ready.
+- **Dungeon removal**: time left before you're teleported out after leaving a dungeon group.
 
 ## Travel & survival
 

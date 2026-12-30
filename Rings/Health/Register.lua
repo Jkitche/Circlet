@@ -163,7 +163,7 @@ local FX_TEXT = {
     },
     Pending = {
         "Resurrect or summon waiting",
-        "A glow round your ring while a resurrect (gold) or summon (purple) waits for you to accept it, with the summon's time left.",
+        "A gold glow round your ring while a resurrect waits for you, or a purple portal swirling round it while a summon does, with the time left to accept.",
     },
     Role = {
         "Role",
@@ -616,6 +616,14 @@ local function Register(spec)
                                                 "Show your ring landing a long fall."
                                             )
                                             args.fxFallPreview.disabled = function() return not db[key .. "FxFall"] end
+                                        elseif name == "Pending" then
+                                            args.fxPendingPreview = Execute(
+                                                i + 0.5,
+                                                "Preview summon",
+                                                function() ns.PreviewSummonFx(key == "party") end,
+                                                "Show a summon waiting, then accepted."
+                                            )
+                                            args.fxPendingPreview.disabled = function() return not db[key .. "FxPending"] end
                                         elseif name == "RageFire" then
                                             args.fxRageFirePreview = Execute(
                                                 i + 0.5,
@@ -1041,12 +1049,12 @@ Register({
     portraitLabel = "Use portraits as center frames",
     portraitDesc = "Each member's portrait fills the middle of their ring, behind the numbers. In edit mode and "
         .. "previews your own portrait stands in.",
-    fxLabel = { Pending = "Being resurrected" },
     fxText = {
         Incoming = "While someone is casting a heal on a member, the part of the band it should fill shows ahead of "
             .. "their health, with the expected amount (+450) in the middle. Its color is under Colors.",
         Range = "A ring dims while that member is out of range of your heals and buffs (or 28 yards, out of combat only, for classes with none).",
-        Pending = "The same gold glow and circling glints as your own ring's, while someone is resurrecting that member.",
+        Pending = "A gold glow while someone is resurrecting that member, or a purple portal swirling round the ring while "
+            .. "they have a summon waiting. It closes in a flash when they accept.",
         Cure = "A glow round the ring in the debuff's type color (blue magic, green poison, purple curse, brown "
             .. "disease) while that member has a debuff you can remove.",
     },

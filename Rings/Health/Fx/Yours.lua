@@ -1,11 +1,12 @@
 -- Circlet: Health ring effects on your own ring: durability, low mana, group leader, PvP flag, and a resurrect or summon waiting.
 local _, ns = ...
 
-local SafeCall, Clean, CleanNumber, IsSecret = ns.SafeCall, ns.Clean, ns.CleanNumber, ns.IsSecret
+local db, SafeCall, Clean, CleanNumber, IsSecret = ns.db, ns.SafeCall, ns.Clean, ns.CleanNumber, ns.IsSecret
 local FX = ns.HealthFx
 local DISC = FX.DISC
 local GLOW = FX.GLOW
 local STAR = FX.STAR
+local SOFT = FX.SOFT
 local BadgeAngle = FX.BadgeAngle
 local Tex = FX.Tex
 local Text = FX.Text
@@ -211,10 +212,10 @@ end
 -- A resurrect or summon waiting
 ---------------------------------------------------------------------------
 -- A resurrect: being cast on you (UnitHasIncomingResurrection) or offered (its popup is up).
--- A summon: C_SummonInfo's time left, or its popup. A soft glow round the ring breathing in and
--- out, gold for a resurrect, purple for a summon, glints circling it, and the summon's time
--- left under the ring. A party member's ring has it for a resurrect being cast on them (their
--- popup and summons can't be seen from here).
+-- A summon: C_SummonInfo's time left, or its popup; C_IncomingSummon for the party's (the game
+-- tells the group who has one and whether they took it, not the time they have). A soft glow
+-- round the ring breathes in and out: gold for a resurrect, with glints circling it; purple for
+-- a summon, with a portal's swirl, and yours has the time left under the ring.
 local RES_POPUPS = { "RESURRECT", "RESURRECT_NO_SICKNESS", "RESURRECT_NO_TIMER" }
 
 local function PopupUp(name) return StaticPopup_Visible and Clean(SafeCall(StaticPopup_Visible, name)) and true or false end
@@ -242,23 +243,19 @@ local function Waiting(dead)
     return nil
 end
 
-local PENDING_COLOR = { res = { 1, 0.85, 0.45 }, summon = { 0.7, 0.4, 1 } }
+local RES_COLOR, SUMMON_COLOR = { 1, 0.85, 0.45 }, { 0.7, 0.4, 1 }
 
-local function DrawPending(key, fx, st, frame, geom, d, now)
-    if not st.unit then return end
-    local what, left
-    if st.unit == "player" then
-        what, left = Waiting(st.dead)
-    elseif BeingRaised(key, st.unit, st.dead) then
-        what = "res"
-    end
-    if not what then return end
-    local c = PENDING_COLOR[what]
+local function Breathe(fx, frame, geom, c, now)
     local breath = 0.5 + 0.5 * math.sin(now * 2.5)
     local glow = Tex(fx, "pendingGlow", GLOW, "OVERLAY", 3, true)
     GlowOn(glow, frame, geom.R + geom.T * (0.4 + 0.2 * breath))
     glow:SetVertexColor(c[1], c[2], c[3])
     glow:SetAlpha(0.45 + 0.35 * breath)
+end
+
+local function DrawRes(fx, frame, geom, now)
+    local c = RES_COLOR
+    Breathe(fx, frame, geom, c, now)
     for i = 1, 4 do
         local g = Tex(fx, "pendingGlint" .. i, STAR, "OVERLAY", 5, true)
         local x, y = Polar(now * 60 + i * 90, geom.R + geom.T * 0.6)
@@ -267,16 +264,123 @@ local function DrawPending(key, fx, st, frame, geom, d, now)
         g:SetAlpha(0.8)
         if g.SetRotation then g:SetRotation(now * 3 + i) end
     end
-    if what == "summon" and left and left > 0 then
-        local fs = Text(fx, "pending")
-        TextSize(fs, math.max(8, math.floor(d * 0.55 + 0.5)))
-        fs:SetText("Summon " .. ns.FormatTime(math.ceil(left)))
-        fs:SetTextColor(c[1], c[2], c[3])
-        fs:ClearAllPoints()
-        fs:SetPoint("TOP", frame, "CENTER", 0, -(geom.R + geom.T + 2))
-        fs:Show()
+end
+
+-- A summon: the ring turns into a summoning portal. Three arms of violet light swirl round it,
+-- each a trail fading out behind its head, while motes spiral in from outside.
+local ARMS, TRAIL, MOTES = 3, 8, 12
+local SPIN = 110 -- degrees a second
+local function DrawSummon(fx, frame, geom, now)
+    Breathe(fx, frame, geom, SUMMON_COLOR, now)
+    for arm = 1, ARMS do
+        local head = -now * SPIN + arm * 360 / ARMS
+        for k = 0, TRAIL - 1 do
+            local f = 1 - k / TRAIL
+            local s = Tex(fx, "summonArm" .. arm .. "_" .. k, SOFT, "OVERLAY", 4, true)
+            local x, y = Polar(head + k * 10, geom.R + geom.T * (0.35 + 0.05 * k))
+            At(s, frame, x, y, geom.T * (0.9 + 1.6 * f))
+            s:SetVertexColor(0.5 + 0.4 * f, 0.2 + 0.4 * f, 1)
+            s:SetAlpha(0.85 * f)
+        end
+    end
+    for i = 1, MOTES do
+        -- Each on its own clock and from its own side, new ones coming as the old go in.
+        local life = now / (1.3 + 0.12 * (i % 5)) + i * 0.37
+        local p = life % 1
+        local from = i * 137.5 + math.floor(life) * 77
+        local x, y = Polar(from - 130 * p * p, geom.R + geom.T * 0.4 + geom.R * 0.55 * (1 - p) ^ 1.5)
+        local m = Tex(fx, "summonMote" .. i, STAR, "OVERLAY", 5, true)
+        At(m, frame, x, y, geom.T * (1.6 - 0.8 * p))
+        m:SetVertexColor(0.85, 0.65, 1)
+        m:SetAlpha(math.sin(math.pi * p) * 0.9)
     end
 end
+
+-- Accepted: the portal closes on them in a flash.
+local FLASH = 0.8
+local function DrawAccepted(fx, frame, geom, age)
+    local p = age / FLASH
+    local glow = Tex(fx, "summonFlash", GLOW, "OVERLAY", 6, true)
+    GlowOn(glow, frame, geom.R * (1.35 - 0.75 * p) + geom.T)
+    glow:SetVertexColor(0.85, 0.7, 1)
+    glow:SetAlpha((1 - p) ^ 1.5)
+end
+
+local function TimeLeft(fx, frame, geom, d, left)
+    local c, fs = SUMMON_COLOR, Text(fx, "pending")
+    TextSize(fs, math.max(8, math.floor(d * 0.55 + 0.5)))
+    fs:SetText("Summon " .. ns.FormatTime(math.ceil(left)))
+    fs:SetTextColor(c[1], c[2], c[3])
+    fs:ClearAllPoints()
+    fs:SetPoint("TOP", frame, "CENTER", 0, -(geom.R + geom.T + 2))
+    fs:Show()
+end
+
+-- Someone's summon, from the game's list of the group's: "pending", "accepted" or nil.
+local function SummonOf(unit)
+    local S = C_IncomingSummon
+    if not (S and Clean(SafeCall(S.HasIncomingSummon, unit))) then return nil end
+    local status, E = Clean(SafeCall(S.IncomingSummonStatus, unit)), Enum and Enum.SummonStatus
+    if status == (E and E.Pending or 1) then return "pending" end
+    if status == (E and E.Accepted or 2) then return "accepted" end
+end
+
+local offered, acceptedAt = {}, {} -- by ring: whether one was waiting last frame, and when it was taken
+local preview -- { party = bool, untilAt }: the options' preview
+
+local function DrawPending(key, fx, st, frame, geom, d, now)
+    local what, left
+    if not st.unit then
+        -- A sample ring: only when the summon's being previewed.
+        if not preview or (key == "playerHp") == preview.party then return end
+        left = preview.untilAt - now
+        if left > 0 then
+            what = "summon"
+            if preview.party then left = nil end
+        elseif left > -FLASH then
+            return DrawAccepted(fx, frame, geom, -left)
+        end
+    else
+        local summon = SummonOf(st.unit)
+        if st.unit == "player" then
+            what, left = Waiting(st.dead)
+        elseif BeingRaised(key, st.unit, st.dead) then
+            what = "res"
+        elseif summon == "pending" then
+            what = "summon"
+        end
+        if summon == "accepted" then
+            if what == "summon" then what = nil end
+            if offered[key] then acceptedAt[key] = now end
+        end
+        offered[key] = what == "summon" or nil
+        local age = acceptedAt[key] and now - acceptedAt[key]
+        if age and age < FLASH then
+            fx.summoned = true
+            DrawAccepted(fx, frame, geom, age)
+        end
+    end
+    if what == "res" then
+        DrawRes(fx, frame, geom, now)
+    elseif what == "summon" then
+        fx.summoned = true -- (whoever's being summoned is far away: the ring isn't dimmed for it, Fx/Draw.lua)
+        DrawSummon(fx, frame, geom, now)
+        if left and left > 0 then TimeLeft(fx, frame, geom, d, left) end
+    end
+end
+
+-- Options' preview: a summon waiting, then accepted, on your ring or the party's.
+ns.PreviewSummonFx = function(party)
+    preview = { party = party and true or false, untilAt = GetTime() + 9 }
+    if party then
+        ns.PreviewPartyRings()
+    else
+        ns.PreviewPlayerHpRing()
+    end
+end
+ns.RegisterCommand({ "summon" }, function()
+    ns.PreviewSummonFx(db.partyEnabled)
+end, "preview the summon effect on the party rings")
 ns.VitalsFxWaiting = Waiting -- tests
 
 -- For the files loaded after this one.

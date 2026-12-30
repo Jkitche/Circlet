@@ -32,7 +32,7 @@ local GROUPS = {
     { name = "Health", keys = { "playerHp", "targetHp", "totHp", "petHp", "party" } },
     { name = "Combat", keys = { "cast", "targetCast", "swing", "shot", "regen", "ammo", "cc", "dps", "streak" } },
     { name = "Class", keys = { "totem", "imbue", "soulstone", "pet" } },
-    { name = "Group", keys = { "loot", "ready" } },
+    { name = "Group", keys = { "loot", "ready", "boot" } },
     { name = "Travel and survival", keys = { "flight", "hearth", "timed", "corpse", "breath" } },
     { name = "Professions", keys = { "craft", "gather", "fish" } },
     { name = "Comfort", keys = { "food", "camp", "clock", "timer" } },

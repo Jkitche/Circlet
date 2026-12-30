@@ -75,9 +75,9 @@ chat:   /circ tot       - preview the target of target ring
 chat:   /circ pethp     - preview the pet health ring
 chat:   /circ party     - preview the party rings
 chat:   /circ gather    - preview the gathering ring
+chat:   /circ cc        - preview the crowd control ring
 chat:   /circ soulstone - preview the soulstone ring
 chat:   /circ fish      - preview the fishing ring
-chat:   /circ cc        - preview the crowd control ring
 chat:   /circ dps       - preview the DPS ring
 chat:   /circ streak    - preview the kill streak ring
 chat:   /circ cast      - preview the cast ring
@@ -87,6 +87,7 @@ chat:   /circ shot      - preview the shot timer ring
 chat:   /circ target    - preview the target cast ring
 chat:   /circ loot      - preview the loot roll ring
 chat:   /circ ready     - preview the ready check ring
+chat:   /circ removal   - preview the dungeon removal ring
 chat:   /circ regen     - preview the mana regen ring
 chat:   /circ pins      - preview the quest rings
 chat:   /circ totems    - preview the totem rings
@@ -103,6 +104,7 @@ chat:   /circ complete  - preview the objective-complete animation
 chat:   /circ timer <time> [label] - start a countdown ring: 5m, 1:30, 90, 1h20m, with a label after; +2m adds time; stop
 chat:   /circ ccdebug   - what the game says about crowd control on you and your target (for bug reports)
 chat:   /circ ring <name> - pin a quest to its own ring (or right-click it in the quest log); /circ ring clear
+chat:   /circ summon    - preview the summon effect on the party rings
 chat:   /circ auradebug - what the buff and debuff arcs are doing (for bug reports)
 chat:   /circ auratest  - plain aura containers in the middle of the screen, to compare with the rings' (for bug reports)
 chat:   /circ masktest  - show how this client applies masks (for bug reports)
@@ -112,6 +114,8 @@ chat:   /circ dpsclear  - clear this character's DPS record
 chat:   /circ dpsdebug  - what the game's damage meter says (for bug reports)
 chat:   /circ streakclear - clear this character's best kill streak
 chat:   /circ discover  - preview the discovered area animation
+chat:   /circ sway      - try the zeppelin and boat camera sway
+chat:   /circ ride      - check whether Circlet can tell you're on a zeppelin or boat
 chat:   /circ hello     - preview the welcome animation
 chat:   /circ summary   - this session's summary
 chat:   /circ profile [name] - show or switch profiles

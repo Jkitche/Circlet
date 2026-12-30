@@ -239,6 +239,29 @@ local function GeneralPage()
                     function() ns.PreviewWelcome() end,
                     "Play the welcome animation. Also /circ hello."
                 ),
+                sway = Toggle(
+                    5,
+                    "rideSway",
+                    "Sway on zeppelins and boats",
+                    "While a zeppelin or boat carries you, the camera rocks gently, as if you were really aboard. It "
+                        .. "holds off while you walk or hold a mouse button. Leave it off if moving cameras make you queasy."
+                ),
+                swayAmount = Range(
+                    6,
+                    "rideSwayAmount",
+                    "Sway amount (%)",
+                    25,
+                    300,
+                    5,
+                    "How far the camera rocks.",
+                    { disabled = function() return not db.rideSway end }
+                ),
+                swayTry = Execute(
+                    7,
+                    "Try the sway",
+                    function() ns.TryRideSway() end,
+                    "Rock the camera for 20 seconds, wherever you are. Also /circ sway."
+                ),
             }),
             summary = Box(3.5, "Session summary", {
                 show = Execute(

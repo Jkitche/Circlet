@@ -1,0 +1,14 @@
+nothing: playerHp arms 0 motes 0 glints 0 flash false text nil | party1 arms 0 motes 0 glints 0 flash false text nil
+Ann has a summon: playerHp arms 0 motes 0 glints 0 flash false text nil | party1 arms 24 motes 12 glints 0 flash false text nil
+accepts: playerHp arms 0 motes 0 glints 0 flash false text nil | party1 arms 0 motes 0 glints 0 flash true text nil
+a second on: playerHp arms 0 motes 0 glints 0 flash false text nil | party1 arms 0 motes 0 glints 0 flash false text nil
+declines: playerHp arms 0 motes 0 glints 0 flash false text nil | party1 arms 0 motes 0 glints 0 flash false text nil
+yours: playerHp arms 24 motes 12 glints 0 flash false text Summon 1:30 | party1 arms 0 motes 0 glints 0 flash false text nil
+you accept: playerHp arms 0 motes 0 glints 0 flash true text false | party1 arms 0 motes 0 glints 0 flash false text nil
+over: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 0 motes 0 glints 0 flash false text nil
+off for the party: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 0 motes 0 glints 0 flash false text nil
+Ann's being raised: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 0 motes 0 glints 4 flash false text nil
+preview: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 24 motes 12 glints 0 flash false text nil
+preview, accepted: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 0 motes 0 glints 0 flash true text nil
+preview, over: playerHp arms 0 motes 0 glints 0 flash false text false | party1 arms 0 motes 0 glints 0 flash false text nil
+your preview: playerHp arms 24 motes 12 glints 0 flash false text Summon 0:06 | party1 arms 0 motes 0 glints 0 flash false text nil

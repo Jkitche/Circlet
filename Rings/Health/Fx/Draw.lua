@@ -59,6 +59,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
         fs.used = false
     end
     fx.root:Show()
+    fx.summoned = nil
     if On(key, "Death") then DrawDeath(key, fx, st, frame, geom, d, now) end
     if not st.dead then
         if On(key, "Combo") then DrawCombo(key, fx, st, frame, geom, d, now) end
@@ -90,7 +91,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
     if On(key, "Pending") then DrawPending(key, fx, st, frame, geom, d, now) end
     if On(key, "Mark") then DrawMark(key, fx, st, frame, geom, d) end
     if On(key, "Role") then DrawRole(key, fx, st, frame, geom, d) end
-    if On(key, "Range") then
+    if On(key, "Range") and not fx.summoned then
         DrawRange(key, fx, st, frame, geom, d, now)
     elseif ns.SetRingDim then
         ns.SetRingDim(key, 1)
