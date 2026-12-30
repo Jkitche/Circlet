@@ -19,7 +19,9 @@ local ShowTimer = TC.ShowTimer
 local ShowNumbers = TC.ShowNumbers
 
 -- What the game says the target is casting (or channeling): name, icon, start, finish
--- (seconds, nil when hidden), can't-be-interrupted, spellID. nil when it's casting nothing.
+-- (seconds, nil when hidden), can't-be-interrupted, spellID, and the name and icon as the game
+-- gave them when they're hidden (secret: they can only be handed to SetText / SetTexture).
+-- nil when it's casting nothing.
 local function Info(channel)
     local name, icon, startMS, endMS, shielded, spellID
     if channel then
@@ -36,7 +38,10 @@ local function Info(channel)
         s, f = startMS / 1000, endMS / 1000
     end
     shielded = Clean(shielded)
-    return Clean(name), Clean(icon), s, f, shielded, Clean(spellID)
+    local hiddenName, hiddenIcon
+    if IsSecret(name) then hiddenName = name end
+    if IsSecret(icon) then hiddenIcon = icon end
+    return Clean(name), Clean(icon), s, f, shielded, Clean(spellID), hiddenName, hiddenIcon
 end
 
 local function Progress(now)
@@ -71,7 +76,7 @@ local function Begin(channel, castID, spellID)
         TC.cast = nil
         return
     end
-    local name, icon, s, f, shielded, infoID = Info(channel)
+    local name, icon, s, f, shielded, infoID, hiddenName, hiddenIcon = Info(channel)
     if not name and not s and not Clean(spellID) then
         -- Nothing readable at all: maybe it's casting nothing (a new target).
         if not SafeCall(channel and UnitChannelInfo or UnitCastingInfo, UNIT) then
@@ -90,6 +95,9 @@ local function Begin(channel, castID, spellID)
         icon = icon or (spellID and ns.SpellIcon(spellID)),
         caster = CasterName(),
     }
+    -- Name or icon hidden (and no spell ID to look them up by): keep the game's own to show.
+    if not (name or spellID) then TC.cast.hiddenName = hiddenName end
+    if not TC.cast.icon then TC.cast.hiddenIcon = hiddenIcon end
     if s then
         TC.cast.start, TC.cast.finish, TC.cast.real = s, f, true
         Learn(TC.cast)
@@ -135,6 +143,13 @@ local function State(st)
     local out = Fresh("targetCast") -- (refilled each frame: see ns.Fresh)
     out.title = st.name or "Casting"
     out.icon = db.targetCastIcon and st.icon or nil
+    -- Hidden by the game: shown as given (see write); a placeholder keeps the badge up.
+    out.hiddenName = st.hiddenName
+    out.hiddenIcon = nil
+    if db.targetCastIcon and not st.icon and st.hiddenIcon ~= nil then
+        out.hiddenIcon = st.hiddenIcon
+        out.icon = "Interface\\Icons\\INV_Misc_QuestionMark"
+    end
     out.hold = db.targetCastHold or 1
     out.noBurst = true
     if st.ended then
@@ -190,6 +205,7 @@ local targetCastRing = CreateLiveRing({
             end -- shown once; the ring holds it
             local i = Fresh("targetCast:in") -- (State's input: the same table each frame)
             i.name, i.icon, i.channel, i.ended, i.how = c.name, c.icon, c.channel, true, c.how
+            i.hiddenName, i.hiddenIcon = c.hiddenName, c.hiddenIcon
             i.endedAt, i.lost, i.frac = c.endedAt, c.lost, c.lost or 1
             return State(i)
         end
@@ -198,7 +214,10 @@ local targetCastRing = CreateLiveRing({
             return nil
         end
         -- Keep up with the game's timing (pushback, channel updates) while it's readable.
-        local name, _, s, f, shielded = Info(c.channel)
+        local name, _, s, f, shielded, _, hiddenName, hiddenIcon = Info(c.channel)
+        -- Still hidden: the game's latest (it can only be stored and shown).
+        if c.hiddenName ~= nil and hiddenName ~= nil then c.hiddenName = hiddenName end
+        if c.hiddenIcon ~= nil and hiddenIcon ~= nil then c.hiddenIcon = hiddenIcon end
         if s then
             local wasReal = c.real
             c.start, c.finish, c.real = s, f, true
@@ -219,6 +238,7 @@ local targetCastRing = CreateLiveRing({
         local frac, left = Progress(now)
         local i = Fresh("targetCast:in") -- (State's input: the same table each frame)
         i.name, i.icon, i.channel, i.shielded, i.caster = c.name, c.icon, c.channel, c.shielded, c.caster
+        i.hiddenName, i.hiddenIcon = c.hiddenName, c.hiddenIcon
         i.frac, i.left, i.guessed = frac, left or 0, frac and not c.real
         local st = State(i)
         if not frac then
@@ -304,6 +324,11 @@ local targetCastRing = CreateLiveRing({
             how = "done",
             endedAt = GetTime() - (cycle - 9.4),
         })
+    end,
+    -- The spell's name when the game hides it: a secret can't be read, but it can be handed
+    -- straight to the text. (A hidden icon goes on the badge the same way: st.hiddenIcon.)
+    write = function(st, frame)
+        if st.hiddenName ~= nil then frame.title:SetText(st.hiddenName) end
     end,
     decorate = function(st, frame, geom)
         if st and st.timerNumbers and geom.R > 0 and ShowNumbers(st.timerNumbers, frame, geom) then return end

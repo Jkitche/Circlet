@@ -20,7 +20,7 @@ local LINES = 2 * 72 -- enough segments for MAX_NOTCHES notches (2 per notch pas
 
 -- cfg.key: settings prefix (<key>Size, <key>X, ...).
 -- cfg.read(now): returns the state to draw, or nil when there's nothing to show.
---   state = { title, value, label, frac, color, labelColor, marker, icon, iconColor }
+--   state = { title, value, label, frac, color, labelColor, marker, icon, iconColor, hiddenIcon }
 --   frac: 0..1 fill (nil = no fill); marker: angle in radians for a dot on the ring
 --   (0 = top, clockwise), or nil. icon: a texture for a round badge on the ring's top
 --   edge (bordered in iconColor, or the ring color).
@@ -126,6 +126,7 @@ local function CreateLiveRing(cfg)
     -- slightly larger disc behind it), like the reputation and skill rings' badges.
     local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
     local badge = CreateFrame("Frame", nil, frame)
+    frame.badge = badge -- (tests)
     badge:SetSize(1, 1)
     badge:Hide()
     badge.rim = badge:CreateTexture(nil, "BORDER")
@@ -254,6 +255,9 @@ local function CreateLiveRing(cfg)
             size = size * (1 + 0.22 * math.sin(math.pi * doneAge / POP_TIME)) -- swell and settle
         end
         badge.tex:SetTexture(st.icon)
+        -- An icon the game hides (a secret): it can't be read, only shown. st.icon stays a
+        -- readable stand-in so the checks above work.
+        if st.hiddenIcon ~= nil then badge.tex:SetTexture(st.hiddenIcon) end
         badge.tex:SetSize(size, size)
         if badge.mask then badge.mask:SetSize(size, size) end
         local d = size + 2 * rimT

@@ -26,7 +26,7 @@ RegionMethods.SetHideCountdownNumbers = function(s, v) s._hideNumbers = v end
 RegionMethods.SetRotation = function(s, r) s._rot = r end
 RegionMethods.SetSize = function(s, w, h) s._w, s._h = w, h end
 -- An enemy casting, with its times hidden (secret) when HIDE is on.
-SECRET = {}; issecretvalue = function(v) return v == SECRET end
+SECRET = setmetatable({}, { __tostring = function() return "[hidden spell]" end }); issecretvalue = function(v) return v == SECRET end
 UNITS.target = { name = "Venomweb Spider", guid = "G9", hostile = true }
 CASTING = nil; HIDE = false
 function UnitCastingInfo(u)
@@ -63,6 +63,7 @@ end
 function S(l) local n, lit = 0, 0 for _, x in ipairs(F.fill) do if x._shown ~= false and x._x1 then n = n + 1
     if (x._alpha or 1) > 0 then lit = lit + 1 end end end
   P(string.format("%-34s fill=%2d lit=%2d | %s | %s", l, n, lit, T(F), Timer())) end
+function Badge() for _, f in ipairs(allFrames) do if f.sqKey == "targetCast" and f.badge and f.badge._shown then P("  badge: " .. tostring(f.badge.tex._texpath)) end end end
 function Cast() CASTING = { start = NOW }; Fire("UNIT_SPELLCAST_START", "target", "Cast-1", HIDE and SECRET or 24011) end
 function StopCast() CASTING = nil; Fire("UNIT_SPELLCAST_STOP", "target", "Cast-1", HIDE and SECRET or 24011); Advance(3) end
 ''')
@@ -85,7 +86,7 @@ report(lua, "readable")
 # 2. Hidden, full ring: the game's sweep on the ring band at normal speed.
 lua = boot()
 lua.execute(
-    'HIDE = true; CircletDB.targetCastShape = "ring"; Cast(); Advance(1); S("hidden, ring"); StopCast(); S("after the cast")'
+    'HIDE = true; CircletDB.targetCastShape = "ring"; Cast(); Advance(1); S("hidden, ring"); Badge(); StopCast(); S("after the cast")'
 )
 report(lua, "hidden ring")
 

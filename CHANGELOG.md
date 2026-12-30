@@ -90,6 +90,10 @@
     reel-in. Empty, right-click uses the game's Interact on the bobber as before.
   - "Flash when a bite can come" is gone: its guesses didn't tell you anything.
 
+- **Fixed: the target cast ring showed "Casting" instead of the spell** when the game hides the
+  cast's details (in combat). It now shows the game's own spell name and icon, which can be
+  displayed even though the addon can't read them.
+
 ## 1.5.0
 
 - **Nonsense** (new folder; every ring off until you turn it on). Rings nobody asked for:
