@@ -237,4 +237,25 @@ local function DrawShield(key, fx, st, frame, geom, d, now)
 end
 
 FX.DrawShield = DrawShield
+
+-- /circ shielddebug: what the game says is on you, and what was made of it.
+ns.RegisterCommand({ "shielddebug" }, function()
+    local out = {}
+    for i = 1, 40 do
+        local a = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+            and SafeCall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
+        if a == nil then break end
+        local id, name, stacks = Clean(a.spellId), Clean(a.name), Clean(a.applications)
+        out[#out + 1] = string.format("%s=%s(%s)", tostring(name or "hidden"), tostring(id or "?"), tostring(stacks or "?"))
+    end
+    print("|cff66ccffCirclet|r buffs: " .. (#out > 0 and table.concat(out, ", ") or "none read"))
+    local n = Names()
+    local known = {}
+    for name, k in pairs(n) do
+        known[#known + 1] = name .. "->" .. k.key
+    end
+    print("|cff66ccffCirclet|r looking for: " .. table.concat(known, ", ") .. " | read now: " .. tostring(Scan()))
+    print(string.format("|cff66ccffCirclet|r water %s, earth %s | effect %s",
+        tostring(shields.water), tostring(shields.earth), tostring(ns.db.playerHpFxShield)))
+end, "what Circlet sees of Water Shield and Earth Shield")
 ns.VitalsFxShields = function() return shields end -- tests
