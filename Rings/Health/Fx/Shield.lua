@@ -241,9 +241,9 @@ local function Hash(a, b, c)
     return v - math.floor(v)
 end
 
--- Lightning Shield's orb: a ball of lightning, flipping through the eight frames of
--- Textures/PlasmaOrb (tools/make_plasma_texture.py) so it crackles, each orb out of step with
--- the others, over a soft blue haze.
+-- Lightning Shield's orb: a ball of lightning, jumping between the eight frames of
+-- Textures/PlasmaOrb (tools/make_plasma_texture.py) at random so it crackles, over a soft blue
+-- haze.
 local PLASMA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\PlasmaOrb"
 local PLASMA_FRAMES, PLASMA_COLS, PLASMA_ROWS = 8, 4, 2
 local FLICK = 0.06 -- seconds a frame
@@ -255,7 +255,18 @@ local function DrawSpark(fx, frame, p, i, deg, r, os, now)
     glow:SetAlpha(0.35 + 0.1 * Hash(math.floor(now / FLICK), i, 7))
     local orb = Tex(fx, p .. "B" .. i, PLASMA, "OVERLAY", 3, true)
     At(orb, frame, x, y, os * 1.9)
-    local n = (math.floor(now / FLICK) + i * 3) % PLASMA_FRAMES
+    -- A frame picked at random each tick, never the one it's on (so it never seems to stall).
+    fx.plasma = fx.plasma or {}
+    local cur = fx.plasma[i]
+    local tick = math.floor(now / FLICK)
+    if not cur then
+        cur = { tick = tick, n = (i * 3) % PLASMA_FRAMES }
+        fx.plasma[i] = cur
+    elseif cur.tick ~= tick then
+        cur.tick = tick
+        cur.n = (cur.n + 1 + math.floor(Hash(tick, i, 3) * (PLASMA_FRAMES - 1))) % PLASMA_FRAMES
+    end
+    local n = cur.n
     local col, row = n % PLASMA_COLS, math.floor(n / PLASMA_COLS)
     orb:SetTexCoord(col / PLASMA_COLS, (col + 1) / PLASMA_COLS, row / PLASMA_ROWS, (row + 1) / PLASMA_ROWS)
 end
