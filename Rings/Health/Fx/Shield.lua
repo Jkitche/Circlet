@@ -78,17 +78,26 @@ local function Names()
     return n
 end
 
--- Reads your buffs. Returns false when the game is hiding them (nothing changes then).
+local inst = {} -- inst[key] = the shield's aura instance ID, when known
+local castAt = {} -- castAt[key] = GetTime() you last cast it
+
+local function InCombat() return InCombatLockdown and InCombatLockdown() and true or false end
+
+-- Reads your buffs. Out of combat, with everything readable, what's found is what's on you.
+-- In combat the game hides some or all of them, so a shield not seen isn't taken as gone (its
+-- removal comes from the aura events, below); one that is seen updates. Returns true when the
+-- read was the whole truth.
 local function Scan()
-    local found, byName = {}, Names()
+    local found, ids, byName, hidden = {}, {}, Names(), false
     for i = 1, 40 do
-        local id, name, stacks
+        local id, name, stacks, iid
         if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
             local a = SafeCall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
-            -- No buffs at all, in combat: more likely the game withholding them than none.
-            if a == nil and i == 1 and InCombatLockdown and InCombatLockdown() then return false end
-            if a == nil then break end
-            id, name, stacks = a.spellId, a.name, a.applications
+            if a == nil then
+                if i == 1 and InCombat() then hidden = true end -- none at all: likely withheld
+                break
+            end
+            id, name, stacks, iid = a.spellId, a.name, a.applications, a.auraInstanceID
         elseif UnitBuff then
             local n, _, count, _, _, _, _, _, _, sid = SafeCall(UnitBuff, "player", i)
             if n == nil then break end
@@ -97,24 +106,91 @@ local function Scan()
             return false
         end
         id, name = Clean(id), Clean(name)
-        if id == nil and name == nil then return false end -- hidden
-        local k = (id and BY_ID[id]) or (name and byName[name])
-        if k then
-            stacks = CleanNumber(stacks)
-            found[k.key] = (stacks and stacks > 0) and stacks or k.max
+        if id == nil and name == nil then
+            hidden = true
+        else
+            local k = (id and BY_ID[id]) or (name and byName[name])
+            if k then
+                stacks = CleanNumber(stacks)
+                found[k.key] = (stacks and stacks > 0) and stacks or k.max
+                ids[k.key] = CleanNumber(iid)
+            end
         end
     end
-    shields = found
-    return true
+    local whole = not hidden and not InCombat()
+    for _, k in ipairs(KINDS) do
+        if found[k.key] then
+            shields[k.key], inst[k.key] = found[k.key], ids[k.key] or inst[k.key]
+        elseif whole then
+            shields[k.key], inst[k.key] = nil, nil
+        end
+    end
+    return whole
 end
 
-ns.Listen({ "UNIT_AURA:player", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }, function() Scan() end)
--- Casting Water Shield: seen even in combat, so it's back to full at once. (Not Earth Shield:
--- you may have put it on someone else.)
+-- The aura event's list of instance IDs, readable ones only.
+local function IDs(info, field)
+    local out = {}
+    local ok = pcall(function()
+        local list = info[field]
+        if type(list) ~= "table" then return end
+        for _, v in ipairs(list) do
+            local n = CleanNumber(v)
+            if n then out[#out + 1] = n end
+        end
+    end)
+    return ok and out or {}
+end
+
+local function KindOf(id)
+    for _, k in ipairs(KINDS) do
+        if inst[k.key] == id then return k end
+    end
+end
+
+ns.Listen({ "UNIT_AURA:player" }, function(_, _, info)
+    if type(info) == "table" and not Clean(info.isFullUpdate) then
+        local now = GetTime()
+        for _, id in ipairs(IDs(info, "removedAuraInstanceIDs")) do
+            local k = KindOf(id)
+            if k then shields[k.key], inst[k.key] = nil, nil end
+        end
+        for _, id in ipairs(IDs(info, "updatedAuraInstanceIDs")) do
+            local k = KindOf(id)
+            if k and shields[k.key] then
+                -- Its charges, if they can be read; else one used (what changes it in a fight).
+                local a = C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID
+                    and SafeCall(C_UnitAuras.GetAuraDataByAuraInstanceID, "player", id)
+                local n = a and CleanNumber(a.applications)
+                if n and n > 0 then
+                    shields[k.key] = n
+                elseif not (castAt[k.key] and now - castAt[k.key] < 1) then
+                    shields[k.key] = math.max(1, shields[k.key] - 1)
+                end
+            end
+        end
+        -- A shield just cast: the new aura is it, even when it can't be read.
+        for _, id in ipairs(IDs(info, "addedAuraInstanceIDs")) do
+            for _, k in ipairs(KINDS) do
+                if castAt[k.key] and now - castAt[k.key] < 1 then
+                    inst[k.key], castAt[k.key] = id, nil
+                    break
+                end
+            end
+        end
+    end
+    Scan()
+end)
+ns.Listen({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }, function() Scan() end)
+-- Casting Lightning or Water Shield: seen even in combat, so it's on, full, at once. (Not
+-- Earth Shield: you may have put it on someone else.)
 ns.Listen({ "UNIT_SPELLCAST_SUCCEEDED:player" }, function(_, _, _, spellID)
     spellID = Clean(spellID)
     local k = spellID and BY_ID[spellID]
-    if k and k.key == "water" and not Scan() then shields.water = k.max end
+    if k and k.key ~= "earth" then
+        castAt[k.key] = GetTime()
+        if not Scan() then shields[k.key] = k.max end
+    end
 end)
 
 ---------------------------------------------------------------------------
@@ -338,7 +414,8 @@ ns.RegisterCommand({ "shielddebug" }, function()
             and SafeCall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
         if a == nil then break end
         local id, name, stacks = Clean(a.spellId), Clean(a.name), Clean(a.applications)
-        out[#out + 1] = string.format("%s=%s(%s)", tostring(name or "hidden"), tostring(id or "?"), tostring(stacks or "?"))
+        out[#out + 1] = string.format("%s=%s(%s)#%s", tostring(name or "hidden"), tostring(id or "?"),
+            tostring(stacks or "?"), tostring(Clean(a.auraInstanceID) or "?"))
     end
     print("|cff66ccffCirclet|r buffs: " .. (#out > 0 and table.concat(out, ", ") or "none read"))
     local n = Names()
@@ -347,7 +424,8 @@ ns.RegisterCommand({ "shielddebug" }, function()
         known[#known + 1] = name .. "->" .. k.key
     end
     print("|cff66ccffCirclet|r looking for: " .. table.concat(known, ", ") .. " | read now: " .. tostring(Scan()))
-    print(string.format("|cff66ccffCirclet|r lightning %s, water %s, earth %s | effect %s", tostring(shields.lightning),
-        tostring(shields.water), tostring(shields.earth), tostring(ns.db.playerHpFxShield)))
+    print(string.format("|cff66ccffCirclet|r lightning %s#%s, water %s#%s, earth %s#%s | combat %s | effect %s",
+        tostring(shields.lightning), tostring(inst.lightning), tostring(shields.water), tostring(inst.water),
+        tostring(shields.earth), tostring(inst.earth), tostring(InCombat()), tostring(ns.db.playerHpFxShield)))
 end, "what Circlet sees of your Lightning, Water and Earth Shield")
 ns.VitalsFxShields = function() return shields end -- tests

@@ -110,7 +110,7 @@ local FX_TEXT = {
     },
     Shield = {
         "Shaman shields",
-        "While Lightning, Water or Earth Shield is on you, its orbs circle your ring, one per charge left: crackling orbs throwing off bolts for lightning, blue bubbles for water, amber stones for earth. A used charge bursts off. (In combat the game hides your buffs, so the charges stay as they were until it ends.)",
+        "While Lightning, Water or Earth Shield is on you, its orbs circle your ring, one per charge left: crackling orbs throwing off bolts for lightning, blue bubbles for water, amber stones for earth. A used charge bursts off. (In combat the game hides your buffs: then each change to the shield counts as a charge used.)",
     },
     FullMana = { "Full mana shine", "A soft shine on the mana band while it's full." },
     Range = {

@@ -94,8 +94,8 @@
   Shield is on you, its orbs circle your ring, one per charge left: crackling orbs throwing off
   little lightning bolts for Lightning Shield, blue bubbles for Water Shield, amber stones for
   Earth Shield (each further out when more than one is on), with a faint glow round the ring. A
-  used charge bursts off. In combat the game hides your buffs, so the charges stay as they were
-  until combat ends (recasting Water Shield shows it full at once). Has a preview button;
+  used charge bursts off. In combat, where the game hides your buffs, it follows the shield's
+  aura as it changes (a charge used, the shield gone, a recast at full). Has a preview button;
   `/circ shielddebug` shows what it sees.
 
 - **Fixed: the target cast ring showed "Casting" instead of the spell** when the game hides the

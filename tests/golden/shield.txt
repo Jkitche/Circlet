@@ -10,6 +10,14 @@ another rank, charges unread       lightning 0, water 2, earth 6 | glow earth+wa
 hidden: as it was                  lightning 0, water 2, earth 6 | glow earth+water | burst 
 water recast in combat: full       lightning 0, water 3, earth 6 | glow earth+water | burst 
 combat over: read again            lightning 0, water 0, earth 0 | glow  | burst 
+lightning, out of combat           lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
+combat, shield withheld: stays     lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
+a charge used (its aura updates)   lightning 2, water 0, earth 0 | glow lightning | burst lightning | bolts
+another                            lightning 1, water 0, earth 0 | glow lightning | burst  | bolts
+the last: it's gone                lightning 0, water 0, earth 0 | glow  | burst 
+recast in combat: full             lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
+a charge off the new one           lightning 2, water 0, earth 0 | glow lightning | burst  | bolts
+combat over, it had gone           lightning 0, water 0, earth 0 | glow  | burst 
 effect off                         lightning 0, water 0, earth 0 | glow  | burst 
 effect on                          lightning 0, water 3, earth 0 | glow water | burst 
 preview: lightning                 lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
