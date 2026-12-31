@@ -5,7 +5,6 @@ local SafeCall, Clean, CleanNumber = ns.SafeCall, ns.Clean, ns.CleanNumber
 local FX = ns.HealthFx
 local GLOW = FX.GLOW
 local SOFT = FX.SOFT
-local STAR = FX.STAR
 local DISC = FX.DISC
 local Tex = FX.Tex
 local At = FX.At
@@ -86,6 +85,8 @@ local function Scan()
         local id, name, stacks
         if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
             local a = SafeCall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
+            -- No buffs at all, in combat: more likely the game withholding them than none.
+            if a == nil and i == 1 and InCombatLockdown and InCombatLockdown() then return false end
             if a == nil then break end
             id, name, stacks = a.spellId, a.name, a.applications
         elseif UnitBuff then
@@ -158,6 +159,76 @@ end
 ---------------------------------------------------------------------------
 local POP = 0.45 -- seconds a used-up charge's burst lasts
 
+-- A pseudo-random 0..1 from a few numbers (the same numbers, the same answer).
+local function Hash(a, b, c)
+    local v = math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453
+    return v - math.floor(v)
+end
+
+-- A line from the pool (fx.t, hidden when not asked for in a frame, like the textures).
+local function Line(fx, frame, name, x0, y0, x1, y1, w, rr, gg, bb, a)
+    local l = fx.t[name]
+    if not l then
+        l = fx.root:CreateLine(nil, "OVERLAY", nil, 6)
+        l:SetColorTexture(1, 1, 1, 1)
+        l:SetBlendMode("ADD")
+        fx.t[name] = l
+    end
+    l.used = true
+    l:SetThickness(w)
+    l:SetStartPoint("CENTER", frame, x0, y0)
+    l:SetEndPoint("CENTER", frame, x1, y1)
+    l:SetVertexColor(rr, gg, bb, a)
+    l:Show()
+end
+
+-- A jagged bolt from (x0, y0) to (x1, y1) in SEG pieces, its kinks re-rolled with seed.
+local SEG = 4
+local function Bolt(fx, frame, name, x0, y0, x1, y1, jag, seed, w, a)
+    local dx, dy = x1 - x0, y1 - y0
+    local len = math.sqrt(dx * dx + dy * dy)
+    if len < 0.5 then return end
+    local nx, ny = -dy / len, dx / len
+    local px, py = x0, y0
+    for s = 1, SEG do
+        local t = s / SEG
+        local off = s < SEG and (Hash(seed, s, 1) - 0.5) * 2 * jag or 0
+        local qx, qy = x0 + dx * t + nx * off, y0 + dy * t + ny * off
+        Line(fx, frame, name .. "o" .. s, px, py, qx, qy, w * 2.2, 0.45, 0.40, 1, a * 0.45) -- its glow
+        Line(fx, frame, name .. "c" .. s, px, py, qx, qy, w, 0.88, 0.90, 1, a) -- its white core
+        px, py = qx, qy
+    end
+end
+
+-- Lightning Shield's orb: a bright crackling core with bolts flicking off it every few frames,
+-- now and then one striking down to the ring.
+local FLICK = 0.07 -- seconds between re-rolls of the bolts
+local function DrawSpark(fx, frame, p, i, deg, r, os, now)
+    local x, y = Polar(deg, r)
+    local tick = math.floor(now / FLICK)
+    local flick = 0.6 + 0.4 * Hash(tick, i, 7)
+    local glow = Tex(fx, p .. "G" .. i, SOFT, "OVERLAY", 1, true)
+    At(glow, frame, x, y, os * 2.6 * flick)
+    glow:SetVertexColor(0.45, 0.40, 1)
+    glow:SetAlpha(0.7)
+    local core = Tex(fx, p .. "C" .. i, SOFT, "OVERLAY", 4, true)
+    At(core, frame, x, y, os * 1.1)
+    core:SetVertexColor(0.9, 0.9, 1)
+    core:SetAlpha(0.8 + 0.2 * flick)
+    local w = math.max(1, os * 0.09)
+    for b = 1, 3 do
+        local a = deg + Hash(tick, i, b) * 360
+        local len = os * (1.0 + 0.9 * Hash(tick, i, b + 10))
+        local ex, ey = Polar(a, len)
+        Bolt(fx, frame, p .. "Z" .. i .. "_" .. b, x, y, x + ex, y + ey, os * 0.25, tick * 3 + i * 17 + b, w, 0.9)
+    end
+    -- A strike down to the ring, every so often.
+    if Hash(tick, i, 99) < 0.3 then
+        local tx, ty = Polar(deg + (Hash(tick, i, 98) - 0.5) * 20, r - os * 0.9)
+        Bolt(fx, frame, p .. "Zr" .. i, x, y, tx, ty, os * 0.3, tick * 5 + i, w * 1.2, 1)
+    end
+end
+
 local function DrawOne(fx, frame, k, charges, r, os, now)
     local p = "shd" .. k.key
     fx.shd = fx.shd or {}
@@ -178,44 +249,34 @@ local function DrawOne(fx, frame, k, charges, r, os, now)
     halo:SetAlpha(0.16 + 0.06 * math.sin(now * 2))
     for i = 1, charges do
         local deg = base + (i - 1) * 360 / charges
-        local spark = k.key == "lightning"
-        local wob = water and (1 + 0.08 * math.sin(now * 3 + i * 1.7)) or 1
-        local rr = r + (water and os * 0.12 * math.sin(now * 2.2 + i) or 0)
-        local x, y = Polar(deg, rr)
-        local glow = Tex(fx, p .. "G" .. i, SOFT, "OVERLAY", 1, true)
-        At(glow, frame, x, y, os * 2.3)
-        glow:SetVertexColor(k.color[1], k.color[2], k.color[3])
-        glow:SetAlpha(water and 0.55 or 0.4)
-        local rim = Tex(fx, p .. "R" .. i, DISC, "OVERLAY", 2)
-        At(rim, frame, x, y, os * 1.14 * wob)
-        if spark then
-            rim:SetVertexColor(0.75, 0.78, 1, 0.85)
-        elseif water then
-            rim:SetVertexColor(0.55, 0.82, 1, 0.75)
+        if k.key == "lightning" then
+            DrawSpark(fx, frame, p, i, deg, r, os, now)
         else
-            rim:SetVertexColor(0.18, 0.11, 0.04, 0.9)
-        end
-        local body = Tex(fx, p .. "B" .. i, DISC, "OVERLAY", 3)
-        At(body, frame, x, y, os * wob)
-        if spark then
-            body:SetVertexColor(0.25, 0.20, 0.75, 0.8)
-        elseif water then
-            body:SetVertexColor(0.12, 0.42, 0.85, 0.7)
-        else
-            body:SetVertexColor(k.color[1], k.color[2], k.color[3], 1)
-        end
-        local hi = Tex(fx, p .. "H" .. i, DISC, "OVERLAY", 4, true)
-        At(hi, frame, x - os * 0.18, y + os * 0.18, os * 0.38)
-        hi:SetVertexColor(k.core[1], k.core[2], k.core[3])
-        hi:SetAlpha(water and 0.9 or 0.6)
-        if spark then
-            -- Crackle: a star flickering on each orb, turning.
-            local flick = math.max(0, math.sin(now * 23 + i * 2.1) * math.sin(now * 9 + i))
-            local st = Tex(fx, p .. "S" .. i, STAR, "OVERLAY", 5, true)
-            At(st, frame, x, y, os * (1.4 + 0.6 * flick))
-            st:SetVertexColor(0.75, 0.75, 1)
-            st:SetAlpha(0.35 + 0.65 * flick)
-            if st.SetRotation then st:SetRotation(now * 3 + i) end
+            local wob = water and (1 + 0.08 * math.sin(now * 3 + i * 1.7)) or 1
+            local rr = r + (water and os * 0.12 * math.sin(now * 2.2 + i) or 0)
+            local x, y = Polar(deg, rr)
+            local glow = Tex(fx, p .. "G" .. i, SOFT, "OVERLAY", 1, true)
+            At(glow, frame, x, y, os * 2.3)
+            glow:SetVertexColor(k.color[1], k.color[2], k.color[3])
+            glow:SetAlpha(water and 0.55 or 0.4)
+            local rim = Tex(fx, p .. "R" .. i, DISC, "OVERLAY", 2)
+            At(rim, frame, x, y, os * 1.14 * wob)
+            if water then
+                rim:SetVertexColor(0.55, 0.82, 1, 0.75)
+            else
+                rim:SetVertexColor(0.18, 0.11, 0.04, 0.9)
+            end
+            local body = Tex(fx, p .. "B" .. i, DISC, "OVERLAY", 3)
+            At(body, frame, x, y, os * wob)
+            if water then
+                body:SetVertexColor(0.12, 0.42, 0.85, 0.7)
+            else
+                body:SetVertexColor(k.color[1], k.color[2], k.color[3], 1)
+            end
+            local hi = Tex(fx, p .. "H" .. i, DISC, "OVERLAY", 4, true)
+            At(hi, frame, x - os * 0.18, y + os * 0.18, os * 0.38)
+            hi:SetVertexColor(k.core[1], k.core[2], k.core[3])
+            hi:SetAlpha(water and 0.9 or 0.6)
         end
     end
     -- The burst: a flash and a few drops (or chips) flying off.

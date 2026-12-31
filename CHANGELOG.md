@@ -91,12 +91,12 @@
   - "Flash when a bite can come" is gone: its guesses didn't tell you anything.
 
 - **Shaman shields on your ring** (new effect; Player > Effects). While Lightning, Water or Earth
-  Shield is on you, its orbs circle your ring, one per charge left: crackling violet orbs for
-  Lightning Shield, blue bubbles for Water Shield, amber stones for Earth Shield (each further
-  out when more than one is on), with a faint glow round the ring. A used charge bursts off. In
-  combat the game hides your buffs, so the charges stay as they were until combat ends
-  (recasting Water Shield shows it full at once). Has a preview button; `/circ shielddebug`
-  shows what it sees.
+  Shield is on you, its orbs circle your ring, one per charge left: crackling orbs throwing off
+  little lightning bolts for Lightning Shield, blue bubbles for Water Shield, amber stones for
+  Earth Shield (each further out when more than one is on), with a faint glow round the ring. A
+  used charge bursts off. In combat the game hides your buffs, so the charges stay as they were
+  until combat ends (recasting Water Shield shows it full at once). Has a preview button;
+  `/circ shielddebug` shows what it sees.
 
 - **Fixed: the target cast ring showed "Casting" instead of the spell** when the game hides the
   cast's details (in combat). It now shows the game's own spell name and icon, which can be

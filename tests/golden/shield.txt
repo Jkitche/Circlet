@@ -1,6 +1,6 @@
 nothing on                         lightning 0, water 0, earth 0 | glow  | burst 
-lightning shield, 3 charges        lightning 3, water 0, earth 0 | glow lightning | burst 
-two used                           lightning 1, water 0, earth 0 | glow lightning | burst lightning
+lightning shield, 3 charges        lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
+two used                           lightning 1, water 0, earth 0 | glow lightning | burst lightning | bolts
 gone                               lightning 0, water 0, earth 0 | glow  | burst 
 water shield, 3 charges            lightning 0, water 3, earth 0 | glow water | burst 
 one used                           lightning 0, water 2, earth 0 | glow water | burst water
@@ -12,9 +12,9 @@ water recast in combat: full       lightning 0, water 3, earth 6 | glow earth+wa
 combat over: read again            lightning 0, water 0, earth 0 | glow  | burst 
 effect off                         lightning 0, water 0, earth 0 | glow  | burst 
 effect on                          lightning 0, water 3, earth 0 | glow water | burst 
-preview: lightning                 lightning 3, water 0, earth 0 | glow lightning | burst 
-preview: a charge used             lightning 2, water 0, earth 0 | glow lightning | burst 
+preview: lightning                 lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
+preview: a charge used             lightning 2, water 0, earth 0 | glow lightning | burst  | bolts
 preview: water                     lightning 0, water 3, earth 0 | glow water | burst 
 preview: earth                     lightning 0, water 0, earth 6 | glow earth | burst 
-preview: all three                 lightning 3, water 3, earth 4 | glow earth+lightning+water | burst 
+preview: all three                 lightning 3, water 3, earth 4 | glow earth+lightning+water | burst  | bolts
 preview over                       lightning 0, water 0, earth 0 | glow  | burst 
