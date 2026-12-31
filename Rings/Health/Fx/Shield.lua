@@ -1,10 +1,11 @@
--- Circlet: Health ring effect on your own ring: a shaman's Water Shield and Earth Shield.
+-- Circlet: Health ring effect on your own ring: a shaman's Lightning, Water and Earth Shield.
 local _, ns = ...
 
 local SafeCall, Clean, CleanNumber = ns.SafeCall, ns.Clean, ns.CleanNumber
 local FX = ns.HealthFx
 local GLOW = FX.GLOW
 local SOFT = FX.SOFT
+local STAR = FX.STAR
 local DISC = FX.DISC
 local Tex = FX.Tex
 local At = FX.At
@@ -12,19 +13,30 @@ local Polar = FX.Polar
 local GlowOn = FX.GlowOn
 
 -- Each shield's orbs circle your ring the way they circle you in the game: one per charge
--- left, a burst as one is used up, a faint glow round the ring while it's on. Water Shield:
--- blue bubbles drifting round one way. Earth Shield (yours, or another shaman's on you):
--- amber stones going the other way, a little further out when both are on.
+-- left, a burst as one is used up, a faint glow round the ring while it's on. Lightning
+-- Shield: crackling violet orbs. Water Shield: blue bubbles drifting round. Earth Shield
+-- (yours, or another shaman's on you): amber stones going the other way. More than one on:
+-- each a little further out. Shields this client doesn't have just never turn up.
 --
 -- In combat the game hides your buffs from addons. Then the last thing read stands: the
 -- shield stays up with its charges as they were, until combat ends and it's read again (or
 -- you cast it again, which is seen: back to full).
 local KINDS = {
     {
+        key = "lightning",
+        spell = 324, -- Lightning Shield (rank 1)
+        ids = { [324] = true, [325] = true, [905] = true, [945] = true, [8134] = true, [10431] = true,
+            [10432] = true, [25469] = true, [25472] = true, [49280] = true, [49281] = true },
+        max = 3,
+        spin = 40,
+        color = { 0.55, 0.50, 1 },
+        core = { 0.90, 0.90, 1 },
+    },
+    {
         key = "water",
         spell = 24398, -- Water Shield (rank 1): its name finds the others
         ids = { [24398] = true, [33736] = true, [52127] = true, [52129] = true, [52131] = true,
-            [52134] = true, [52136] = true, [52138] = true, [57960] = true },
+            [52134] = true, [52136] = true, [52138] = true, [57960] = true, [408510] = true },
         max = 3,
         spin = 28, -- degrees a second, counter-clockwise
         color = { 0.30, 0.65, 1 },
@@ -105,18 +117,21 @@ ns.Listen({ "UNIT_SPELLCAST_SUCCEEDED:player" }, function(_, _, _, spellID)
 end)
 
 ---------------------------------------------------------------------------
--- Previews: Water Shield using up its charges, then Earth Shield.
+-- Previews: Lightning Shield, then Water Shield, using up charges; then Earth Shield.
 ---------------------------------------------------------------------------
-local PREVIEW = {
-    { at = 0, water = 3 },
-    { at = 1.6, water = 2 },
-    { at = 3.0, water = 1 },
-    { at = 4.4, earth = 6 },
-    { at = 5.8, earth = 5 },
-    { at = 7.0, earth = 4 },
-    { at = 8.2, earth = 4, water = 3 },
+local PREVIEW = { -- (inside the 12 seconds the ring's preview lasts)
+    { at = 0, lightning = 3 },
+    { at = 1.0, lightning = 2 },
+    { at = 2.0, lightning = 1 },
+    { at = 3.0, water = 3 },
+    { at = 4.2, water = 2 },
+    { at = 5.4, water = 1 },
+    { at = 6.6, earth = 6 },
+    { at = 7.8, earth = 5 },
+    { at = 8.8, earth = 4 },
+    { at = 9.8, lightning = 3, water = 3, earth = 4 },
 }
-local PREVIEW_LENGTH = 10.5
+local PREVIEW_LENGTH = 11.5
 
 local function PreviewState()
     local pv = FX.shieldPreview
@@ -163,6 +178,7 @@ local function DrawOne(fx, frame, k, charges, r, os, now)
     halo:SetAlpha(0.16 + 0.06 * math.sin(now * 2))
     for i = 1, charges do
         local deg = base + (i - 1) * 360 / charges
+        local spark = k.key == "lightning"
         local wob = water and (1 + 0.08 * math.sin(now * 3 + i * 1.7)) or 1
         local rr = r + (water and os * 0.12 * math.sin(now * 2.2 + i) or 0)
         local x, y = Polar(deg, rr)
@@ -172,14 +188,18 @@ local function DrawOne(fx, frame, k, charges, r, os, now)
         glow:SetAlpha(water and 0.55 or 0.4)
         local rim = Tex(fx, p .. "R" .. i, DISC, "OVERLAY", 2)
         At(rim, frame, x, y, os * 1.14 * wob)
-        if water then
+        if spark then
+            rim:SetVertexColor(0.75, 0.78, 1, 0.85)
+        elseif water then
             rim:SetVertexColor(0.55, 0.82, 1, 0.75)
         else
             rim:SetVertexColor(0.18, 0.11, 0.04, 0.9)
         end
         local body = Tex(fx, p .. "B" .. i, DISC, "OVERLAY", 3)
         At(body, frame, x, y, os * wob)
-        if water then
+        if spark then
+            body:SetVertexColor(0.25, 0.20, 0.75, 0.8)
+        elseif water then
             body:SetVertexColor(0.12, 0.42, 0.85, 0.7)
         else
             body:SetVertexColor(k.color[1], k.color[2], k.color[3], 1)
@@ -188,6 +208,15 @@ local function DrawOne(fx, frame, k, charges, r, os, now)
         At(hi, frame, x - os * 0.18, y + os * 0.18, os * 0.38)
         hi:SetVertexColor(k.core[1], k.core[2], k.core[3])
         hi:SetAlpha(water and 0.9 or 0.6)
+        if spark then
+            -- Crackle: a star flickering on each orb, turning.
+            local flick = math.max(0, math.sin(now * 23 + i * 2.1) * math.sin(now * 9 + i))
+            local st = Tex(fx, p .. "S" .. i, STAR, "OVERLAY", 5, true)
+            At(st, frame, x, y, os * (1.4 + 0.6 * flick))
+            st:SetVertexColor(0.75, 0.75, 1)
+            st:SetAlpha(0.35 + 0.65 * flick)
+            if st.SetRotation then st:SetRotation(now * 3 + i) end
+        end
     end
     -- The burst: a flash and a few drops (or chips) flying off.
     local pop = mem.pop
@@ -204,7 +233,9 @@ local function DrawOne(fx, frame, k, charges, r, os, now)
             local dx, dy = Polar(a, os * (0.4 + 2.2 * u))
             local bit = Tex(fx, p .. "Bit" .. j, DISC, "OVERLAY", 5)
             At(bit, frame, x + dx, y + dy - (water and 0 or os * 1.5 * u * u), os * 0.28 * (1 - 0.5 * u))
-            if water then
+            if k.key == "lightning" then
+                bit:SetVertexColor(0.8, 0.8, 1, 1 - u)
+            elseif water then
                 bit:SetVertexColor(0.6, 0.85, 1, 1 - u)
             else
                 bit:SetVertexColor(0.45, 0.30, 0.12, 1 - u)
@@ -255,7 +286,7 @@ ns.RegisterCommand({ "shielddebug" }, function()
         known[#known + 1] = name .. "->" .. k.key
     end
     print("|cff66ccffCirclet|r looking for: " .. table.concat(known, ", ") .. " | read now: " .. tostring(Scan()))
-    print(string.format("|cff66ccffCirclet|r water %s, earth %s | effect %s",
+    print(string.format("|cff66ccffCirclet|r lightning %s, water %s, earth %s | effect %s", tostring(shields.lightning),
         tostring(shields.water), tostring(shields.earth), tostring(ns.db.playerHpFxShield)))
-end, "what Circlet sees of Water Shield and Earth Shield")
+end, "what Circlet sees of your Lightning, Water and Earth Shield")
 ns.VitalsFxShields = function() return shields end -- tests

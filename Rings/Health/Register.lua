@@ -109,8 +109,8 @@ local FX_TEXT = {
         "Flames lick up off your ring as you build rage: a few at first, more, bigger and hotter at a quarter, half and three quarters, with sparks flying near full. Warriors (and druids in bear form).",
     },
     Shield = {
-        "Water and Earth Shield",
-        "While Water Shield or Earth Shield is on you, its orbs circle your ring, one per charge left: blue bubbles for water, amber stones for earth. A used charge bursts off. (In combat the game hides your buffs, so the charges stay as they were until it ends.)",
+        "Shaman shields",
+        "While Lightning, Water or Earth Shield is on you, its orbs circle your ring, one per charge left: crackling violet orbs for lightning, blue bubbles for water, amber stones for earth. A used charge bursts off. (In combat the game hides your buffs, so the charges stay as they were until it ends.)",
     },
     FullMana = { "Full mana shine", "A soft shine on the mana band while it's full." },
     Range = {
@@ -644,7 +644,7 @@ local function Register(spec)
                                                 i + 0.5,
                                                 "Preview shields",
                                                 function() ns.PreviewShieldFx() end,
-                                                "Show Water Shield using up its charges, then Earth Shield."
+                                                "Show Lightning Shield and Water Shield using up their charges, then Earth Shield."
                                             )
                                             args.fxShieldPreview.disabled = function()
                                                 return not db[key .. "FxShield"]

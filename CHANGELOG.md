@@ -90,12 +90,13 @@
     reel-in. Empty, right-click uses the game's Interact on the bobber as before.
   - "Flash when a bite can come" is gone: its guesses didn't tell you anything.
 
-- **Water and Earth Shield on your ring** (new effect; Player > Effects). While either is on you,
-  its orbs circle your ring, one per charge left: blue bubbles for Water Shield, amber stones for
-  Earth Shield (going the other way, a little further out when both are on), with a faint glow
-  round the ring. A used charge bursts off. In combat the game hides your buffs, so the charges
-  stay as they were until combat ends (recasting Water Shield shows it full at once). Has a
-  preview button.
+- **Shaman shields on your ring** (new effect; Player > Effects). While Lightning, Water or Earth
+  Shield is on you, its orbs circle your ring, one per charge left: crackling violet orbs for
+  Lightning Shield, blue bubbles for Water Shield, amber stones for Earth Shield (each further
+  out when more than one is on), with a faint glow round the ring. A used charge bursts off. In
+  combat the game hides your buffs, so the charges stay as they were until combat ends
+  (recasting Water Shield shows it full at once). Has a preview button; `/circ shielddebug`
+  shows what it sees.
 
 - **Fixed: the target cast ring showed "Casting" instead of the spell** when the game hides the
   cast's details (in combat). It now shows the game's own spell name and icon, which can be
