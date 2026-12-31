@@ -105,6 +105,7 @@ chat:   /circ timer <time> [label] - start a countdown ring: 5m, 1:30, 90, 1h20m
 chat:   /circ ccdebug   - what the game says about crowd control on you and your target (for bug reports)
 chat:   /circ ring <name> - pin a quest to its own ring (or right-click it in the quest log); /circ ring clear
 chat:   /circ summon    - preview the summon effect on the party rings
+chat:   /circ shielddebug - what Circlet sees of your Lightning, Water and Earth Shield
 chat:   /circ auradebug - what the buff and debuff arcs are doing (for bug reports)
 chat:   /circ auratest  - plain aura containers in the middle of the screen, to compare with the rings' (for bug reports)
 chat:   /circ masktest  - show how this client applies masks (for bug reports)
