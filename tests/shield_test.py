@@ -22,7 +22,7 @@ CircletDB.playerHpShow = "always"
 local function One() local f = Ring("playerHp"); local fx = f and f.vit.fx; if not fx then return "-" end
   local n = { water = 0, earth = 0, lightning = 0 }; local halo, pop = {}, {}
   for name, t in pairs(fx.t) do if t._shown then
-    local k, part = name:match("^shd(%a-)([BCHGRP]%a*)%d*$"); if part == "C" then part = "B" end
+    local k, part = name:match("^shd(%a-)([BHGRP]%a*)%d*$")
     if name:match("^shd%a-Z") then BOLTS = (BOLTS or 0) + 1 end
     if k and part == "B" then n[k] = n[k] + 1 elseif k and part == "Halo" then halo[#halo + 1] = k elseif k and part == "Pop" then pop[#pop + 1] = k end end end
   table.sort(halo); table.sort(pop)

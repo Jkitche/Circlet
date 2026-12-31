@@ -259,7 +259,7 @@ local function Line(fx, frame, name, x0, y0, x1, y1, w, rr, gg, bb, a)
 end
 
 -- A jagged bolt from (x0, y0) to (x1, y1) in SEG pieces, its kinks re-rolled with seed.
-local SEG = 4
+local SEG = 3
 local function Bolt(fx, frame, name, x0, y0, x1, y1, jag, seed, w, a)
     local dx, dy = x1 - x0, y1 - y0
     local len = math.sqrt(dx * dx + dy * dy)
@@ -276,32 +276,40 @@ local function Bolt(fx, frame, name, x0, y0, x1, y1, jag, seed, w, a)
     end
 end
 
--- Lightning Shield's orb: a bright crackling core with bolts flicking off it every few frames,
--- now and then one striking down to the ring.
-local FLICK = 0.07 -- seconds between re-rolls of the bolts
+-- Lightning Shield's orb: a violet ball of energy with a bright core and a flickering edge,
+-- short sparks crackling just off its surface, now and then a small one striking the ring.
+local FLICK = 0.07 -- seconds between re-rolls of the sparks
 local function DrawSpark(fx, frame, p, i, deg, r, os, now)
     local x, y = Polar(deg, r)
     local tick = math.floor(now / FLICK)
-    local flick = 0.6 + 0.4 * Hash(tick, i, 7)
+    local flick = 0.7 + 0.3 * Hash(tick, i, 7)
     local glow = Tex(fx, p .. "G" .. i, SOFT, "OVERLAY", 1, true)
-    At(glow, frame, x, y, os * 2.6 * flick)
+    At(glow, frame, x, y, os * 2.1)
     glow:SetVertexColor(0.45, 0.40, 1)
-    glow:SetAlpha(0.7)
+    glow:SetAlpha(0.45 * flick)
+    local body = Tex(fx, p .. "B" .. i, DISC, "OVERLAY", 2)
+    At(body, frame, x, y, os)
+    body:SetVertexColor(0.28, 0.22, 0.80, 0.7)
+    local edge = Tex(fx, p .. "E" .. i, GLOW, "OVERLAY", 3, true)
+    GlowOn(edge, frame, os * 0.42, x, y)
+    edge:SetVertexColor(0.72, 0.72, 1)
+    edge:SetAlpha(0.9 * flick)
     local core = Tex(fx, p .. "C" .. i, SOFT, "OVERLAY", 4, true)
-    At(core, frame, x, y, os * 1.1)
-    core:SetVertexColor(0.9, 0.9, 1)
-    core:SetAlpha(0.8 + 0.2 * flick)
-    local w = math.max(1, os * 0.09)
-    for b = 1, 3 do
-        local a = deg + Hash(tick, i, b) * 360
-        local len = os * (1.0 + 0.9 * Hash(tick, i, b + 10))
-        local ex, ey = Polar(a, len)
-        Bolt(fx, frame, p .. "Z" .. i .. "_" .. b, x, y, x + ex, y + ey, os * 0.25, tick * 3 + i * 17 + b, w, 0.9)
+    At(core, frame, x, y, os * 0.75)
+    core:SetVertexColor(0.92, 0.92, 1)
+    core:SetAlpha(0.7 + 0.3 * flick)
+    local w = math.max(1, os * 0.07)
+    for b = 1, 2 do
+        local a = Hash(tick, i, b) * 360
+        local x0, y0 = Polar(a, os * 0.45)
+        local x1, y1 = Polar(a + (Hash(tick, i, b + 20) - 0.5) * 50, os * (0.75 + 0.2 * Hash(tick, i, b + 10)))
+        Bolt(fx, frame, p .. "Z" .. i .. "_" .. b, x + x0, y + y0, x + x1, y + y1, os * 0.1, tick * 3 + i * 17 + b, w, 0.85)
     end
-    -- A strike down to the ring, every so often.
-    if Hash(tick, i, 99) < 0.3 then
-        local tx, ty = Polar(deg + (Hash(tick, i, 98) - 0.5) * 20, r - os * 0.9)
-        Bolt(fx, frame, p .. "Zr" .. i, x, y, tx, ty, os * 0.3, tick * 5 + i, w * 1.2, 1)
+    -- A small strike down to the ring, now and then.
+    if Hash(tick, i, 99) < 0.12 then
+        local fx0, fy0 = Polar(deg + 180, os * 0.45)
+        local tx, ty = Polar(deg + (Hash(tick, i, 98) - 0.5) * 12, r - os * 0.75)
+        Bolt(fx, frame, p .. "Zr" .. i, x + fx0, y + fy0, tx, ty, os * 0.12, tick * 5 + i, w, 0.9)
     end
 end
 
