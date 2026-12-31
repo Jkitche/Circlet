@@ -31,6 +31,7 @@ local FX = ns.HealthFx
 --   EnergyTick (yours)    a spark running round the energy band, once per energy tick
 --   Rage       (yours)    embers flying off the rage band as rage comes in
 --   RageFire   (yours)    flames licking up off the ring, growing with your rage (warriors, bears)
+--   Shield     (yours)    Water Shield and Earth Shield: an orb per charge circling the ring
 --   FullMana   (yours)    a soft shine on the mana band while it's full
 --   Skin       (target)   a pelt badge at the top right when the target can be skinned (or
 --                         gathered: herbs, ore, parts), from the corpse's tooltip; kinds of
@@ -94,6 +95,7 @@ local ON = {
     EnergyTick = { playerHp = true },
     Rage = { playerHp = true },
     RageFire = { playerHp = true },
+    Shield = { playerHp = true },
     FullMana = { playerHp = true },
     Skin = { targetHp = true },
     Quest = { targetHp = true },

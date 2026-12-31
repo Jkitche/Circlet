@@ -24,6 +24,7 @@ local DrawFirstAid = FX.DrawFirstAid
 local DrawEnergyTick = FX.DrawEnergyTick
 local DrawRage = FX.DrawRage
 local DrawRageFire = FX.DrawRageFire
+local DrawShield = FX.DrawShield
 local DrawFullMana = FX.DrawFullMana
 local DrawSkin = FX.DrawSkin
 local DrawQuest = FX.DrawQuest
@@ -71,6 +72,7 @@ function ns.DrawVitalsFx(key, v, st, frame, geom, d, now)
         if On(key, "Fall") then DrawFall(key, fx, st, frame, geom, d, now) end
         if On(key, "FirstAid") then DrawFirstAid(key, fx, st, frame, geom, d, now) end
         if On(key, "RageFire") then DrawRageFire(key, fx, st, frame, geom, d, now) end
+        if On(key, "Shield") then DrawShield(key, fx, st, frame, geom, d, now) end
         if On(key, "Threat") then DrawThreat(key, fx, st, frame, geom, d, now) end
         if On(key, "CC") then DrawCC(key, fx, st, frame, geom, d, now) end
         if v.g2 and v.g2.R and st.power then

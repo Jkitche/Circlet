@@ -1,0 +1,16 @@
+nothing on                         water 0, earth 0 | glow  | burst 
+water shield, 3 charges            water 3, earth 0 | glow water | burst 
+one used                           water 2, earth 0 | glow water | burst water
+burst over                         water 2, earth 0 | glow water | burst 
+earth shield on too                water 2, earth 6 | glow earth+water | burst 
+another rank, charges unread       water 2, earth 6 | glow earth+water | burst 
+hidden: as it was                  water 2, earth 6 | glow earth+water | burst 
+water recast in combat: full       water 3, earth 6 | glow earth+water | burst 
+combat over: read again            water 0, earth 0 | glow  | burst 
+effect off                         water 0, earth 0 | glow  | burst 
+effect on                          water 3, earth 0 | glow water | burst 
+preview: water                     water 3, earth 0 | glow water | burst 
+preview: a charge used             water 2, earth 0 | glow water | burst water
+preview: earth                     water 0, earth 6 | glow earth | burst 
+preview: both                      water 3, earth 4 | glow earth+water | burst 
+preview over                       water 0, earth 0 | glow  | burst 
