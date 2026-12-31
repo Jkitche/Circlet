@@ -23,11 +23,11 @@ local function One() local f = Ring("playerHp"); local fx = f and f.vit.fx; if n
   local n = { water = 0, earth = 0, lightning = 0 }; local halo, pop = {}, {}
   for name, t in pairs(fx.t) do if t._shown then
     local k, part = name:match("^shd(%a-)([BHGRP]%a*)%d*$")
-    if name:match("^shd%a-Z") then BOLTS = (BOLTS or 0) + 1 end
+    if name:match("^shdlightningB") and t._tc4 then BOLTS = (BOLTS or 0) + 1 end
     if k and part == "B" then n[k] = n[k] + 1 elseif k and part == "Halo" then halo[#halo + 1] = k elseif k and part == "Pop" then pop[#pop + 1] = k end end end
   table.sort(halo); table.sort(pop)
   return string.format("lightning %d, water %d, earth %d | glow %s | burst %s", n.lightning, n.water, n.earth, table.concat(halo, "+"), table.concat(pop, "+")) end
-local function S(w) BOLTS = 0; local o = One(); P(string.format("%-34s %s%s", w, o, BOLTS > 0 and " | bolts" or "")) end
+local function S(w) BOLTS = 0; local o = One(); P(string.format("%-34s %s%s", w, o, BOLTS > 0 and " | plasma frames" or "")) end
 Advance(1); S("nothing on")
 BUFFS = { { 10432, "Lightning Shield", 3 } }; Fire("UNIT_AURA", "player"); Advance(0.2); S("lightning shield, 3 charges")
 BUFFS[1][3] = 1; Fire("UNIT_AURA", "player"); Advance(0.1); S("two used"); BUFFS = {}; Fire("UNIT_AURA", "player"); Advance(0.6); S("gone")

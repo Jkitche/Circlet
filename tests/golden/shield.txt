@@ -1,6 +1,6 @@
 nothing on                         lightning 0, water 0, earth 0 | glow  | burst 
-lightning shield, 3 charges        lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
-two used                           lightning 1, water 0, earth 0 | glow lightning | burst lightning | bolts
+lightning shield, 3 charges        lightning 3, water 0, earth 0 | glow lightning | burst  | plasma frames
+two used                           lightning 1, water 0, earth 0 | glow lightning | burst lightning | plasma frames
 gone                               lightning 0, water 0, earth 0 | glow  | burst 
 water shield, 3 charges            lightning 0, water 3, earth 0 | glow water | burst 
 one used                           lightning 0, water 2, earth 0 | glow water | burst water
@@ -10,19 +10,19 @@ another rank, charges unread       lightning 0, water 2, earth 6 | glow earth+wa
 hidden: as it was                  lightning 0, water 2, earth 6 | glow earth+water | burst 
 water recast in combat: full       lightning 0, water 3, earth 6 | glow earth+water | burst 
 combat over: read again            lightning 0, water 0, earth 0 | glow  | burst 
-lightning, out of combat           lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
-combat, shield withheld: stays     lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
-a charge used (its aura updates)   lightning 2, water 0, earth 0 | glow lightning | burst lightning | bolts
-another                            lightning 1, water 0, earth 0 | glow lightning | burst  | bolts
+lightning, out of combat           lightning 3, water 0, earth 0 | glow lightning | burst  | plasma frames
+combat, shield withheld: stays     lightning 3, water 0, earth 0 | glow lightning | burst  | plasma frames
+a charge used (its aura updates)   lightning 2, water 0, earth 0 | glow lightning | burst lightning | plasma frames
+another                            lightning 1, water 0, earth 0 | glow lightning | burst  | plasma frames
 the last: it's gone                lightning 0, water 0, earth 0 | glow  | burst 
-recast in combat: full             lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
-a charge off the new one           lightning 2, water 0, earth 0 | glow lightning | burst  | bolts
+recast in combat: full             lightning 3, water 0, earth 0 | glow lightning | burst  | plasma frames
+a charge off the new one           lightning 2, water 0, earth 0 | glow lightning | burst  | plasma frames
 combat over, it had gone           lightning 0, water 0, earth 0 | glow  | burst 
 effect off                         lightning 0, water 0, earth 0 | glow  | burst 
 effect on                          lightning 0, water 3, earth 0 | glow water | burst 
-preview: lightning                 lightning 3, water 0, earth 0 | glow lightning | burst  | bolts
-preview: a charge used             lightning 2, water 0, earth 0 | glow lightning | burst  | bolts
+preview: lightning                 lightning 3, water 0, earth 0 | glow lightning | burst  | plasma frames
+preview: a charge used             lightning 2, water 0, earth 0 | glow lightning | burst  | plasma frames
 preview: water                     lightning 0, water 3, earth 0 | glow water | burst 
 preview: earth                     lightning 0, water 0, earth 6 | glow earth | burst 
-preview: all three                 lightning 3, water 3, earth 4 | glow earth+lightning+water | burst  | bolts
+preview: all three                 lightning 3, water 3, earth 4 | glow earth+lightning+water | burst  | plasma frames
 preview over                       lightning 0, water 0, earth 0 | glow  | burst 

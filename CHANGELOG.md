@@ -91,8 +91,8 @@
   - "Flash when a bite can come" is gone: its guesses didn't tell you anything.
 
 - **Shaman shields on your ring** (new effect; Player > Effects). While Lightning, Water or Earth
-  Shield is on you, its orbs circle your ring, one per charge left: crackling orbs throwing off
-  little lightning bolts for Lightning Shield, blue bubbles for Water Shield, amber stones for
+  Shield is on you, its orbs circle your ring, one per charge left: crackling balls of
+  lightning for Lightning Shield, blue bubbles for Water Shield, amber stones for
   Earth Shield (each further out when more than one is on), with a faint glow round the ring. A
   used charge bursts off. In combat, where the game hides your buffs, it follows the shield's
   aura as it changes (a charge used, the shield gone, a recast at full). Has a preview button;
